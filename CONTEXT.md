@@ -15,7 +15,7 @@ Plugin nativo de WordPress (PHP 8+) para optimización de medios:
 - Panel SPA propio (sin framework de build) con modos **Lite** y **Pro**.
 
 ## Versión actual
-**1.0.29** (ver `readme.txt` → Changelog para el historial completo).
+**1.0.30** (ver `readme.txt` → Changelog para el historial completo).
 Eslogan de marca: **"Pro Media Optimizer"**.
 
 ## Configuración de IA en uso (pruebas)

@@ -4,7 +4,7 @@ Tags: webp, avif, image optimization, compression, ai, alt text, seo, media, per
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 8.0
-Stable tag: 1.0.29
+Stable tag: 1.0.30
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,17 @@ Todas las rutas requieren capacidad `manage_options` y nonce `wp_rest`.
 * `POST /ai/item` — aplica IA a un adjunto (`{ id }`).
 
 == Changelog ==
+
+= 1.0.30 =
+* Rediseño del layout del panel con un sistema de diseño: escala tipográfica única (H1 de página, H2 de tarjeta, H3 de subsección, eyebrow) y escala de espaciado. Todos los titulares de bloque comparten ahora tamaño, peso y separación.
+* Nuevo esqueleto en CSS grid con áreas nombradas (sidebar / appbar / contenido). Se eliminan los elementos posicionados con `position: fixed` que se solapaban entre sí.
+* Corregida la versión móvil: la navegación pasa a ser una tira horizontal deslizable (antes se descuadraba al saltar de línea) y la pestaña activa se centra automáticamente. Sin desbordamiento horizontal en ninguna vista.
+* La cuenta (plan y conmutador Lite/Pro) se traslada del menú lateral a un menú desplegable en la esquina superior derecha, como en cualquier panel SaaS.
+* Ajustes: nuevo bento grid de 12 columnas. Las tarjetas de una misma fila comparten altura, así que "Tu plan" y "Almacenamiento" quedan alineadas. Se añaden ambas tarjetas con plan, créditos de IA, espacio ahorrado y peso de los respaldos. Barra de guardado adherida al fondo.
+* Nueva pestaña **Ayuda**: primeros pasos, preguntas frecuentes y solución de problemas en acordeones nativos que no descuadran el diseño aunque se abran todos a la vez.
+* Corregida la pestaña Registros: en pantallas pequeñas cada entrada se apila de forma legible en lugar de forzar scroll horizontal. Se añaden encabezados de columna.
+* La tabla de la Biblioteca hace scroll dentro de su tarjeta en lugar de desbordar el layout en móvil.
+* Corregido un error de apilamiento por el que los menús del appbar podían quedar por debajo del contenido.
 
 = 1.0.29 =
 * Seguridad/compatibilidad: la columna created_at de la tabla de registros usa ahora DEFAULT CURRENT_TIMESTAMP, evitando fallos de creación de la tabla en MySQL 8 / modo estricto (solo afecta a instalaciones nuevas; las existentes no cambian).

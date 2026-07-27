@@ -1,7 +1,7 @@
 # FasterFy — Reporte de avance (resumen ejecutivo)
 
 > Página única de seguimiento del proyecto. Se actualiza en cada hito.
-> Última actualización: v1.0.29.
+> Última actualización: v1.0.30.
 
 ## Dónde se registra todo (control del proyecto)
 - **`docs/PROGRESS.md`** (este archivo) — reporte general.
@@ -44,6 +44,7 @@
 | 1.0.27 | 2026-07-01 | Barra de filtros ordenada, cuadrícula a 5 columnas, selección miniatura/datos, centro de notificaciones (campana) |
 | 1.0.28 | 2026-07-01 | Resumen (operación) vs Rendimiento (impacto) diferenciados + exportar/importar configuración |
 | 1.0.29 | 2026-07-01 | Auditoría de seguridad (22/23 ✅) + SECURITY.md; fix DEFAULT de tabla para MySQL 8/estricto |
+| 1.0.30 | 2026-07-24 | Sistema de diseño (escala tipográfica y de espaciado), shell en grid, fix responsive/móvil y Registros, bento grid en Ajustes, cuenta en el appbar, nueva pestaña Ayuda |
 
 ## Estado funcional (qué funciona)
 - ✅ Conversión JPG → WebP/AVIF y compresión PNG **real** (PNG_ALL_FILTERS; probado en producción).
