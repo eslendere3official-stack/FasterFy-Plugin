@@ -3,7 +3,7 @@
  * Plugin Name:       FasterFy — Pro Media Optimizer
  * Plugin URI:        https://fasterfy.app
  * Description:       Converts your images to WebP/AVIF, compresses PNG, sanitizes SVG and writes alt text with AI. Works in bulk, in the background, and every original can be restored.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            FasterFy
@@ -51,7 +51,7 @@ if ( defined( 'FASTERFY_VERSION' ) ) {
 | Constantes del plugin
 |--------------------------------------------------------------------------
 */
-define( 'FASTERFY_VERSION', '1.3.0' );
+define( 'FASTERFY_VERSION', '1.3.1' );
 define( 'FASTERFY_FILE', __FILE__ );
 define( 'FASTERFY_BASENAME', plugin_basename( __FILE__ ) );
 define( 'FASTERFY_PATH', plugin_dir_path( __FILE__ ) );

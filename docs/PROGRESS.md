@@ -48,6 +48,7 @@
 | 1.1.0 | 2026-12-22 | Enlaces correctos al optimizar/renombrar/revertir, respaldo obligatorio, cola que siempre termina, SVG con DOCTYPE, reversión de textos y pruebas automáticas |
 | 1.2.0 | 2026-12-22 | Inglés como idioma base y español completo, ficha para WordPress.org en inglés, compatibilidad con enlaces permanentes simples y script para crear el archivo instalable |
 | 1.3.0 | 2026-12-22 | Versión gratuita y versión Pro desde el mismo código (ver `docs/PUBLICAR.md`), interfaz Simple/Avanzada, sin créditos de IA y conexión con Freemius a falta de los datos del producto |
+| 1.3.1 | 2026-12-22 | Modelos de IA vigentes (gpt-6-luna, gemini-3.8-flash), peticiones que se adaptan a cada modelo y prueba de conexión con el modelo elegido |
 
 ## Estado funcional (qué funciona)
 - ✅ Conversión JPG → WebP/AVIF y compresión PNG **real** (PNG_ALL_FILTERS; probado en producción).

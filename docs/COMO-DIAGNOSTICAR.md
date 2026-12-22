@@ -89,7 +89,7 @@ La consola mostrará algo como esto:
    URL base configurada: https://api.openai.com/v1
 
 🤖 Modelo: ✅
-   Modelo de visión: gpt-4o-mini
+   Modelo de visión: gpt-6-luna
 
 🌍 Idioma: es
 
@@ -159,7 +159,7 @@ Mensaje: Conexión correcta con el proveedor de IA.
 
 Detalles:
   API Base: https://api.openai.com/v1
-  Modelo: gpt-4o-mini
+  Modelo: gpt-6-luna
   Endpoint probado: GET /models (lista de modelos disponibles)
 ```
 
@@ -257,7 +257,7 @@ Gemini **NO es compatible directamente** con la API de OpenAI. FasterFy usa el p
 3. En **FasterFy → Configuración → IA**:
    - **URL Base**: `https://openrouter.ai/api/v1`
    - **API Key**: Tu key de OpenRouter
-   - **Modelo**: `google/gemini-flash-1.5-8b` (gratis)
+   - **Modelo**: `google/gemini-3.8-flash`
 4. Guarda cambios
 5. Ejecuta el diagnóstico de conexión (Paso 4 arriba)
 

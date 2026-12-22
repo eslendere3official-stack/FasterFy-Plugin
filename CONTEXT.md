@@ -21,7 +21,7 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 ## Configuración de IA en uso (pruebas)
 - Proveedor: OpenAI-compatible apuntando a **Google Gemini** (capa gratuita).
 - Endpoint base: `https://generativelanguage.googleapis.com/v1beta/openai`
-- Modelo: `gemini-2.5-flash` · Idioma: `es`
+- Modelo: `gemini-3.8-flash` · Idioma: `es`
 - Moderación: desactivada (Gemini gratuito no tiene endpoint `/moderations`).
 
 ## Mapa de archivos

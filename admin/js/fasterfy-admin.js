@@ -1132,9 +1132,9 @@
 					toggleField( 'ai.enabled', __( 'Turn on text generation', 'fasterfy' ), ai.enabled, __( 'Analyzes the image and writes alt text, titles and descriptions automatically.', 'fasterfy' ) ) +
 				'</div>' +
 				'<div class="ff-fields ff-mt-lg">' +
-					field( 'ai.api_base', __( 'AI service address', 'fasterfy' ), textInput( 'ai.api_base', ai.api_base ), __( 'Address of the AI service that writes the texts. E.g. https://api.openai.com/v1. It also works with Google Gemini, OpenRouter, Groq and other OpenAI-compatible services.', 'fasterfy' ) ) +
+					field( 'ai.api_base', __( 'AI service address', 'fasterfy' ), textInput( 'ai.api_base', ai.api_base ), __( 'Address of the AI service that writes the texts. OpenAI: https://api.openai.com/v1. Google Gemini: https://generativelanguage.googleapis.com/v1beta/openai. It also works with OpenRouter, Groq and other OpenAI-compatible services.', 'fasterfy' ) ) +
 					field( 'ai.api_key', ai.has_api_key ? __( 'API key (saved ✓)', 'fasterfy' ) : __( 'API key', 'fasterfy' ), passwordInput( 'ai.api_key', '', ai.has_api_key ? '•••••••• ' + __( '(leave empty to keep it)', 'fasterfy' ) : 'sk-…' ), __( 'Your private key from the provider. It is stored encrypted and never shown. Leave it empty to keep the current one.', 'fasterfy' ) ) +
-					field( 'ai.vision_model', __( 'Model', 'fasterfy' ), textInput( 'ai.vision_model', ai.vision_model ), __( 'Name of the model that "sees" the image. E.g. gpt-4o-mini (OpenAI) or gemini-2.5-flash (Google).', 'fasterfy' ) ) +
+					field( 'ai.vision_model', __( 'Model', 'fasterfy' ), textInput( 'ai.vision_model', ai.vision_model ), __( 'Name of the model that "sees" the image. E.g. gpt-6-luna (OpenAI) or gemini-3.8-flash (Google).', 'fasterfy' ) ) +
 					field( 'ai.language', __( 'Text language', 'fasterfy' ), textInput( 'ai.language', ai.language ), __( 'Language the texts are written in. Codes: en (English), es (Spanish), fr (French), etc.', 'fasterfy' ) ) +
 					extend( 'modelFields', '' ) +
 					( advanced ? rangeField( 'ai.alt_max_length', __( 'Maximum alt text length', 'fasterfy' ), ai.alt_max_length, 20, 300, 5, __( 'Maximum number of characters in the alt text.', 'fasterfy' ) ) : '' ) +

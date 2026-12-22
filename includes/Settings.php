@@ -19,6 +19,9 @@ final class Settings {
 
 	public const OPTION_KEY = 'fasterfy_settings';
 
+	/** Modelo de visión de los sitios nuevos. */
+	public const DEFAULT_MODEL = 'gpt-6-luna';
+
 	/**
 	 * Cache en memoria de las opciones resueltas.
 	 *
@@ -68,7 +71,7 @@ final class Settings {
 				// API Key cifrada en reposo (ver Settings::set_api_key()).
 				'api_key'           => '',
 				// Modelo multimodal de visión.
-				'vision_model'      => 'gpt-4o-mini',
+				'vision_model'      => self::DEFAULT_MODEL,
 				// Temperatura baja para descripciones fácticas (anti-alucinación).
 				'temperature'       => 0.1,
 				// Generar Alt Text automáticamente.

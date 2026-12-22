@@ -33,8 +33,8 @@ Sigue estos pasos en orden. Marca ✅ cuando confirmes que está bien:
 
 - [ ] **¿El modelo existe en tu proveedor?**
   - Campo "Modelo de Visión"
-  - Predeterminado: `gpt-4o-mini`
-  - Para Gemini: puede ser algo como `gemini-1.5-flash` (confirma con tu proveedor)
+  - Predeterminado: `gpt-6-luna`
+  - Para Gemini: puede ser algo como `gemini-3.8-flash` (confirma con tu proveedor)
   - **Importante**: API gratuitas tienen modelos limitados
 
 ### 2. 🔑 Problemas Comunes con API Keys
@@ -197,7 +197,7 @@ Si `_fasterfy_ai_attempts` es 3 y `_fasterfy_ai_status` es `error`, la IA agotó
 
 **Solución**:
 1. Verifica el nombre del modelo en Configuración → IA → "Modelo de Visión"
-2. Prueba con un modelo diferente (ej: `gpt-4o-mini` para OpenAI, `gemini-1.5-flash` para Gemini)
+2. Prueba con un modelo diferente (ej: `gpt-6-luna` para OpenAI, `gemini-3.8-flash` para Gemini)
 3. Reduce el tamaño de la imagen de prueba
 
 ### 401 Unauthorized
@@ -211,7 +211,7 @@ Si `_fasterfy_ai_attempts` es 3 y `_fasterfy_ai_status` es `error`, la IA agotó
 **Solución**:
 - **Para API gratuitas de Google Gemini**: Algunos modelos de visión requieren cuenta de pago
 - Verifica en el dashboard del proveedor qué modelos están disponibles en tu plan
-- Cambia a un modelo gratuito (ej: `gemini-1.5-flash-8b`)
+- Cambia a un modelo gratuito (ej: `gemini-3.8-flash`)
 
 ### 404 Not Found
 **Causa**: El endpoint no existe.
@@ -300,7 +300,7 @@ Si `_wp_attachment_image_alt` está vacío pero `_fasterfy_ai_status = 'done'`, 
 3. En FasterFy → Configuración → IA:
    - URL Base: `https://openrouter.ai/api/v1`
    - API Key: Tu key de OpenRouter
-   - Modelo: `google/gemini-flash-1.5-8b` (gratis)
+   - Modelo: `google/gemini-3.8-flash`
 
 #### Opción 2: Usar LiteLLM Proxy (Autoalojado)
 Si prefieres no depender de un tercero:
@@ -308,12 +308,12 @@ Si prefieres no depender de un tercero:
 1. Instala LiteLLM en un servidor:
    ```bash
    pip install litellm[proxy]
-   litellm --model gemini/gemini-1.5-flash-8b --api_key TU_KEY_DE_GEMINI
+   litellm --model gemini/gemini-3.8-flash --api_key TU_KEY_DE_GEMINI
    ```
 2. En FasterFy → Configuración → IA:
    - URL Base: `http://tu-servidor:4000/v1`
    - API Key: Cualquier string (el proxy usa tu key de Gemini internamente)
-   - Modelo: `gemini-1.5-flash-8b`
+   - Modelo: `gemini-3.8-flash`
 
 #### Opción 3: Modificar el Proveedor (Técnico)
 Crear un `GeminiProvider.php` que use directamente la API de Gemini (requiere desarrollo).

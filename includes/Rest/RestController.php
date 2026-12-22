@@ -12,6 +12,7 @@ namespace FasterFy\Rest;
 
 use FasterFy\Contracts\Bootable;
 use FasterFy\Core;
+use FasterFy\Settings;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
@@ -506,7 +507,7 @@ final class RestController implements Bootable {
 		];
 
 		// 4. Modelo de visión
-		$model = (string) $this->core->settings()->get( 'ai.vision_model', 'gpt-4o-mini' );
+		$model = (string) $this->core->settings()->get( 'ai.vision_model', Settings::DEFAULT_MODEL );
 		$report['vision_model'] = [
 			'value'   => $model,
 			'status'  => '' !== $model ? 'ok' : 'warning',
@@ -600,8 +601,8 @@ final class RestController implements Bootable {
 				'message' => $health['message'],
 				'details' => [
 					'api_base'      => $this->core->settings()->get( 'ai.api_base', 'https://api.openai.com/v1' ),
-					'vision_model'  => $this->core->settings()->get( 'ai.vision_model', 'gpt-4o-mini' ),
-					'test_endpoint' => __( 'GET /models (list of available models)', 'fasterfy' ),
+					'vision_model'  => $this->core->settings()->get( 'ai.vision_model', Settings::DEFAULT_MODEL ),
+					'test_endpoint' => 'POST /chat/completions',
 				],
 			],
 			$health['ok'] ? 200 : 500

@@ -57,12 +57,20 @@ final class OpenAIProvider implements AIProvider {
 			];
 		}
 
-		$response = wp_remote_get(
-			$this->endpoint( '/models' ),
+		// Se prueba el modelo elegido: listar los modelos funciona aunque la
+		// cuenta no tenga acceso a ese modelo.
+		$response = $this->chat(
 			[
-				'timeout' => 15,
-				'headers' => $this->headers(),
-			]
+				'model'      => $this->model(),
+				'max_tokens' => 500,
+				'messages'   => [
+					[
+						'role'    => 'user',
+						'content' => 'Reply only with: OK',
+					],
+				],
+			],
+			20
 		);
 
 		if ( is_wp_error( $response ) ) {
@@ -74,14 +82,12 @@ final class OpenAIProvider implements AIProvider {
 			return [ 'ok' => true, 'message' => __( 'Connected to the AI provider.', 'fasterfy' ) ];
 		}
 
-		return [
-			'ok'      => false,
-			'message' => sprintf(
-				/* translators: %d: HTTP status code */
-				__( 'The provider answered with HTTP code %d.', 'fasterfy' ),
-				$code
-			),
-		];
+		$message = sprintf(
+			/* translators: %d: HTTP status code */
+			__( 'The provider answered with HTTP code %d.', 'fasterfy' ),
+			$code
+		);
+		return [ 'ok' => false, 'message' => trim( $message . ' ' . self::error_message( $response ) ) ];
 	}
 
 	/**
@@ -109,7 +115,7 @@ final class OpenAIProvider implements AIProvider {
 		$language    = (string) ( $context['language'] ?? $this->settings->get( 'ai.language', 'en' ) );
 		$max_length  = (int) ( $context['alt_max_length'] ?? $this->settings->get( 'ai.alt_max_length', 125 ) );
 		$temperature = (float) $this->settings->get( 'ai.temperature', 0.1 );
-		$model       = (string) $this->settings->get( 'ai.vision_model', 'gpt-4o-mini' );
+		$model       = $this->model();
 
 		$system = $this->system_prompt( $language, $max_length );
 		$user   = $this->user_prompt( $language, $context );
@@ -120,7 +126,7 @@ final class OpenAIProvider implements AIProvider {
 			// Presupuesto amplio: los modelos "thinking" (p. ej. Gemini 2.5)
 			// consumen tokens razonando ANTES de responder; un límite bajo
 			// truncaba el JSON o lo dejaba vacío.
-			'max_tokens'  => 1500,
+			'max_tokens'  => 4000,
 			'messages'    => [
 				[
 					'role'    => 'system',
@@ -144,24 +150,7 @@ final class OpenAIProvider implements AIProvider {
 			'response_format' => [ 'type' => 'json_object' ],
 		];
 
-		// Los modelos Gemini 2.5 razonan ("thinking") y ese razonamiento consume
-		// el presupuesto de tokens de salida, truncando o vaciando la respuesta.
-		// Para una descripción factual no necesitamos razonamiento: lo desactivamos
-		// vía el parámetro que expone la capa OpenAI-compatible de Google.
-		// (Solo se envía a endpoints de Google para no romper OpenAI, que rechaza
-		// parámetros desconocidos.)
-		if ( $this->is_gemini( $model ) ) {
-			$body['reasoning_effort'] = 'none';
-		}
-
-		$response = wp_remote_post(
-			$this->endpoint( '/chat/completions' ),
-			[
-				'timeout' => 45,
-				'headers' => $this->headers(),
-				'body'    => wp_json_encode( $body ),
-			]
-		);
+		$response = $this->chat( $body, 45 );
 
 		if ( is_wp_error( $response ) ) {
 			// Error de red/timeout: transitorio, conviene reintentar.
@@ -172,7 +161,7 @@ final class OpenAIProvider implements AIProvider {
 		$raw  = json_decode( wp_remote_retrieve_body( $response ), true );
 
 		if ( $code < 200 || $code >= 300 ) {
-			$msg = $raw['error']['message'] ?? sprintf( 'HTTP %d', $code );
+			$msg = self::error_message( $response ) ?: sprintf( 'HTTP %d', $code );
 
 			// 429 (rate limit) y 5xx (fallo del proveedor) son transitorios:
 			// NO deben contar como error permanente ni agotar reintentos.
@@ -278,6 +267,133 @@ final class OpenAIProvider implements AIProvider {
 	/* ----------------------------------------------------------------
 	 * Utilidades HTTP / parsing
 	 * ---------------------------------------------------------------- */
+
+	/**
+	 * Modelo de visión elegido.
+	 *
+	 * @return string
+	 */
+	private function model(): string {
+		return (string) $this->settings->get( 'ai.vision_model', '' ) ?: Settings::DEFAULT_MODEL;
+	}
+
+	/**
+	 * Envía una petición de chat. Los modelos no aceptan los mismos parámetros
+	 * y cambian con cada generación: si el proveedor rechaza uno, se ajusta, se
+	 * repite la petición y se recuerda el ajuste durante un día.
+	 *
+	 * @param array<string, mixed> $body    Cuerpo con `max_tokens` y, si procede, `temperature` y `response_format`.
+	 * @param int                  $timeout Segundos de espera.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	private function chat( array $body, int $timeout ) {
+		$model = (string) $body['model'];
+
+		// Describir una imagen no necesita razonamiento, que gasta tokens y tiempo.
+		if ( $this->is_gemini( $model ) || preg_match( '/^gpt-([6-9]|\d{2})/i', $model ) ) {
+			$body['reasoning_effort'] = 'none';
+		}
+
+		$cache = 'fasterfy_ai_params_' . md5( $this->endpoint( '' ) . '|' . $model );
+		$fixes = (array) ( get_transient( $cache ) ?: [] );
+		$known = count( $fixes );
+
+		do {
+			$response = wp_remote_post(
+				$this->endpoint( '/chat/completions' ),
+				[
+					'timeout' => $timeout,
+					'headers' => $this->headers(),
+					'body'    => wp_json_encode( self::apply_fixes( $body, $fixes ) ),
+				]
+			);
+			$code = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+			$fix  = in_array( $code, [ 400, 422 ], true ) ? self::next_fix( self::error_message( $response ), $fixes ) : '';
+			if ( '' !== $fix ) {
+				$fixes[] = $fix;
+			}
+		} while ( '' !== $fix );
+
+		if ( $code >= 200 && $code < 300 && count( $fixes ) > $known ) {
+			set_transient( $cache, $fixes, DAY_IN_SECONDS );
+		}
+		return $response;
+	}
+
+	/**
+	 * Decide qué ajuste probar según el parámetro que nombra el error. Si no
+	 * nombra ninguno, prueba una vez sin los opcionales.
+	 *
+	 * @param string   $message Mensaje del proveedor.
+	 * @param string[] $fixes   Ajustes ya aplicados.
+	 * @return string Ajuste, o cadena vacía si no queda ninguno.
+	 */
+	private static function next_fix( string $message, array $fixes ): string {
+		$candidates = [
+			'max_tokens'      => [ 'completion_tokens' ],
+			'reasoning'       => [ 'low_effort', 'no_effort' ],
+			'thinking'        => [ 'low_effort', 'no_effort' ],
+			'temperature'     => [ 'no_temperature' ],
+			'response_format' => [ 'no_format' ],
+		];
+		foreach ( $candidates as $word => $options ) {
+			if ( false === stripos( $message, $word ) ) {
+				continue;
+			}
+			foreach ( $options as $option ) {
+				if ( ! in_array( $option, $fixes, true ) ) {
+					return $option;
+				}
+			}
+		}
+		return in_array( 'minimal', $fixes, true ) ? '' : 'minimal';
+	}
+
+	/**
+	 * Aplica los ajustes al cuerpo de la petición.
+	 *
+	 * @param array<string, mixed> $body  Cuerpo.
+	 * @param string[]             $fixes Ajustes.
+	 * @return array<string, mixed>
+	 */
+	private static function apply_fixes( array $body, array $fixes ): array {
+		foreach ( $fixes as $fix ) {
+			switch ( $fix ) {
+				case 'completion_tokens':
+					$body['max_completion_tokens'] = $body['max_tokens'];
+					unset( $body['max_tokens'] );
+					break;
+				case 'low_effort':
+					$body['reasoning_effort'] = 'low';
+					break;
+				case 'no_effort':
+					unset( $body['reasoning_effort'] );
+					break;
+				case 'no_temperature':
+					unset( $body['temperature'] );
+					break;
+				case 'no_format':
+					unset( $body['response_format'] );
+					break;
+				case 'minimal':
+					unset( $body['reasoning_effort'], $body['temperature'], $body['response_format'] );
+					break;
+			}
+		}
+		return $body;
+	}
+
+	/**
+	 * Mensaje de error del proveedor. Google lo envía a veces dentro de una lista.
+	 *
+	 * @param array<string, mixed> $response Respuesta HTTP.
+	 * @return string
+	 */
+	private static function error_message( array $response ): string {
+		$raw   = json_decode( wp_remote_retrieve_body( $response ), true );
+		$error = $raw['error'] ?? $raw[0]['error'] ?? '';
+		return is_array( $error ) ? (string) ( $error['message'] ?? '' ) : (string) $error;
+	}
 
 	/**
 	 * Cabeceras de autenticación.
