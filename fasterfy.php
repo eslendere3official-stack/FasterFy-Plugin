@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       FasterFy — Pro Media Optimizer
  * Plugin URI:        https://fasterfy.app
- * Description:       Optimización masiva, inteligente y retroactiva de activos visuales: conversión a WebP/AVIF, compresión PNG, sanitización SVG, reconocimiento de imagen e inyección de Alt Text con IA, colas asíncronas no bloqueantes y arquitectura no destructiva (rollback).
- * Version:           1.1.0
+ * Description:       Converts your images to WebP/AVIF, compresses PNG, sanitizes SVG and writes alt text with AI. Works in bulk, in the background, and every original can be restored.
+ * Version:           1.2.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            FasterFy
@@ -28,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
 | Constantes del plugin
 |--------------------------------------------------------------------------
 */
-define( 'FASTERFY_VERSION', '1.1.0' );
+define( 'FASTERFY_VERSION', '1.2.0' );
 define( 'FASTERFY_FILE', __FILE__ );
 define( 'FASTERFY_BASENAME', plugin_basename( __FILE__ ) );
 define( 'FASTERFY_PATH', plugin_dir_path( __FILE__ ) );
@@ -81,8 +81,8 @@ if ( version_compare( PHP_VERSION, FASTERFY_MIN_PHP, '<' ) ) {
 				'<div class="notice notice-error"><p>%s</p></div>',
 				esc_html(
 					sprintf(
-						/* translators: %1$s = PHP requerido, %2$s = PHP actual */
-						__( 'FasterFy requiere PHP %1$s o superior. Tu servidor ejecuta PHP %2$s.', 'fasterfy' ),
+						/* translators: 1: required PHP version, 2: current PHP version */
+						__( 'FasterFy needs PHP %1$s or higher. Your server runs PHP %2$s.', 'fasterfy' ),
 						FASTERFY_MIN_PHP,
 						PHP_VERSION
 					)

@@ -87,7 +87,7 @@ final class BackgroundWorker implements Bootable {
 		if ( ! isset( $schedules[ self::SCHEDULE ] ) ) {
 			$schedules[ self::SCHEDULE ] = [
 				'interval' => 60,
-				'display'  => __( 'Cada minuto (FasterFy)', 'fasterfy' ),
+				'display'  => __( 'Every minute (FasterFy)', 'fasterfy' ),
 			];
 		}
 		return $schedules;
@@ -215,7 +215,7 @@ final class BackgroundWorker implements Bootable {
 
 		$updated = isset( $state['updated_at'] ) ? strtotime( (string) $state['updated_at'] . ' UTC' ) : 0;
 		if ( ! $updated || ( time() - $updated ) > 120 ) {
-			$this->logger->info( __( 'Reanudando procesamiento en segundo plano (watchdog).', 'fasterfy' ), 'queue' );
+			$this->logger->info( __( 'Resuming background processing (watchdog).', 'fasterfy' ), 'queue' );
 			$this->dispatch();
 		}
 	}

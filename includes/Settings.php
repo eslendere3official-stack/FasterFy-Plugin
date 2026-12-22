@@ -40,8 +40,6 @@ final class Settings {
 			'conversion'  => [
 				// Formato objetivo para JPG/PNG: 'webp', 'avif' o 'auto'.
 				'target_format'      => 'webp',
-				// Mantener el formato original como fallback en el HTML (<picture>).
-				'keep_original'      => true,
 				// Calidad WebP (0-100, con pérdida).
 				'webp_quality'       => 80,
 				// Calidad AVIF (0-100). 30 prioriza el máximo ahorro de peso; AVIF
@@ -67,7 +65,7 @@ final class Settings {
 			// Inteligencia Artificial multimodal.
 			'ai'          => [
 				'enabled'           => false,
-				// Proveedor: 'openai' (compatible) o 'fasterfy_cloud'.
+				// Protocolo del proveedor: por ahora solo compatible con OpenAI.
 				'provider'          => 'openai',
 				// Endpoint base de la API (compatible con OpenAI).
 				'api_base'          => 'https://api.openai.com/v1',
@@ -87,8 +85,8 @@ final class Settings {
 				'hyphenate_title'   => true,
 				// Renombrado semántico del archivo a partir de keywords de IA.
 				'semantic_rename'   => false,
-				// Idioma de las descripciones generadas.
-				'language'          => 'es',
+				// Idioma de las descripciones generadas (por defecto, el del sitio).
+				'language'          => substr( get_locale(), 0, 2 ),
 				// Longitud máxima del alt text (caracteres).
 				'alt_max_length'    => 125,
 			],
@@ -284,7 +282,6 @@ final class Settings {
 		$c['jpeg_quality']       = self::clamp_int( $c['jpeg_quality'], 1, 100, 82 );
 		$c['png_max_colors']     = self::clamp_int( $c['png_max_colors'], 2, 256, 256 );
 		$c['max_width']          = self::clamp_int( $c['max_width'], 0, 12000, 2560 );
-		$c['keep_original']      = (bool) $c['keep_original'];
 		$c['sanitize_svg']       = (bool) $c['sanitize_svg'];
 		$c['strip_metadata']     = (bool) $c['strip_metadata'];
 		$settings['conversion']  = $c;
@@ -292,7 +289,7 @@ final class Settings {
 		// IA.
 		$a                   = $settings['ai'];
 		$a['enabled']        = (bool) $a['enabled'];
-		$a['provider']       = in_array( $a['provider'], [ 'openai', 'fasterfy_cloud' ], true ) ? $a['provider'] : 'openai';
+		$a['provider']       = 'openai';
 		$a['api_base']       = esc_url_raw( (string) $a['api_base'] );
 		$a['vision_model']   = sanitize_text_field( (string) $a['vision_model'] );
 		$a['temperature']    = max( 0.0, min( 2.0, (float) $a['temperature'] ) );

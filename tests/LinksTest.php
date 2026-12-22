@@ -202,4 +202,15 @@ final class LinksTest extends TestCase {
 		Upgrader::repair_links();
 		$this->assertLinksWork( 4, get_post( $page )->post_content );
 	}
+
+	/** Si se actualiza con la cola en marcha, el código 1.0.x ya cargado sigue funcionando. */
+	public function test_old_code_can_still_replace_a_url_during_an_update(): void {
+		$base = wp_get_upload_dir()['baseurl'];
+		$post = self::factory()->post->create( [ 'post_content' => '<img src="' . $base . '/2026/01/mesa.jpg">' ] );
+
+		\FasterFy\Support\DatabaseRewriter::replace_url( $base . '/2026/01/mesa.jpg', $base . '/2026/01/mesa.webp' );
+		clean_post_cache( $post );
+
+		$this->assertStringContainsString( '/2026/01/mesa.webp', get_post( $post )->post_content );
+	}
 }

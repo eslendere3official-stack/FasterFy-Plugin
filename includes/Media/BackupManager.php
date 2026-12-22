@@ -85,13 +85,13 @@ final class BackupManager implements Bootable {
 
 		$file = get_attached_file( $attachment_id );
 		if ( ! $file || ! file_exists( $file ) ) {
-			$this->logger->warning( __( 'No se pudo respaldar: archivo inexistente.', 'fasterfy' ), 'backup', $attachment_id );
+			$this->logger->warning( __( 'No backup was made: the file does not exist.', 'fasterfy' ), 'backup', $attachment_id );
 			return false;
 		}
 
 		$dest_dir = trailingslashit( $this->backup_dir() ) . $attachment_id;
 		if ( ! wp_mkdir_p( $dest_dir ) ) {
-			$this->logger->error( __( 'No se pudo crear el directorio de respaldo.', 'fasterfy' ), 'backup', $attachment_id );
+			$this->logger->error( __( 'The backup folder could not be created.', 'fasterfy' ), 'backup', $attachment_id );
 			return false;
 		}
 
@@ -101,13 +101,13 @@ final class BackupManager implements Bootable {
 		// Comprueba el espacio: un respaldo a medias es peor que ninguno.
 		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( $dest_dir ) : false; // phpcs:ignore
 		if ( false !== $free && $free < 3 * (int) filesize( $file ) ) {
-			$this->logger->error( __( 'No hay espacio en disco para el respaldo.', 'fasterfy' ), 'backup', $attachment_id );
+			$this->logger->error( __( 'There is not enough disk space for the backup.', 'fasterfy' ), 'backup', $attachment_id );
 			return false;
 		}
 
 		if ( ! @copy( $file, $dest ) || filesize( $dest ) !== filesize( $file ) ) { // phpcs:ignore
 			@unlink( $dest ); // phpcs:ignore
-			$this->logger->error( __( 'Falló la copia de respaldo del original.', 'fasterfy' ), 'backup', $attachment_id );
+			$this->logger->error( __( 'Copying the original to the backup failed.', 'fasterfy' ), 'backup', $attachment_id );
 			return false;
 		}
 
@@ -124,7 +124,7 @@ final class BackupManager implements Bootable {
 		];
 
 		update_post_meta( $attachment_id, self::META_KEY, $record );
-		$this->logger->info( __( 'Respaldo del original creado.', 'fasterfy' ), 'backup', $attachment_id );
+		$this->logger->info( __( 'Backup of the original created.', 'fasterfy' ), 'backup', $attachment_id );
 
 		return true;
 	}
@@ -257,12 +257,12 @@ final class BackupManager implements Bootable {
 	 */
 	public function rollback( int $attachment_id ): bool {
 		if ( ! $this->can_rollback( $attachment_id ) ) {
-			$this->logger->warning( __( 'No hay respaldo para restaurar.', 'fasterfy' ), 'rollback', $attachment_id );
+			$this->logger->warning( __( 'There is no backup to restore.', 'fasterfy' ), 'rollback', $attachment_id );
 			return false;
 		}
 
 		if ( $this->has_backup( $attachment_id ) && ! $this->restore_file( $attachment_id ) ) {
-			$this->logger->error( __( 'Falló la restauración del archivo original.', 'fasterfy' ), 'rollback', $attachment_id );
+			$this->logger->error( __( 'Restoring the original file failed.', 'fasterfy' ), 'rollback', $attachment_id );
 			return false;
 		}
 		if ( metadata_exists( 'post', $attachment_id, self::TEXT_KEY ) ) {
@@ -279,7 +279,7 @@ final class BackupManager implements Bootable {
 		$this->discard( $attachment_id );
 
 		clean_post_cache( $attachment_id );
-		$this->logger->info( __( 'Adjunto restaurado a su estado original.', 'fasterfy' ), 'rollback', $attachment_id );
+		$this->logger->info( __( 'Image restored to its original state.', 'fasterfy' ), 'rollback', $attachment_id );
 
 		return true;
 	}

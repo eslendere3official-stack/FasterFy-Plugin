@@ -47,7 +47,7 @@ final class JpegProcessor implements Processor {
 	 */
 	public function process( string $file, array $options = [] ): ProcessResult {
 		if ( ! is_readable( $file ) ) {
-			return ProcessResult::fail( __( 'El archivo JPEG no es legible.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The JPEG file cannot be read.', 'fasterfy' ) );
 		}
 
 		$conversion = $options['conversion'] ?? [];
@@ -67,8 +67,8 @@ final class JpegProcessor implements Processor {
 		if ( ! $ok || ! file_exists( $temp ) ) {
 			return ProcessResult::fail(
 				sprintf(
-					/* translators: %s = formato */
-					__( 'No se pudo convertir el JPEG a %s (motor no disponible).', 'fasterfy' ),
+					/* translators: %s: format */
+					__( 'The JPEG could not be converted to %s (engine not available).', 'fasterfy' ),
 					strtoupper( $target )
 				)
 			);
@@ -79,7 +79,7 @@ final class JpegProcessor implements Processor {
 		// Si la conversión no aporta ahorro real, descartamos el resultado.
 		if ( $output_size >= $original_size && $output_size > 0 ) {
 			@unlink( $temp ); // phpcs:ignore
-			return ProcessResult::skip( __( 'La conversión no reduce el tamaño; se conserva el original.', 'fasterfy' ) );
+			return ProcessResult::skip( __( 'Converting does not make the file smaller; the original is kept.', 'fasterfy' ) );
 		}
 
 		return ProcessResult::ok(

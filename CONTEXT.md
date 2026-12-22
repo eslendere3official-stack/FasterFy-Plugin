@@ -15,7 +15,7 @@ Plugin nativo de WordPress (PHP 8+) para optimización de medios:
 - Panel SPA propio (sin framework de build) con modos **Lite** y **Pro**.
 
 ## Versión actual
-**1.1.0** (ver `readme.txt` → Changelog para el historial completo).
+**1.2.0** (ver `readme.txt` → Changelog para el historial completo).
 Eslogan de marca: **"Pro Media Optimizer"**.
 
 ## Configuración de IA en uso (pruebas)
@@ -111,7 +111,7 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 - [ ] Pruebas de carga (cuando exista la capa SaaS).
 
 **Comercialización (pre-lanzamiento) — PRIORITARIO:**
-- [ ] **Internacionalización (i18n)**: inglés como idioma base + español (`es_ES`) + generar `fasterfy.pot`.
+- [x] **Internacionalización (i18n)**: inglés como idioma base + español (`es_ES`) + `fasterfy.pot` (v1.2.0).
 - [ ] Elegir plataforma de cobro (Freemius vs Lemon Squeezy/Paddle) → panel del dueño.
 - [ ] Integrar licencias + entrega de actualizaciones en el plugin.
 - [ ] Publicar Lite en WordPress.org; vender Pro.
@@ -121,23 +121,24 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 - `vendor/bin/phpunit` (también se ejecuta en GitHub Actions).
 - `php -l` en los archivos PHP modificados.
 - `node --check admin/js/fasterfy-admin.js`.
-- Subir versión en `fasterfy.php` (cabecera + `FASTERFY_VERSION`) y `readme.txt`.
+- Subir versión en `fasterfy.php` (cabecera + `FASTERFY_VERSION`) y `readme.txt`; anotar los cambios en `readme.txt` (inglés) y `CHANGELOG.md`.
+- El archivo instalable se crea con `bin/build-zip.sh` (queda en `dist/fasterfy.zip`).
 
 
 ## Modelo de negocio y hoja de ruta comercial (IMPORTANTE)
 Objetivo del dueño: vender FasterFy como **producto por suscripción (SaaS)**.
 - **Mercados objetivo**: LATAM y, sobre todo, **Estados Unidos**.
 - **Idioma**: debe ser **multilenguaje**, con **inglés como idioma base/por defecto** y
-  español como segunda traducción. (Hoy las cadenas están en español; pendiente migrar
-  el idioma fuente a inglés y traducir a es_ES.)
+  español como segunda traducción. Hecho en la v1.2.0.
 - **Modelo**: suscripción basada en consumo (créditos de assets / uso de IA), alineado
   con la arquitectura cloud original. Lite gratis + Pro de pago.
 
 ### Implicaciones técnicas a respetar de aquí en adelante
 - Escribir **nuevas cadenas en inglés** y envolverlas en i18n:
   - PHP: `__()`, `esc_html__()` con text domain `fasterfy`.
-  - JS: migrar a `wp.i18n` (`wp-i18n`) en lugar de texto fijo en el SPA.
-- Generar `languages/fasterfy.pot` y mantener `es_ES`.
+  - JS: `__()`, `_n()` y `sprintf()` de `wp.i18n`, siempre con el dominio `'fasterfy'`.
+- Al cambiar textos: `bin/i18n.sh`, traducir lo nuevo en `languages/fasterfy-es_ES.po` y repetir `bin/i18n.sh`.
+  `tests/TranslationTest.php` falla si falta alguna traducción. Las demás variantes del español usan `es_ES`.
 - Mantener la separación Lite/Pro como base del paywall (free en WordPress.org, Pro de pago).
 
 ### Stack de licencias/cobros sugerido (a decidir)
@@ -173,7 +174,7 @@ Documentos legales en español: `legal/es/`.
 ## Seguridad
 Auditoría completa en **`SECURITY.md`** (v1.0.29): 22/23 buenas prácticas de WordPress
 cubiertas (SQL con `prepare`, escape de salida, nonce+capacidad en REST, SVG anti-XSS/XXE,
-API key cifrada, sin secretos en JS, etc.). Pendiente: i18n del panel (JS) para pre-lanzamiento.
+API key cifrada, sin secretos en JS, etc.).
 
 
 ## Panel de administración del dueño (cómo se controla el negocio)

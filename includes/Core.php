@@ -96,7 +96,40 @@ final class Core {
 	 * @return void
 	 */
 	private function load_textdomain(): void {
+		add_filter( 'load_textdomain_mofile', [ $this, 'spanish_fallback' ], 10, 2 );
+		add_filter( 'load_script_translation_file', [ $this, 'spanish_script_fallback' ], 10, 3 );
 		load_plugin_textdomain( 'fasterfy', false, dirname( FASTERFY_BASENAME ) . '/languages' );
+	}
+
+	/**
+	 * Usa la traducción es_ES en las demás variantes del español (es_CO, es_MX…)
+	 * cuando no hay una propia.
+	 *
+	 * @param string $file   Ruta del archivo .mo.
+	 * @param string $domain Dominio de traducción.
+	 * @return string
+	 */
+	public function spanish_fallback( $file, $domain ) {
+		if ( 'fasterfy' !== $domain || ! is_string( $file ) || is_readable( $file ) ) {
+			return $file;
+		}
+		return preg_match( '/fasterfy-es_\w+\.mo$/', $file ) ? FASTERFY_PATH . 'languages/fasterfy-es_ES.mo' : $file;
+	}
+
+	/**
+	 * Igual que spanish_fallback(), para los textos del panel (JavaScript).
+	 *
+	 * @param string|false $file   Ruta del archivo .json.
+	 * @param string       $handle Identificador del script.
+	 * @param string       $domain Dominio de traducción.
+	 * @return string|false
+	 */
+	public function spanish_script_fallback( $file, $handle, $domain ) {
+		if ( 'fasterfy' !== $domain || ! is_string( $file ) || is_readable( $file ) ) {
+			return $file;
+		}
+		$spanish = FASTERFY_PATH . 'languages/' . preg_replace( '/^fasterfy-es_[A-Za-z_]+?-/', 'fasterfy-es_ES-', basename( $file ) );
+		return is_readable( $spanish ) ? $spanish : $file;
 	}
 
 	/**

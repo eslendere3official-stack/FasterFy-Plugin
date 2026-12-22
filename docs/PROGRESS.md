@@ -1,7 +1,7 @@
 # FasterFy — Reporte de avance (resumen ejecutivo)
 
 > Página única de seguimiento del proyecto. Se actualiza en cada hito.
-> Última actualización: v1.1.0.
+> Última actualización: v1.2.0.
 
 ## Dónde se registra todo (control del proyecto)
 - **`docs/PROGRESS.md`** (este archivo) — reporte general.
@@ -46,6 +46,7 @@
 | 1.0.29 | 2026-07-01 | Auditoría de seguridad (22/23 ✅) + SECURITY.md; fix DEFAULT de tabla para MySQL 8/estricto |
 | 1.0.30 | 2026-07-24 | Sistema de diseño (escala tipográfica y de espaciado), shell en grid, fix responsive/móvil y Registros, bento grid en Ajustes, cuenta en el appbar, nueva pestaña Ayuda |
 | 1.1.0 | 2026-12-22 | Enlaces correctos al optimizar/renombrar/revertir, respaldo obligatorio, cola que siempre termina, SVG con DOCTYPE, reversión de textos y pruebas automáticas |
+| 1.2.0 | 2026-12-22 | Inglés como idioma base y español completo, ficha para WordPress.org en inglés, compatibilidad con enlaces permanentes simples y script para crear el archivo instalable |
 
 ## Estado funcional (qué funciona)
 - ✅ Conversión JPG → WebP/AVIF y compresión PNG **real** (PNG_ALL_FILTERS; probado en producción).
@@ -94,19 +95,16 @@
 - [ ] Integración real PageSpeed/Core Web Vitals.
 
 **Comercialización (pre-lanzamiento):**
-- [ ] **Internacionalización**: inglés base + español (es_ES) + `fasterfy.pot` (ver SECURITY.md §5).
-- [ ] Elegir plataforma de cobro (Freemius vs Lemon Squeezy/Paddle) → panel del dueño.
+- [x] **Internacionalización**: inglés base + español (es_ES) + `fasterfy.pot` (v1.2.0).
+- [x] Elegir plataforma de cobro: **Freemius** (2026-12-22).
 - [ ] Integrar licencias + entrega de actualizaciones en el plugin.
 - [ ] Publicar Lite en WordPress.org; vender Pro.
 - [ ] Publicar Términos/Privacidad (revisados por abogado) + DPAs + cookies.
 
 ## Auditoría de seguridad (v1.0.29)
-Realizada contra un checklist de 23 buenas prácticas de WordPress: **22/23 cubiertas**;
-el único pendiente es la i18n del panel (JS), planificada para pre-lanzamiento.
+Realizada contra un checklist de 23 buenas prácticas de WordPress: **23/23 cubiertas**
+desde la v1.2.0.
 Detalle completo y política de reporte en **`SECURITY.md`**.
 
 ## Próximo paso sugerido
-Recta final hacia el lanzamiento (cuando la UI esté "congelada"):
-1. **Internacionalización (i18n)**: migrar cadenas a inglés como idioma base, generar
-   `fasterfy.pot`, y traducir a `es_ES` — **crítico para venta en EE.UU./LATAM**.
-2. Elegir e integrar la plataforma de cobro/licencias (Freemius recomendado).
+Integrar Freemius (licencias, pagos y actualizaciones de la versión de pago).

@@ -261,8 +261,8 @@ final class QueueManager implements Bootable {
 
 		$this->logger->info(
 			sprintf(
-				/* translators: 1: total, 2: modo */
-				__( 'Cola iniciada: %1$d activos pendientes (modo: %2$s).', 'fasterfy' ),
+				/* translators: 1: total, 2: mode */
+				__( 'Queue started: %1$d images pending (mode: %2$s).', 'fasterfy' ),
 				$total,
 				$mode
 			),
@@ -468,12 +468,12 @@ final class QueueManager implements Bootable {
 		}
 
 		if ( $this->is_quota_exhausted() ) {
-			$this->logger->warning( __( 'Cola pausada: cuota de créditos agotada.', 'fasterfy' ), 'quota' );
+			$this->logger->warning( __( 'Queue paused: you have run out of credits.', 'fasterfy' ), 'quota' );
 			return $this->set_state( [ 'status' => 'exhausted' ] );
 		}
 
 		if ( 'ai' === $state['mode'] && ! $this->ai->is_enabled() ) {
-			return $this->set_state( [ 'status' => 'paused', 'notice' => __( 'La IA no está habilitada.', 'fasterfy' ) ] );
+			return $this->set_state( [ 'status' => 'paused', 'notice' => __( 'AI is not turned on.', 'fasterfy' ) ] );
 		}
 
 		// Evita que dos peticiones (dos pestañas, WP-Cron…) procesen a la vez.
@@ -577,7 +577,7 @@ final class QueueManager implements Bootable {
 		}
 
 		$this->logger->warning(
-			__( 'Generación de textos pausada: el proveedor de IA está limitando las peticiones de forma sostenida (posible cuota agotada).', 'fasterfy' ),
+			__( 'Text generation paused: the AI provider keeps limiting requests (the quota may be used up).', 'fasterfy' ),
 			'ai'
 		);
 		return $this->set_state(
@@ -586,7 +586,7 @@ final class QueueManager implements Bootable {
 				'status'      => 'paused',
 				'retry_after' => 0,
 				'rl_streak'   => 0,
-				'notice'      => __( 'El proveedor de IA está limitando las peticiones (posible cuota diaria agotada en el plan gratuito). Se pausó la generación de textos. Puedes reanudar más tarde, subir el intervalo entre lotes o usar una API de pago.', 'fasterfy' ),
+				'notice'      => __( 'The AI provider is limiting requests (the daily quota of the free plan may be used up). Text generation has been paused. You can resume later, raise the pause between batches or use a paid API.', 'fasterfy' ),
 			]
 		);
 	}
@@ -612,7 +612,7 @@ final class QueueManager implements Bootable {
 		} catch ( \Throwable $e ) {
 			$this->last_error = $e->getMessage();
 			$this->logger->error(
-				sprintf( 'Excepción procesando adjunto: %s', $e->getMessage() ),
+				sprintf( /* translators: %s: error message */ __( 'Unexpected error while processing the image: %s', 'fasterfy' ), $e->getMessage() ),
 				'queue',
 				$attachment_id
 			);
@@ -648,7 +648,7 @@ final class QueueManager implements Bootable {
 				$this->cancel_single( $attachment_id );
 				return 'success';
 			}
-			$this->last_error = __( 'No se pudo revertir (sin respaldo disponible).', 'fasterfy' );
+			$this->last_error = __( 'The image could not be restored (no backup available).', 'fasterfy' );
 			return 'fail';
 		}
 
@@ -692,7 +692,7 @@ final class QueueManager implements Bootable {
 
 		$had_backup = $this->backup->has_backup( $attachment_id );
 		if ( ! $this->backup->backup( $attachment_id ) ) {
-			$this->last_error = __( 'No se pudo crear el respaldo; la imagen no se ha modificado.', 'fasterfy' );
+			$this->last_error = __( 'The backup could not be created; the image has not been changed.', 'fasterfy' );
 			update_post_meta( $attachment_id, '_fasterfy_status', 'error' );
 			return 'fail';
 		}
@@ -726,7 +726,7 @@ final class QueueManager implements Bootable {
 	private function describe( int $attachment_id ): array {
 		// El renombrado cambia el archivo, así que también exige respaldo.
 		if ( (bool) $this->settings->get( 'ai.semantic_rename', false ) && ! $this->backup->backup( $attachment_id ) ) {
-			$this->last_error = __( 'No se pudo crear el respaldo; la imagen no se ha modificado.', 'fasterfy' );
+			$this->last_error = __( 'The backup could not be created; the image has not been changed.', 'fasterfy' );
 			return [ 'outcome' => 'fail', 'success' => false, 'message' => $this->last_error ];
 		}
 
@@ -756,7 +756,7 @@ final class QueueManager implements Bootable {
 		$name = 'item_' . $attachment_id;
 		$lock = Lock::acquire( $name );
 		if ( '' === $lock ) {
-			return [ 'outcome' => 'busy', 'success' => false, 'message' => __( 'La imagen se está procesando. Inténtalo en unos segundos.', 'fasterfy' ) ];
+			return [ 'outcome' => 'busy', 'success' => false, 'message' => __( 'This image is being processed. Try again in a few seconds.', 'fasterfy' ) ];
 		}
 		try {
 			return $this->describe( $attachment_id );

@@ -181,7 +181,7 @@ final class RestController implements Bootable {
 	public function get_detail( WP_REST_Request $request ): WP_REST_Response {
 		$id = absint( $request->get_param( 'id' ) );
 		if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
-			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
+			return $this->error( __( 'Invalid image.', 'fasterfy' ), 400 );
 		}
 
 		$post = get_post( $id );
@@ -272,7 +272,7 @@ final class RestController implements Bootable {
 	public function optimize_item( WP_REST_Request $request ): WP_REST_Response {
 		$id = absint( $request->get_param( 'id' ) );
 		if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
-			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
+			return $this->error( __( 'Invalid image.', 'fasterfy' ), 400 );
 		}
 
 		$mode    = (string) ( $request->get_param( 'mode' ) ?: 'both' );
@@ -300,7 +300,7 @@ final class RestController implements Bootable {
 	public function rollback_item( WP_REST_Request $request ): WP_REST_Response {
 		$id = absint( $request->get_param( 'id' ) );
 		if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
-			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
+			return $this->error( __( 'Invalid image.', 'fasterfy' ), 400 );
 		}
 		$outcome = $this->core->queue()->process_item( $id, 'rollback' );
 		if ( 'success' !== $outcome ) {
@@ -371,7 +371,7 @@ final class RestController implements Bootable {
 	public function ai_item( WP_REST_Request $request ): WP_REST_Response {
 		$id = absint( $request->get_param( 'id' ) );
 		if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
-			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
+			return $this->error( __( 'Invalid image.', 'fasterfy' ), 400 );
 		}
 		$result = $this->core->queue()->describe_item( $id );
 		if ( 'success' !== $result['outcome'] ) {
@@ -412,9 +412,9 @@ final class RestController implements Bootable {
 	 */
 	private function item_error( string $outcome ): WP_REST_Response {
 		if ( 'busy' === $outcome ) {
-			return $this->error( __( 'La imagen se está procesando. Inténtalo en unos segundos.', 'fasterfy' ), 409 );
+			return $this->error( __( 'This image is being processed. Try again in a few seconds.', 'fasterfy' ), 409 );
 		}
-		$message = $this->core->queue()->last_error() ?: __( 'No se pudo procesar la imagen.', 'fasterfy' );
+		$message = $this->core->queue()->last_error() ?: __( 'The image could not be processed.', 'fasterfy' );
 		return $this->error( $message, 'fail' === $outcome ? 422 : 409 );
 	}
 
@@ -480,8 +480,8 @@ final class RestController implements Bootable {
 			'value'  => $ai_enabled,
 			'status' => $ai_enabled ? 'ok' : 'error',
 			'message' => $ai_enabled
-				? 'La IA está habilitada en la configuración.'
-				: 'La IA está DESHABILITADA. Ve a Configuración → IA y habilítala.',
+				? __( 'AI is turned on in the settings.', 'fasterfy' )
+				: __( 'AI is turned OFF. Turn it on in SEO & Texts.', 'fasterfy' ),
 		];
 
 		// 2. ¿API Key configurada?
@@ -490,8 +490,8 @@ final class RestController implements Bootable {
 			'value'  => $has_key,
 			'status' => $has_key ? 'ok' : 'error',
 			'message' => $has_key
-				? 'Hay una API Key configurada (cifrada).'
-				: 'NO hay API Key. Ve a Configuración → IA y pega tu key.',
+				? __( 'An API key is saved (encrypted).', 'fasterfy' )
+				: __( 'There is NO API key. Paste yours in SEO & Texts.', 'fasterfy' ),
 		];
 
 		// 3. URL base del API
@@ -500,8 +500,8 @@ final class RestController implements Bootable {
 			'value'   => $api_base,
 			'status'  => '' !== $api_base ? 'ok' : 'warning',
 			'message' => '' !== $api_base
-				? sprintf( 'URL base configurada: %s', $api_base )
-				: 'URL base vacía (se usará el predeterminado de OpenAI).',
+				? sprintf( /* translators: %s: URL */ __( 'Base URL: %s', 'fasterfy' ), $api_base )
+				: __( 'Empty base URL (the OpenAI default will be used).', 'fasterfy' ),
 		];
 
 		// 4. Modelo de visión
@@ -510,15 +510,15 @@ final class RestController implements Bootable {
 			'value'   => $model,
 			'status'  => '' !== $model ? 'ok' : 'warning',
 			'message' => '' !== $model
-				? sprintf( 'Modelo de visión: %s', $model )
-				: 'Modelo vacío (usa el predeterminado).',
+				? sprintf( /* translators: %s: model name */ __( 'Vision model: %s', 'fasterfy' ), $model )
+				: __( 'Empty model (the default will be used).', 'fasterfy' ),
 		];
 
 		// 5. Idioma
-		$language = (string) $this->core->settings()->get( 'ai.language', 'es' );
+		$language = (string) $this->core->settings()->get( 'ai.language', 'en' );
 		$report['language'] = [
 			'value'   => $language,
-			'message' => sprintf( 'Idioma para generación de texto: %s', $language ),
+			'message' => sprintf( /* translators: %s: language code */ __( 'Language for the texts: %s', 'fasterfy' ), $language ),
 		];
 
 		// 6. Temperatura
@@ -527,8 +527,8 @@ final class RestController implements Bootable {
 			'value'   => $temperature,
 			'status'  => $temperature <= 0.3 ? 'ok' : 'warning',
 			'message' => $temperature <= 0.3
-				? sprintf( 'Temperatura: %.2f (óptimo para descripciones factuales).', $temperature )
-				: sprintf( 'Temperatura: %.2f (alta, puede causar alucinaciones).', $temperature ),
+				? sprintf( /* translators: %.2f: temperature */ __( 'Temperature: %.2f (good for factual descriptions).', 'fasterfy' ), $temperature )
+				: sprintf( /* translators: %.2f: temperature */ __( 'Temperature: %.2f (high, it may make things up).', 'fasterfy' ), $temperature ),
 		];
 
 		// 7. Opciones de generación
@@ -544,8 +544,8 @@ final class RestController implements Bootable {
 			'semantic_rename'      => $semantic_rename,
 			'status'               => $generate_alt ? 'ok' : 'warning',
 			'message'              => $generate_alt
-				? 'Al menos "Generar Alt Text" está habilitado.'
-				: 'ADVERTENCIA: "Generar Alt Text" está deshabilitado. No se generará nada.',
+				? __( '"Write alt text" is turned on.', 'fasterfy' )
+				: __( 'WARNING: "Write alt text" is turned off. Nothing will be written.', 'fasterfy' ),
 		];
 
 		// 8. Moderación
@@ -556,8 +556,8 @@ final class RestController implements Bootable {
 			'enabled'          => $moderation_enabled,
 			'block_generative' => $block_generative,
 			'message'          => $moderation_enabled
-				? 'Moderación habilitada (se revisará contenido sensible antes de enviar a IA).'
-				: 'Moderación deshabilitada.',
+				? __( 'Moderation is on (images are checked before being sent to the AI).', 'fasterfy' )
+				: __( 'Moderation is off.', 'fasterfy' ),
 		];
 
 		// 9. Estado general
@@ -565,8 +565,8 @@ final class RestController implements Bootable {
 		$report['overall'] = [
 			'status'  => $is_usable ? 'ok' : 'error',
 			'message' => $is_usable
-				? '✅ Configuración básica completa. Prueba la conexión con GET /diagnostic/ai/connection'
-				: '❌ Configuración incompleta. Revisa los errores arriba.',
+				? __( '✅ The basic settings are complete. Test the connection with GET /diagnostic/ai/connection', 'fasterfy' )
+				: __( '❌ The settings are incomplete. Check the errors above.', 'fasterfy' ),
 		];
 
 		return new WP_REST_Response( $report, 200 );
@@ -585,7 +585,7 @@ final class RestController implements Bootable {
 			return new WP_REST_Response(
 				[
 					'ok'      => false,
-					'message' => 'La IA no está habilitada o no tiene API Key configurada.',
+					'message' => __( 'AI is not turned on or has no API key.', 'fasterfy' ),
 				],
 				400
 			);
@@ -600,7 +600,7 @@ final class RestController implements Bootable {
 				'details' => [
 					'api_base'      => $this->core->settings()->get( 'ai.api_base', 'https://api.openai.com/v1' ),
 					'vision_model'  => $this->core->settings()->get( 'ai.vision_model', 'gpt-4o-mini' ),
-					'test_endpoint' => 'GET /models (lista de modelos disponibles)',
+					'test_endpoint' => __( 'GET /models (list of available models)', 'fasterfy' ),
 				],
 			],
 			$health['ok'] ? 200 : 500

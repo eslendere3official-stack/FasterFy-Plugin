@@ -49,29 +49,29 @@ final class SvgSanitizer implements Processor {
 	 */
 	public function process( string $file, array $options = [] ): ProcessResult {
 		if ( ! is_readable( $file ) ) {
-			return ProcessResult::fail( __( 'El archivo SVG no es legible.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The SVG file cannot be read.', 'fasterfy' ) );
 		}
 
 		$conversion = $options['conversion'] ?? [];
 		if ( empty( $conversion['sanitize_svg'] ) ) {
-			return ProcessResult::skip( __( 'Sanitización SVG desactivada.', 'fasterfy' ) );
+			return ProcessResult::skip( __( 'SVG sanitizing is turned off.', 'fasterfy' ) );
 		}
 
 		$original = (string) file_get_contents( $file ); // phpcs:ignore
 		if ( '' === trim( $original ) ) {
-			return ProcessResult::fail( __( 'El SVG está vacío o corrupto.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The SVG is empty or damaged.', 'fasterfy' ) );
 		}
 
 		$original_size = strlen( $original );
 		$clean         = $this->sanitize( $original );
 
 		if ( '' === $clean ) {
-			return ProcessResult::fail( __( 'No se pudo sanear el SVG (XML inválido).', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The SVG could not be sanitized (invalid XML).', 'fasterfy' ) );
 		}
 
 		$temp = trailingslashit( dirname( $file ) ) . pathinfo( $file, PATHINFO_FILENAME ) . '.fasterfy-tmp.svg';
 		if ( false === file_put_contents( $temp, $clean ) ) { // phpcs:ignore
-			return ProcessResult::fail( __( 'No se pudo escribir el SVG saneado.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The sanitized SVG could not be written.', 'fasterfy' ) );
 		}
 
 		$output_size = strlen( $clean );

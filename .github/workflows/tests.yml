@@ -47,3 +47,22 @@ jobs:
           if [ "${{ matrix.wp }}" != latest ]; then composer require --dev --no-update "wp-phpunit/wp-phpunit:${{ matrix.wp }}.*"; fi
           composer update --no-interaction --no-progress
       - run: vendor/bin/phpunit
+
+  wordpress-org:
+    name: Requisitos de WordPress.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crear el archivo instalable
+        run: |
+          bin/build-zip.sh
+          unzip -q dist/fasterfy.zip -d /tmp/build
+          mkdir -p build && mv /tmp/build/fasterfy build/
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: './build/fasterfy'
+          ignore-warnings: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fasterfy
+          path: dist/fasterfy.zip

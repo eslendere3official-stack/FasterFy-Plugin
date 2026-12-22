@@ -50,6 +50,7 @@ final class Admin implements Bootable {
 	 */
 	public function register_hooks(): void {
 		add_action( 'admin_menu', [ $this, 'register_menu' ] );
+		add_action( 'admin_init', [ $this, 'privacy_policy_content' ] );
 		add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
 		add_filter( 'plugin_action_links_' . FASTERFY_BASENAME, [ $this, 'action_links' ] );
 		// Acción rápida en la fila de cada adjunto del listado de medios.
@@ -99,6 +100,21 @@ final class Admin implements Bootable {
 	}
 
 	/**
+	 * Propone un texto para la política de privacidad del sitio.
+	 *
+	 * @return void
+	 */
+	public function privacy_policy_content(): void {
+		wp_add_privacy_policy_content(
+			'FasterFy',
+			wp_kses_post(
+				'<p>' . __( 'If you turn on text generation, FasterFy sends a copy of your images to the AI service you set up, so it can describe them. If any image shows people, mention that service here and link to its privacy policy.', 'fasterfy' ) . '</p>' .
+				'<p>' . __( 'FasterFy does not collect data about your visitors.', 'fasterfy' ) . '</p>'
+			)
+		);
+	}
+
+	/**
 	 * Encola CSS/JS solo en la página del plugin.
 	 *
 	 * @param string $hook_suffix Hook actual.
@@ -123,6 +139,7 @@ final class Admin implements Bootable {
 			FASTERFY_VERSION,
 			true
 		);
+		wp_set_script_translations( 'fasterfy-admin', 'fasterfy', FASTERFY_PATH . 'languages' );
 
 		wp_localize_script(
 			'fasterfy-admin',
@@ -143,14 +160,14 @@ final class Admin implements Bootable {
 	}
 
 	/**
-	 * Añade enlace "Ajustes" en la lista de plugins.
+	 * Añade enlace "Dashboard" en la lista de plugins.
 	 *
 	 * @param string[] $links Enlaces.
 	 * @return string[]
 	 */
 	public function action_links( array $links ): array {
 		$url   = admin_url( 'admin.php?page=' . self::MENU_SLUG );
-		$extra = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Panel', 'fasterfy' ) . '</a>';
+		$extra = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Dashboard', 'fasterfy' ) . '</a>';
 		array_unshift( $links, $extra );
 		return $links;
 	}
@@ -170,7 +187,7 @@ final class Admin implements Bootable {
 			return $actions;
 		}
 		$url = admin_url( 'admin.php?page=' . self::MENU_SLUG . '#/media?focus=' . $post->ID );
-		$actions['fasterfy'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Optimizar (FasterFy)', 'fasterfy' ) . '</a>';
+		$actions['fasterfy'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Optimize (FasterFy)', 'fasterfy' ) . '</a>';
 		return $actions;
 	}
 }
