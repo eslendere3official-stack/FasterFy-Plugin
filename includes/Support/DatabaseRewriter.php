@@ -77,6 +77,22 @@ final class DatabaseRewriter {
 	}
 
 	/**
+	 * Compatibilidad con la versión 1.0.x: si el plugin se actualiza mientras la
+	 * cola trabaja, el código antiguo ya cargado llama a este método.
+	 *
+	 * @param string $from URL antigua.
+	 * @param string $to   URL nueva.
+	 * @return int Número de campos modificados.
+	 */
+	public static function replace_url( string $from, string $to ): int {
+		$base = trailingslashit( (string) wp_get_upload_dir()['baseurl'] );
+		if ( ! str_starts_with( $from, $base ) || ! str_starts_with( $to, $base ) ) {
+			return 0;
+		}
+		return self::replace_files( [ substr( $from, strlen( $base ) ) => substr( $to, strlen( $base ) ) ] );
+	}
+
+	/**
 	 * Columnas donde pueden aparecer URLs de medios.
 	 *
 	 * @return array<int, array{0:string,1:string,2:string,3:string}> Tabla, clave, columna y filtro SQL.

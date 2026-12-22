@@ -47,7 +47,7 @@ final class PngProcessor implements Processor {
 	 */
 	public function process( string $file, array $options = [] ): ProcessResult {
 		if ( ! is_readable( $file ) ) {
-			return ProcessResult::fail( __( 'El archivo PNG no es legible.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The PNG file cannot be read.', 'fasterfy' ) );
 		}
 
 		$conversion    = $options['conversion'] ?? [];
@@ -93,7 +93,7 @@ final class PngProcessor implements Processor {
 		}
 
 		if ( empty( $candidates ) ) {
-			return ProcessResult::fail( __( 'No se pudo comprimir el PNG (motor no disponible).', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The PNG could not be compressed (engine not available).', 'fasterfy' ) );
 		}
 
 		// Elige el resultado más pequeño y descarta el resto.
@@ -107,7 +107,7 @@ final class PngProcessor implements Processor {
 
 		if ( $best['size'] <= 0 || $best['size'] >= $original_size ) {
 			@unlink( $best['path'] ); // phpcs:ignore
-			return ProcessResult::skip( __( 'El PNG ya estaba optimizado; se conserva el original.', 'fasterfy' ) );
+			return ProcessResult::skip( __( 'The PNG was already optimized; the original is kept.', 'fasterfy' ) );
 		}
 
 		return ProcessResult::ok(

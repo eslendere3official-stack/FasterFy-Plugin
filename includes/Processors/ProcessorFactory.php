@@ -105,7 +105,7 @@ final class ProcessorFactory {
 	public function process_attachment( int $attachment_id, array $overrides = [] ): ProcessResult {
 		$file = get_attached_file( $attachment_id );
 		if ( ! $file || ! file_exists( $file ) ) {
-			return ProcessResult::fail( __( 'No se encontró el archivo del adjunto.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The image file was not found.', 'fasterfy' ) );
 		}
 
 		$mime = (string) get_post_mime_type( $attachment_id );
@@ -114,8 +114,8 @@ final class ProcessorFactory {
 		if ( ! $processor ) {
 			return ProcessResult::skip(
 				sprintf(
-					/* translators: %s = MIME type */
-					__( 'Tipo de archivo no soportado: %s', 'fasterfy' ),
+					/* translators: %s: MIME type */
+					__( 'Unsupported file type: %s', 'fasterfy' ),
 					$mime
 				)
 			);
@@ -138,8 +138,8 @@ final class ProcessorFactory {
 			$this->record_meta( $attachment_id, $committed );
 			$this->logger->info(
 				sprintf(
-					/* translators: 1: origen, 2: destino, 3: ahorro % */
-					__( 'Optimizado %1$s → %2$s (%3$s%% de ahorro).', 'fasterfy' ),
+					/* translators: 1: original format, 2: new format, 3: percentage saved */
+					__( 'Optimized %1$s → %2$s (%3$s%% saved).', 'fasterfy' ),
 					$committed->source_mime,
 					$committed->output_mime,
 					$committed->savings_percent()
@@ -180,7 +180,7 @@ final class ProcessorFactory {
 		$temp     = $result->output_path;
 
 		if ( ! file_exists( $temp ) ) {
-			return ProcessResult::fail( __( 'El archivo temporal de salida no existe.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'The temporary output file does not exist.', 'fasterfy' ) );
 		}
 
 		$old_metadata = wp_get_attachment_metadata( $attachment_id, true );
@@ -193,14 +193,14 @@ final class ProcessorFactory {
 
 			if ( ! @rename( $temp, $new_file ) ) { // phpcs:ignore
 				@unlink( $temp ); // phpcs:ignore
-				return ProcessResult::fail( __( 'No se pudo mover el archivo convertido.', 'fasterfy' ) );
+				return ProcessResult::fail( __( 'The converted file could not be moved.', 'fasterfy' ) );
 			}
 		} else {
 			// Mismo formato (compresión PNG / sanitización SVG).
 			$new_file = $original;
 			if ( ! @rename( $temp, $original ) ) { // phpcs:ignore
 				@unlink( $temp ); // phpcs:ignore
-				return ProcessResult::fail( __( 'No se pudo reemplazar el archivo original.', 'fasterfy' ) );
+				return ProcessResult::fail( __( 'The original file could not be replaced.', 'fasterfy' ) );
 			}
 		}
 
@@ -208,7 +208,7 @@ final class ProcessorFactory {
 			if ( $new_file !== $original ) {
 				@unlink( $new_file ); // phpcs:ignore
 			}
-			return ProcessResult::fail( __( 'WordPress no pudo generar las miniaturas de la imagen optimizada.', 'fasterfy' ) );
+			return ProcessResult::fail( __( 'WordPress could not create the thumbnails of the optimized image.', 'fasterfy' ) );
 		}
 
 		$result->output_path = $new_file;

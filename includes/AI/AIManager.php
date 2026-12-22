@@ -55,8 +55,8 @@ final class AIManager implements Bootable {
 	 */
 	public function provider(): AIProvider {
 		if ( null === $this->provider ) {
-			// Tanto 'openai' como 'fasterfy_cloud' usan el protocolo OpenAI-compatible,
-			// diferenciados por la URL base configurada.
+			// Todos los servicios usan el protocolo compatible con OpenAI y se
+			// diferencian por la dirección configurada.
 			$this->provider = new OpenAIProvider( $this->settings );
 			/**
 			 * Permite registrar un proveedor de IA personalizado.
@@ -109,7 +109,7 @@ final class AIManager implements Bootable {
 		$fail = [ 'success' => false, 'blocked' => false, 'retryable' => false, 'retry_after' => 0, 'alt' => '', 'message' => '' ];
 
 		if ( ! $this->is_enabled() ) {
-			$fail['message'] = __( 'La IA no está habilitada.', 'fasterfy' );
+			$fail['message'] = __( 'AI is not turned on.', 'fasterfy' );
 			return $fail;
 		}
 
@@ -117,7 +117,7 @@ final class AIManager implements Bootable {
 		if ( ! $file || ! file_exists( $file ) ) {
 			$this->bump_ai_attempts( $attachment_id );
 			update_post_meta( $attachment_id, '_fasterfy_ai_status', 'error' );
-			$fail['message'] = __( 'No se encontró el archivo del adjunto.', 'fasterfy' );
+			$fail['message'] = __( 'The image file was not found.', 'fasterfy' );
 			return $fail;
 		}
 
@@ -129,7 +129,7 @@ final class AIManager implements Bootable {
 
 		// 2) Análisis de visión.
 		$context = [
-			'language'       => $this->settings->get( 'ai.language', 'es' ),
+			'language'       => $this->settings->get( 'ai.language', 'en' ),
 			'alt_max_length' => $this->settings->get( 'ai.alt_max_length', 125 ),
 			'taxonomies'     => $this->context_taxonomies( $attachment_id ),
 		];
@@ -144,8 +144,8 @@ final class AIManager implements Bootable {
 				update_post_meta( $attachment_id, '_fasterfy_ai_status', 'pending' );
 				$this->logger->warning(
 					sprintf(
-						/* translators: %s = mensaje */
-						__( 'IA pospuesta (reintentable): %s', 'fasterfy' ),
+						/* translators: %s: message */
+						__( 'AI postponed (it will be retried): %s', 'fasterfy' ),
 						$result->message
 					),
 					'ai',
@@ -218,7 +218,7 @@ final class AIManager implements Bootable {
 		update_post_meta( $attachment_id, '_fasterfy_ai_at', current_time( 'mysql', true ) );
 
 		$this->logger->info(
-			sprintf( __( 'IA aplicada: alt="%s".', 'fasterfy' ), $injected_alt ),
+			sprintf( /* translators: %s: alt text */ __( 'AI applied: alt="%s".', 'fasterfy' ), $injected_alt ),
 			'ai',
 			$attachment_id,
 			[ 'keywords' => $result->keywords ]
@@ -230,7 +230,7 @@ final class AIManager implements Bootable {
 			'retryable'   => false,
 			'retry_after' => 0,
 			'alt'         => $injected_alt,
-			'message'     => __( 'Metadatos de IA aplicados.', 'fasterfy' ),
+			'message'     => __( 'AI texts applied.', 'fasterfy' ),
 		];
 	}
 
@@ -258,8 +258,8 @@ final class AIManager implements Bootable {
 
 		$this->logger->warning(
 			sprintf(
-				/* translators: %s = puntuación */
-				__( 'Activo bloqueado por moderación (score %s). Se omitió la IA generativa.', 'fasterfy' ),
+				/* translators: %s: score */
+				__( 'Image blocked by moderation (score %s). Generative AI was skipped.', 'fasterfy' ),
 				number_format( (float) ( $verdict['score'] ?? 0 ), 2 )
 			),
 			'moderation',
@@ -271,7 +271,7 @@ final class AIManager implements Bootable {
 			'success' => true,
 			'blocked' => true,
 			'alt'     => $fallback,
-			'message' => __( 'Contenido sensible: optimización técnica aplicada, IA generativa omitida.', 'fasterfy' ),
+			'message' => __( 'Sensitive content: the image was optimized, but generative AI was skipped.', 'fasterfy' ),
 		];
 	}
 

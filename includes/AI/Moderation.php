@@ -78,7 +78,7 @@ final class Moderation {
 
 		// Sin servicio de moderación disponible: por seguridad, se considera segura
 		// pero se registra que no hubo verificación.
-		$default['message'] = __( 'Moderación no verificada (sin servicio disponible).', 'fasterfy' );
+		$default['message'] = __( 'Moderation not checked (no service available).', 'fasterfy' );
 		return $default;
 	}
 
@@ -144,7 +144,7 @@ final class Moderation {
 			'safe'       => ! $flagged,
 			'score'      => $max_score,
 			'categories' => array_map( 'floatval', $scores ),
-			'message'    => $flagged ? __( 'Contenido marcado como sensible por la moderación.', 'fasterfy' ) : '',
+			'message'    => $flagged ? __( 'Content marked as sensitive by moderation.', 'fasterfy' ) : '',
 		];
 	}
 }

@@ -60,7 +60,7 @@ Estado del código verificado línea a línea.
 | 14 | **Assets condicionales** | ✅ | CSS/JS se encolan solo en la página del plugin (comprobación de `hook_suffix`). |
 | 15 | **Estructura** | ✅ | Separación OOP de SQL, lógica y presentación. |
 | 16 | **Prefijos** | ✅ | Namespace `FasterFy\`; opciones, hooks y tablas con prefijo `fasterfy_`. |
-| 17 | **i18n** | 🟡 | PHP con `__( ..., 'fasterfy' )`. El panel (JS) se internacionaliza en la fase pre-lanzamiento (ver §5). |
+| 17 | **i18n** | ✅ | PHP con `__( ..., 'fasterfy' )` y panel con `wp.i18n` (v1.2.0). |
 | 18 | **HTTP API** | ✅ | `wp_remote_get()`/`wp_remote_post()` para la IA. `file_get_contents` solo sobre **archivos locales** (imágenes), no URLs. |
 | 19 | **Rutas** | ✅ | `plugin_dir_path()`, `wp_upload_dir()`. |
 | 20 | **Errores** | ✅ | Logger propio en tabla; no se imprimen errores ni trazas en pantalla. |
@@ -68,7 +68,7 @@ Estado del código verificado línea a línea.
 | 22 | **Sin `extract()` / global excesivo** | ✅ | No se usa `extract()` ni `eval()`; `global $wpdb` acotado. |
 | 23 | **Ciclo de vida** | ✅ | `Activator`/`Deactivator`/`uninstall.php` con guarda `WP_UNINSTALL_PLUGIN`. `unserialize()` con `allowed_classes => false`. |
 
-**Resultado: 22/23 cubiertos; 1 en curso (i18n, planificado para pre-lanzamiento).**
+**Resultado: 23/23 cubiertos.**
 
 ---
 
@@ -98,7 +98,7 @@ El worker de segundo plano expone un endpoint REST autenticado por **token secre
 
 Ninguno de estos puntos es una vulnerabilidad; son mejoras de robustez para la versión comercial:
 
-- [ ] **Internacionalización del panel (JS)**: migrar cadenas a `wp.i18n` + `wp_set_script_translations()` y generar `fasterfy.pot` + `es_ES`.
+- [x] **Internacionalización del panel (JS)**: `wp.i18n`, `fasterfy.pot` y `es_ES` (v1.2.0).
 - [ ] **Esquemas `args` en REST**: declarar `sanitize_callback`/`validate_callback` por parámetro (defensa en profundidad; hoy ya se castean en el handler).
 - [ ] **Refresco automático de nonce** en sesiones/lotes muy largos (fiabilidad).
 - [ ] **Pruebas automatizadas de seguridad** (PHPCS con `WordPress-Extra`, análisis estático) en CI.

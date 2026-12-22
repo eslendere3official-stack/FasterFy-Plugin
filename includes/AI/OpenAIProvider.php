@@ -53,7 +53,7 @@ final class OpenAIProvider implements AIProvider {
 		if ( ! $this->settings->has_api_key() ) {
 			return [
 				'ok'      => false,
-				'message' => __( 'No hay API Key configurada.', 'fasterfy' ),
+				'message' => __( 'No API key has been set.', 'fasterfy' ),
 			];
 		}
 
@@ -71,14 +71,14 @@ final class OpenAIProvider implements AIProvider {
 
 		$code = wp_remote_retrieve_response_code( $response );
 		if ( $code >= 200 && $code < 300 ) {
-			return [ 'ok' => true, 'message' => __( 'Conexión correcta con el proveedor de IA.', 'fasterfy' ) ];
+			return [ 'ok' => true, 'message' => __( 'Connected to the AI provider.', 'fasterfy' ) ];
 		}
 
 		return [
 			'ok'      => false,
 			'message' => sprintf(
-				/* translators: %d = código HTTP */
-				__( 'El proveedor respondió con el código HTTP %d.', 'fasterfy' ),
+				/* translators: %d: HTTP status code */
+				__( 'The provider answered with HTTP code %d.', 'fasterfy' ),
 				$code
 			),
 		];
@@ -89,10 +89,10 @@ final class OpenAIProvider implements AIProvider {
 	 */
 	public function analyze( string $image_path, array $context = [] ): VisionResult {
 		if ( ! $this->settings->has_api_key() ) {
-			return VisionResult::fail( __( 'No hay API Key configurada para el análisis de IA.', 'fasterfy' ) );
+			return VisionResult::fail( __( 'No API key has been set for the AI analysis.', 'fasterfy' ) );
 		}
 		if ( ! is_readable( $image_path ) ) {
-			return VisionResult::fail( __( 'La imagen no es legible para el análisis.', 'fasterfy' ) );
+			return VisionResult::fail( __( 'The image cannot be read for analysis.', 'fasterfy' ) );
 		}
 
 		// Los modelos de visión no soportan AVIF (y limitan el tamaño): preparamos
@@ -103,10 +103,10 @@ final class OpenAIProvider implements AIProvider {
 			@unlink( $prepared['path'] ); // phpcs:ignore
 		}
 		if ( '' === $data_uri ) {
-			return VisionResult::fail( __( 'No se pudo preparar la imagen para el análisis.', 'fasterfy' ) );
+			return VisionResult::fail( __( 'The image could not be prepared for analysis.', 'fasterfy' ) );
 		}
 
-		$language    = (string) ( $context['language'] ?? $this->settings->get( 'ai.language', 'es' ) );
+		$language    = (string) ( $context['language'] ?? $this->settings->get( 'ai.language', 'en' ) );
 		$max_length  = (int) ( $context['alt_max_length'] ?? $this->settings->get( 'ai.alt_max_length', 125 ) );
 		$temperature = (float) $this->settings->get( 'ai.temperature', 0.1 );
 		$model       = (string) $this->settings->get( 'ai.vision_model', 'gpt-4o-mini' );
@@ -183,8 +183,8 @@ final class OpenAIProvider implements AIProvider {
 				}
 				return VisionResult::fail(
 					sprintf(
-						/* translators: %s = mensaje del proveedor */
-						__( 'Límite de peticiones del proveedor (429). Reintentando automáticamente. %s', 'fasterfy' ),
+						/* translators: %s: provider message */
+						__( 'Provider request limit reached (429). Retrying automatically. %s', 'fasterfy' ),
 						(string) $msg
 					),
 					true,
@@ -208,15 +208,15 @@ final class OpenAIProvider implements AIProvider {
 			// truncado por tokens) y un fragmento de la respuesta cruda.
 			$hint = '';
 			if ( 'length' === $finish_reason ) {
-				$hint = ' ' . __( '(respuesta truncada por límite de tokens)', 'fasterfy' );
+				$hint = ' ' . __( '(answer cut short by the token limit)', 'fasterfy' );
 			}
 			$snippet = trim( mb_substr( (string) $content, 0, 120 ) );
 			return VisionResult::fail(
 				sprintf(
-					/* translators: 1: pista, 2: fragmento de respuesta */
-					__( 'El modelo no devolvió una descripción utilizable.%1$s Respuesta: %2$s', 'fasterfy' ),
+					/* translators: 1: hint, 2: part of the answer */
+					__( 'The model did not return a usable description.%1$s Answer: %2$s', 'fasterfy' ),
 					$hint,
-					'' !== $snippet ? $snippet : '(vacía)'
+					'' !== $snippet ? $snippet : __( '(empty)', 'fasterfy' )
 				)
 			);
 		}
@@ -245,14 +245,15 @@ final class OpenAIProvider implements AIProvider {
 	 */
 	private function system_prompt( string $language, int $max_length ): string {
 		return sprintf(
-			'Eres un sistema de visión artificial para SEO y accesibilidad web. '
-			. 'Describe ÚNICAMENTE lo que se observa de forma objetiva y denotativa en la imagen. '
-			. 'Prohibido inventar elementos, marcas, nombres propios o emociones que no sean evidentes. '
-			. 'Responde EXCLUSIVAMENTE en formato JSON con las claves: '
-			. '"alt" (texto alternativo conciso en %1$s, máx. %2$d caracteres), '
-			. '"title" (título corto en %1$s), '
-			. '"description" (descripción de 1 o 2 frases en %1$s, más detallada que el alt), '
-			. '"keywords" (3 a 6 términos clave separados por espacios, en %1$s, sin signos de puntuación).',
+			'You are a computer vision system for SEO and web accessibility. '
+			. 'Describe ONLY what can be objectively seen in the image. '
+			. 'Never invent elements, brands, proper names or emotions that are not evident. '
+			. 'Write every value in the language with code "%1$s". '
+			. 'Answer EXCLUSIVELY in JSON format with these keys: '
+			. '"alt" (concise alternative text in "%1$s", max. %2$d characters), '
+			. '"title" (short title in "%1$s"), '
+			. '"description" (1 or 2 sentence description in "%1$s", more detailed than the alt), '
+			. '"keywords" (3 to 6 key terms separated by spaces, in "%1$s", without punctuation).',
 			$language,
 			$max_length
 		);
@@ -268,10 +269,10 @@ final class OpenAIProvider implements AIProvider {
 	private function user_prompt( string $language, array $context ): string {
 		$hint = '';
 		if ( ! empty( $context['taxonomies'] ) && is_array( $context['taxonomies'] ) ) {
-			$hint = ' Contexto del sitio (úsalo solo si es coherente con la imagen): '
+			$hint = ' Site context (use it only if it is consistent with the image): '
 				. implode( ', ', array_map( 'sanitize_text_field', $context['taxonomies'] ) ) . '.';
 		}
-		return 'Analiza esta imagen y genera el JSON solicitado.' . $hint;
+		return 'Analyze this image and generate the requested JSON.' . $hint;
 	}
 
 	/* ----------------------------------------------------------------

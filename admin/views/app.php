@@ -19,9 +19,9 @@ defined( 'ABSPATH' ) || exit;
 				<span>Faster<i style="color:#33EE33;font-style:italic">Fy</i></span>
 			</div>
 			<div class="ff-boot__bar"><span></span></div>
-			<p class="ff-boot__hint"><?php echo esc_html__( 'Cargando panel…', 'fasterfy' ); ?></p>
+			<p class="ff-boot__hint"><?php echo esc_html__( 'Loading panel…', 'fasterfy' ); ?></p>
 			<noscript>
-				<p><?php echo esc_html__( 'FasterFy requiere JavaScript para mostrar el panel de control.', 'fasterfy' ); ?></p>
+				<p><?php echo esc_html__( 'FasterFy needs JavaScript to show the dashboard.', 'fasterfy' ); ?></p>
 			</noscript>
 		</div>
 	</div>

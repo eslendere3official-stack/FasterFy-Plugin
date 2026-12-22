@@ -13,13 +13,20 @@
 
 	var DATA = window.FasterFyData;
 
+	// Traducciones: el inglés es el idioma base y wp.i18n carga las demás.
+	var __ = window.wp.i18n.__;
+	var _n = window.wp.i18n._n;
+	var sprintf = window.wp.i18n.sprintf;
+
 	/* ============================================================
 	 * Cliente API
 	 * ============================================================ */
 	var Api = {
 		request: function ( path, options ) {
 			options = options || {};
-			var url = DATA.restUrl.replace( /\/$/, '' ) + path;
+			var base = DATA.restUrl.replace( /\/$/, '' );
+			// Con enlaces permanentes simples la base ya lleva "?rest_route=".
+			var url = base + ( base.indexOf( '?' ) >= 0 ? path.replace( '?', '&' ) : path );
 			var opts = {
 				method: options.method || 'GET',
 				headers: {
@@ -73,6 +80,10 @@
 		var d = document.createElement( 'div' );
 		d.textContent = str == null ? '' : String( str );
 		return d.innerHTML;
+	}
+	/** Escapa un texto para usarlo dentro de un atributo HTML. */
+	function attr( str ) {
+		return h( str ).replace( /"/g, '&quot;' );
 	}
 	function bytes( n ) {
 		n = Number( n ) || 0;
@@ -131,11 +142,11 @@
 
 	function timeAgo( ts ) {
 		var s = Math.round( ( Date.now() - ts ) / 1000 );
-		if ( s < 60 ) { return 'hace ' + s + ' s'; }
+		if ( s < 60 ) { return sprintf( /* translators: %s: seconds */ __( '%s s ago', 'fasterfy' ), s ); }
 		var m = Math.round( s / 60 );
-		if ( m < 60 ) { return 'hace ' + m + ' min'; }
+		if ( m < 60 ) { return sprintf( /* translators: %s: minutes */ __( '%s min ago', 'fasterfy' ), m ); }
 		var hr = Math.round( m / 60 );
-		return 'hace ' + hr + ' h';
+		return sprintf( /* translators: %s: hours */ __( '%s h ago', 'fasterfy' ), hr );
 	}
 
 	function renderNotifPanel() {
@@ -151,10 +162,10 @@
 					'<div class="ff-notif__body"><span class="ff-notif__msg"></span>' +
 					'<span class="ff-notif__time">' + timeAgo( n.time ) + '</span></div></div>';
 			} ).join( '' )
-			: '<div class="ff-notif__empty">No hay notificaciones todavía.</div>';
+			: '<div class="ff-notif__empty">' + __( 'No notifications yet.', 'fasterfy' ) + '</div>';
 		panel.innerHTML =
-			'<div class="ff-notif__head"><b>Notificaciones</b>' +
-				( State.notifications.length ? '<button class="ff-btn ff-btn--sm ff-btn--ghost" data-action="notif-clear">Limpiar</button>' : '' ) +
+			'<div class="ff-notif__head"><b>' + __( 'Notifications', 'fasterfy' ) + '</b>' +
+				( State.notifications.length ? '<button class="ff-btn ff-btn--sm ff-btn--ghost" data-action="notif-clear">' + __( 'Clear', 'fasterfy' ) + '</button>' : '' ) +
 			'</div><div class="ff-notif__list">' + list + '</div>';
 		// Rellena los mensajes como texto (evita inyección de HTML).
 		var msgs = panel.querySelectorAll( '.ff-notif__msg' );
@@ -178,13 +189,13 @@
 	 * Layout
 	 * ============================================================ */
 	var NAV = [
-		{ id: 'dashboard', label: 'Resumen', icon: 'dashboard', lite: true },
-		{ id: 'media', label: 'Biblioteca', icon: 'media', lite: true },
-		{ id: 'performance', label: 'Rendimiento', icon: 'perf', lite: true },
-		{ id: 'ai', label: 'SEO & Textos', icon: 'ai', lite: true },
-		{ id: 'settings', label: 'Ajustes', icon: 'settings', lite: true },
-		{ id: 'logs', label: 'Registros', icon: 'logs', lite: false },
-		{ id: 'help', label: 'Ayuda', icon: 'help', lite: true }
+		{ id: 'dashboard', label: __( 'Overview', 'fasterfy' ), icon: 'dashboard', lite: true },
+		{ id: 'media', label: __( 'Library', 'fasterfy' ), icon: 'media', lite: true },
+		{ id: 'performance', label: __( 'Performance', 'fasterfy' ), icon: 'perf', lite: true },
+		{ id: 'ai', label: __( 'SEO & Texts', 'fasterfy' ), icon: 'ai', lite: true },
+		{ id: 'settings', label: __( 'Settings', 'fasterfy' ), icon: 'settings', lite: true },
+		{ id: 'logs', label: __( 'Logs', 'fasterfy' ), icon: 'logs', lite: false },
+		{ id: 'help', label: __( 'Help', 'fasterfy' ), icon: 'help', lite: true }
 	];
 
 	/** Etiqueta comercial del plan contratado. */
@@ -227,8 +238,8 @@
 					'</div>' +
 					'<nav class="ff-nav">' + nav + '</nav>' +
 					'<div class="ff-sidebar__foot">' +
-						'<p class="ff-sidebar__version">Versión <b>' + h( DATA.version || '—' ) + '</b></p>' +
-						'<p class="ff-mode-hint">' + ( isPro() ? 'Modo Pro: control total.' : 'Modo Lite: todo en un clic.' ) + '</p>' +
+						'<p class="ff-sidebar__version">' + sprintf( /* translators: %s: plugin version */ __( 'Version <b>%s</b>', 'fasterfy' ), h( DATA.version || '—' ) ) + '</p>' +
+						'<p class="ff-mode-hint">' + ( isPro() ? __( 'Pro mode: full control.', 'fasterfy' ) : __( 'Lite mode: everything in one click.', 'fasterfy' ) ) + '</p>' +
 					'</div>' +
 				'</aside>' +
 				appbar() +
@@ -262,10 +273,10 @@
 		return '<header class="ff-appbar">' +
 			'<div class="ff-appbar__brand">' + brandMark( 26 ) + '<span>Faster<i>Fy</i></span></div>' +
 			'<div class="ff-appbar__right">' +
-				'<button class="ff-iconbtn" data-action="notif-toggle" title="Notificaciones" aria-label="Notificaciones">🔔' +
+				'<button class="ff-iconbtn" data-action="notif-toggle" title="' + attr( __( 'Notifications', 'fasterfy' ) ) + '" aria-label="' + attr( __( 'Notifications', 'fasterfy' ) ) + '">🔔' +
 					( State.notifUnread > 0 ? '<span class="ff-iconbtn__badge">' + ( State.notifUnread > 9 ? '9+' : State.notifUnread ) + '</span>' : '' ) +
 				'</button>' +
-				'<button class="ff-iconbtn" data-action="theme" title="Cambiar tema" aria-label="Cambiar tema">' + ( 'dark' === State.theme ? '☀' : '🌙' ) + '</button>' +
+				'<button class="ff-iconbtn" data-action="theme" title="' + attr( __( 'Switch theme', 'fasterfy' ) ) + '" aria-label="' + attr( __( 'Switch theme', 'fasterfy' ) ) + '">' + ( 'dark' === State.theme ? '☀' : '🌙' ) + '</button>' +
 				accountChip() +
 				'<div class="ff-menu ff-notifpanel" id="ff-notifpanel"></div>' +
 				'<div class="ff-menu" id="ff-accountmenu"></div>' +
@@ -275,9 +286,9 @@
 
 	/** Chip de cuenta del appbar (equivalente al avatar de un dashboard SaaS). */
 	function accountChip() {
-		return '<button class="ff-account' + ( State.accountOpen ? ' is-open' : '' ) + '" data-action="account-toggle" title="Tu cuenta">' +
+		return '<button class="ff-account' + ( State.accountOpen ? ' is-open' : '' ) + '" data-action="account-toggle" title="' + attr( __( 'Your account', 'fasterfy' ) ) + '">' +
 			'<span class="ff-account__avatar">FF</span>' +
-			'<span class="ff-account__meta"><b>Cuenta</b><span>' + ( isPro() ? 'Pro' : 'Lite' ) + '</span></span>' +
+			'<span class="ff-account__meta"><b>' + __( 'Account', 'fasterfy' ) + '</b><span>' + ( isPro() ? 'Pro' : 'Lite' ) + '</span></span>' +
 			'<span class="ff-account__chev">▾</span>' +
 		'</button>';
 	}
@@ -294,22 +305,22 @@
 				'<div class="ff-row" style="gap:12px;flex-wrap:nowrap">' +
 					'<span class="ff-account__avatar" style="width:36px;height:36px;font-size:13px">FF</span>' +
 					'<div style="min-width:0">' +
-						'<b style="display:block;font-size:var(--ff-fs-sm)">Tu cuenta FasterFy</b>' +
-						'<span class="ff-muted" style="font-size:var(--ff-fs-xs)">Plan ' + h( planLabel() ) + '</span>' +
+						'<b style="display:block;font-size:var(--ff-fs-sm)">' + __( 'Your FasterFy account', 'fasterfy' ) + '</b>' +
+						'<span class="ff-muted" style="font-size:var(--ff-fs-xs)">' + sprintf( /* translators: %s: plan name */ __( '%s plan', 'fasterfy' ), h( planLabel() ) ) + '</span>' +
 					'</div>' +
 					'<span class="ff-modebadge ff-modebadge--' + ( isPro() ? 'pro' : 'lite' ) + '" style="margin-left:auto">' + ( isPro() ? 'PRO' : 'LITE' ) + '</span>' +
 				'</div>' +
 			'</div>' +
 			'<div class="ff-menu__body">' +
-				'<span class="ff-menu__label">Modo de la interfaz</span>' +
+				'<span class="ff-menu__label">' + __( 'Interface mode', 'fasterfy' ) + '</span>' +
 				'<div class="ff-modeswitch" data-action="mode">' +
 					'<button data-mode="lite" class="' + ( ! isPro() ? 'is-active' : '' ) + '">Lite</button>' +
 					'<button data-mode="pro" class="' + ( isPro() ? 'is-active' : '' ) + '">Pro</button>' +
 				'</div>' +
-				'<p class="ff-mode-hint">' + ( isPro() ? 'Muestra ajustes avanzados, registros y acciones granulares.' : 'Oculta lo técnico: optimiza toda la biblioteca en un clic.' ) + '</p>' +
+				'<p class="ff-mode-hint">' + ( isPro() ? __( 'Shows advanced settings, logs and separate actions.', 'fasterfy' ) : __( 'Hides the technical side: optimize your whole library in one click.', 'fasterfy' ) ) + '</p>' +
 				'<div class="ff-menu__sep"></div>' +
-				'<button class="ff-menu__item" data-route="settings">⚙️ Ajustes y plan</button>' +
-				'<button class="ff-menu__item" data-route="help">💬 Centro de ayuda</button>' +
+				'<button class="ff-menu__item" data-route="settings">⚙️ ' + __( 'Settings and plan', 'fasterfy' ) + '</button>' +
+				'<button class="ff-menu__item" data-route="help">💬 ' + __( 'Help center', 'fasterfy' ) + '</button>' +
 			'</div>';
 	}
 
@@ -364,13 +375,13 @@
 	/** Barra de guardado adherida al fondo del contenido. */
 	function saveBar( note ) {
 		return '<div class="ff-savebar">' +
-			'<span class="ff-savebar__text">' + h( note || 'Los cambios se aplican a partir del próximo procesamiento.' ) + '</span>' +
-			'<button class="ff-btn ff-btn--primary ff-btn--lg" data-action="save-settings">Guardar cambios</button>' +
+			'<span class="ff-savebar__text">' + h( note || __( 'Changes apply from the next run onwards.', 'fasterfy' ) ) + '</span>' +
+			'<button class="ff-btn ff-btn--primary ff-btn--lg" data-action="save-settings">' + __( 'Save changes', 'fasterfy' ) + '</button>' +
 		'</div>';
 	}
 
 	function queuePill( status ) {
-		var labels = { idle: 'Inactiva', running: 'Procesando', paused: 'Pausada', completed: 'Completada', exhausted: 'Sin créditos' };
+		var labels = { idle: __( 'Idle', 'fasterfy' ), running: __( 'Running', 'fasterfy' ), paused: __( 'Paused', 'fasterfy' ), completed: __( 'Completed', 'fasterfy' ), exhausted: __( 'Out of credits', 'fasterfy' ) };
 		return '<span class="ff-pill ff-pill--' + status + '"><span class="ff-pill__dot"></span>' + ( labels[ status ] || status ) + '</span>';
 	}
 
@@ -378,10 +389,10 @@
 	 * Vista: Dashboard
 	 * ============================================================ */
 	function viewDashboard( view ) {
-		view.innerHTML = topbar( 'Resumen', 'Centro de operación: estado actual de tu biblioteca y acciones rápidas.',
-			'<button class="ff-btn ff-btn--primary" data-action="start-queue" data-mode="' + ( State.settings.ai && State.settings.ai.enabled ? 'both' : 'optimize' ) + '">⚡ Optimizar todo</button>' ) +
+		view.innerHTML = topbar( __( 'Overview', 'fasterfy' ), __( 'The current state of your library, plus quick actions.', 'fasterfy' ),
+			'<button class="ff-btn ff-btn--primary" data-action="start-queue" data-mode="' + ( State.settings.ai && State.settings.ai.enabled ? 'both' : 'optimize' ) + '">⚡ ' + __( 'Optimize all', 'fasterfy' ) + '</button>' ) +
 			dashboardBanner() +
-			'<div id="ff-dash-body"><div class="ff-empty"><span class="ff-spinner"></span> Cargando datos…</div></div>';
+			'<div id="ff-dash-body"><div class="ff-empty"><span class="ff-spinner"></span> ' + __( 'Loading data…', 'fasterfy' ) + '</div></div>';
 
 		State.heroIndex = 0;
 		startHero();
@@ -390,10 +401,10 @@
 
 	/* Banner/hero con slider de beneficios. */
 	var HERO_SLIDES = [
-		{ icon: '⚡', title: 'Hasta 80% más livianas', text: 'Convierte a WebP/AVIF y comprime automáticamente, sin perder calidad visible.' },
-		{ icon: '🧠', title: 'Textos SEO automáticos', text: 'Genera alt text, títulos y descripciones para posicionar mejor tus imágenes.' },
-		{ icon: '📦', title: 'Procesamiento masivo', text: 'Optimiza toda tu biblioteca por lotes, en segundo plano, sin bloquear tu sitio.' },
-		{ icon: '↩', title: 'No destructivo', text: 'Guardamos el original: revierte cualquier imagen a su versión inicial con un clic.' }
+		{ icon: '⚡', title: __( 'Up to 80% lighter', 'fasterfy' ), text: __( 'Converts to WebP/AVIF and compresses automatically, with no visible quality loss.', 'fasterfy' ) },
+		{ icon: '🧠', title: __( 'Automatic SEO texts', 'fasterfy' ), text: __( 'Writes alt text, titles and descriptions so your images rank better.', 'fasterfy' ) },
+		{ icon: '📦', title: __( 'Bulk processing', 'fasterfy' ), text: __( 'Optimizes your whole library in batches, in the background, without slowing down your site.', 'fasterfy' ) },
+		{ icon: '↩', title: __( 'Non-destructive', 'fasterfy' ), text: __( 'We keep the original: restore any image to its first version in one click.', 'fasterfy' ) }
 	];
 
 	function dashboardBanner() {
@@ -448,16 +459,16 @@
 		// cola en vivo + acciones rápidas. (El impacto/beneficio vive en "Rendimiento".)
 		body.innerHTML =
 			'<div class="ff-grid ff-grid--stats ff-mt">' +
-				statCard( 'Activos totales', lib.total, 'En la biblioteca de medios', '🖼️' ) +
-				statCard( 'Optimizados', lib.optimized, ratio + '% del total', '✅' ) +
-				statCard( 'Sin optimizar', lib.pending, 'Listos para procesar', '⏳' ) +
+				statCard( __( 'Total images', 'fasterfy' ), lib.total, __( 'In your media library', 'fasterfy' ), '🖼️' ) +
+				statCard( __( 'Optimized images', 'fasterfy' ), lib.optimized, sprintf( /* translators: %s: percentage */ __( '%s%% of the total', 'fasterfy' ), ratio ), '✅' ) +
+				statCard( __( 'Not optimized', 'fasterfy' ), lib.pending, __( 'Ready to process', 'fasterfy' ), '⏳' ) +
 				( aiOn
-					? statCard( 'Sin texto SEO', ( null != lib.ai_pending ? lib.ai_pending : 0 ), 'Pendientes de texto', '🏷️' )
-					: statCard( 'Espacio ahorrado', bytes( saved ), 'Acumulado histórico', '💾' ) ) +
+					? statCard( __( 'Without SEO text', 'fasterfy' ), ( null != lib.ai_pending ? lib.ai_pending : 0 ), __( 'Waiting for text', 'fasterfy' ), '🏷️' )
+					: statCard( __( 'Space saved', 'fasterfy' ), bytes( saved ), __( 'All-time total', 'fasterfy' ), '💾' ) ) +
 			'</div>' +
 			'<div class="ff-card ff-card--pad-lg ff-mt-lg">' +
-				cardHead( 'Estado del procesamiento', {
-					sub: 'Progreso en vivo de la cola. Continúa en segundo plano aunque cierres la pestaña.',
+				cardHead( __( 'Processing status', 'fasterfy' ), {
+					sub: __( 'Live queue progress. It keeps running in the background even if you close this tab.', 'fasterfy' ),
 					aside: queuePill( q.status ),
 					row: true
 				} ) +
@@ -471,12 +482,12 @@
 
 	/** Tarjeta de acciones rápidas del Resumen (centro de operación). */
 	function dashboardQuickActions( aiOn ) {
-		var b = '<button class="ff-btn ff-btn--primary" data-action="start-queue" data-mode="' + ( aiOn ? 'both' : 'optimize' ) + '">⚡ Optimizar' + ( aiOn ? ' + textos' : ' todo' ) + '</button>';
-		if ( aiOn ) { b += '<button class="ff-btn ff-btn--accent" data-action="start-queue" data-mode="ai">🧠 Generar textos</button>'; }
-		b += '<button class="ff-btn" data-route="media">🖼️ Ir a la biblioteca</button>';
-		b += '<button class="ff-btn ff-btn--danger" data-action="start-queue" data-mode="rollback">↩ Revertir todo</button>';
+		var b = '<button class="ff-btn ff-btn--primary" data-action="start-queue" data-mode="' + ( aiOn ? 'both' : 'optimize' ) + '">⚡ ' + ( aiOn ? __( 'Optimize + texts', 'fasterfy' ) : __( 'Optimize all', 'fasterfy' ) ) + '</button>';
+		if ( aiOn ) { b += '<button class="ff-btn ff-btn--accent" data-action="start-queue" data-mode="ai">🧠 ' + __( 'Write texts', 'fasterfy' ) + '</button>'; }
+		b += '<button class="ff-btn" data-route="media">🖼️ ' + __( 'Go to the library', 'fasterfy' ) + '</button>';
+		b += '<button class="ff-btn ff-btn--danger" data-action="start-queue" data-mode="rollback">↩ ' + __( 'Restore all', 'fasterfy' ) + '</button>';
 		return '<div class="ff-card ff-card--pad-lg">' +
-			cardHead( 'Acciones rápidas', { sub: 'Lanza el procesamiento de toda la biblioteca. El progreso aparece arriba.' } ) +
+			cardHead( __( 'Quick actions', 'fasterfy' ), { sub: __( 'Process your whole library. Progress is shown above.', 'fasterfy' ) } ) +
 			'<div class="ff-cardbody"><div class="ff-row">' + b + '</div></div>' +
 		'</div>';
 	}
@@ -496,39 +507,39 @@
 		var running = q.status === 'running';
 		var controls = '';
 		if ( running ) {
-			controls = '<button class="ff-btn ff-btn--sm" data-action="pause-queue">⏸ Pausar</button>' +
-				'<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="cancel-queue">✕ Detener</button>';
+			controls = '<button class="ff-btn ff-btn--sm" data-action="pause-queue">⏸ ' + __( 'Pause', 'fasterfy' ) + '</button>' +
+				'<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="cancel-queue">✕ ' + __( 'Stop', 'fasterfy' ) + '</button>';
 		} else if ( q.status === 'paused' ) {
-			controls = '<button class="ff-btn ff-btn--sm ff-btn--accent" data-action="resume-queue">▶ Reanudar</button>' +
-				'<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="cancel-queue">✕ Detener</button>';
+			controls = '<button class="ff-btn ff-btn--sm ff-btn--accent" data-action="resume-queue">▶ ' + __( 'Resume', 'fasterfy' ) + '</button>' +
+				'<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="cancel-queue">✕ ' + __( 'Stop', 'fasterfy' ) + '</button>';
 		} else {
-			controls = '<button class="ff-btn ff-btn--sm ff-btn--primary" data-action="start-queue" data-mode="' + ( State.settings.ai && State.settings.ai.enabled ? 'both' : 'optimize' ) + '">⚡ Iniciar</button>';
+			controls = '<button class="ff-btn ff-btn--sm ff-btn--primary" data-action="start-queue" data-mode="' + ( State.settings.ai && State.settings.ai.enabled ? 'both' : 'optimize' ) + '">⚡ ' + __( 'Start', 'fasterfy' ) + '</button>';
 		}
 
 		var throttle = ( running && ( q.retry_after || 0 ) > 0 )
-			? '<div class="ff-throttle">⏳ Ritmo ajustado al límite del proveedor de IA — reanudando en <b id="ff-throttle">' + q.retry_after + 's</b>… <span class="ff-muted">El proceso continúa solo.</span></div>'
+			? '<div class="ff-throttle">⏳ ' + sprintf( /* translators: %s: seconds left */ __( 'Slowed down to your AI provider\'s limit. Resuming in %s…', 'fasterfy' ), '<b id="ff-throttle">' + q.retry_after + 's</b>' ) + ' <span class="ff-muted">' + __( 'It continues on its own.', 'fasterfy' ) + '</span></div>'
 			: '';
 
 		return '<div class="ff-progress' + ( running ? ' is-active' : '' ) + '"><span style="width:' + p + '%"></span></div>' +
 			throttle +
 			'<div class="ff-queue-meta">' +
-				'<div><b>' + done + ' / ' + total + '</b>Procesados</div>' +
-				'<div><b>' + ( q.succeeded || 0 ) + '</b>Con éxito</div>' +
-				'<div><b>' + ( q.skipped || 0 ) + '</b>Omitidos</div>' +
-				'<div><b>' + ( q.failed || 0 ) + '</b>Errores</div>' +
+				'<div><b>' + done + ' / ' + total + '</b>' + __( 'Processed', 'fasterfy' ) + '</div>' +
+				'<div><b>' + ( q.succeeded || 0 ) + '</b>' + __( 'Successful', 'fasterfy' ) + '</div>' +
+				'<div><b>' + ( q.skipped || 0 ) + '</b>' + __( 'Skipped', 'fasterfy' ) + '</div>' +
+				'<div><b>' + ( q.failed || 0 ) + '</b>' + __( 'Errors', 'fasterfy' ) + '</div>' +
 			'</div>' +
 			'<div class="ff-row ff-mt">' + controls +
-				'<span class="ff-muted" style="font-size:12px">Motor: ' + h( q.engine || '—' ) + '</span></div>';
+				'<span class="ff-muted" style="font-size:12px">' + sprintf( /* translators: %s: queue engine name */ __( 'Engine: %s', 'fasterfy' ), h( q.engine || '—' ) ) + '</span></div>';
 	}
 
 	function byTypeList( byType ) {
 		byType = byType || {};
-		var names = { 'image/jpeg': 'JPEG → WebP/AVIF', 'image/jpg': 'JPG → WebP/AVIF', 'image/png': 'PNG (compresión)', 'image/svg+xml': 'SVG (sanitizado)' };
+		var names = { 'image/jpeg': 'JPEG → WebP/AVIF', 'image/jpg': 'JPG → WebP/AVIF', 'image/png': __( 'PNG (compression)', 'fasterfy' ), 'image/svg+xml': __( 'SVG (sanitized)', 'fasterfy' ) };
 		var rows = Object.keys( byType ).map( function ( k ) {
 			return '<div class="ff-row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ff-border)">' +
 				'<span class="ff-muted">' + h( names[ k ] || k ) + '</span><b>' + byType[ k ] + '</b></div>';
 		} ).join( '' );
-		return '<div class="ff-mt">' + ( rows || '<p class="ff-muted">Sin activos.</p>' ) + '</div>';
+		return '<div class="ff-mt">' + ( rows || '<p class="ff-muted">' + __( 'No images.', 'fasterfy' ) + '</p>' ) + '</div>';
 	}
 
 	function capabilitiesCard() {
@@ -537,14 +548,14 @@
 			return '<div class="ff-cap"><span class="ff-cap__dot ' + ( on ? 'on' : 'off' ) + '"></span>' + label + '</div>';
 		}
 		return '<div class="ff-card ff-card--pad-lg">' +
-			cardHead( 'Capacidades del servidor', { sub: 'Motores y formatos disponibles en tu hosting.' } ) +
+			cardHead( __( 'Server capabilities', 'fasterfy' ), { sub: __( 'Image engines and formats available on your hosting.', 'fasterfy' ) } ) +
 			'<div class="ff-cardbody"><div class="ff-caps">' +
 				cap( c.imagick, 'Imagick' ) + cap( c.gd, 'GD' ) +
 				cap( c.webp, 'WebP' ) + cap( c.avif, 'AVIF' ) +
-				cap( c.png_quantize, 'Cuantización PNG' ) +
+				cap( c.png_quantize, __( 'PNG quantization', 'fasterfy' ) ) +
 				cap( 'action_scheduler' === State.caps.queue_engine, 'Action Scheduler' ) +
 			'</div>' +
-			'<p class="ff-muted ff-mt" style="font-size:var(--ff-fs-xs)">Motor de cola: <b>' + h( State.caps.queue_engine ) + '</b></p></div>' +
+			'<p class="ff-muted ff-mt" style="font-size:var(--ff-fs-xs)">' + sprintf( /* translators: %s: queue engine name */ __( 'Queue engine: <b>%s</b>', 'fasterfy' ), h( State.caps.queue_engine ) ) + '</p></div>' +
 		'</div>';
 	}
 
@@ -552,33 +563,33 @@
 	 * Vista: Biblioteca (medios)
 	 * ============================================================ */
 	function viewMedia( view ) {
-		view.innerHTML = topbar( 'Biblioteca', 'Optimización retroactiva y mutación nativa de medios.', '' ) +
+		view.innerHTML = topbar( __( 'Library', 'fasterfy' ), __( 'Optimize the images you already have, one by one or all at once.', 'fasterfy' ), '' ) +
 			bulkActionsCard() +
 			'<div class="ff-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:10px">' +
 				'<div class="ff-tabs" data-action="media-tab" style="flex-wrap:wrap">' +
-					tabBtn( 'all', 'Todos' ) + tabBtn( 'pending', 'Sin optimizar' ) + tabBtn( 'optimized', 'Optimizados' ) +
+					tabBtn( 'all', __( 'All', 'fasterfy' ) ) + tabBtn( 'pending', __( 'Not optimized', 'fasterfy' ) ) + tabBtn( 'optimized', __( 'Optimized images', 'fasterfy' ) ) +
 					( ( State.settings.ai && State.settings.ai.enabled )
-						? ( tabBtn( 'ai_done', 'Con texto SEO' ) + tabBtn( 'ai_pending', 'Sin texto' ) + ( isPro() ? tabBtn( 'ai_error', 'Texto con error' ) : '' ) )
+						? ( tabBtn( 'ai_done', __( 'With SEO text', 'fasterfy' ) ) + tabBtn( 'ai_pending', __( 'Without text', 'fasterfy' ) ) + ( isPro() ? tabBtn( 'ai_error', __( 'Text failed', 'fasterfy' ) ) : '' ) )
 						: '' ) +
 				'</div>' +
 				'<div class="ff-tabs" data-action="media-view">' +
-					'<button data-view="list" class="' + ( 'grid' !== State.media.view ? 'is-active' : '' ) + '">☰ Lista</button>' +
-					'<button data-view="grid" class="' + ( 'grid' === State.media.view ? 'is-active' : '' ) + '">▦ Cuadrícula</button>' +
+					'<button data-view="list" class="' + ( 'grid' !== State.media.view ? 'is-active' : '' ) + '">☰ ' + __( 'List', 'fasterfy' ) + '</button>' +
+					'<button data-view="grid" class="' + ( 'grid' === State.media.view ? 'is-active' : '' ) + '">▦ ' + __( 'Grid', 'fasterfy' ) + '</button>' +
 				'</div>' +
 			'</div>' +
 			'<div class="ff-filterbar">' +
-				'<input type="search" class="ff-input ff-filterbar__search" id="ff-search" placeholder="🔍 Buscar por nombre…" value="' + h( State.media.search ) + '">' +
+				'<input type="search" class="ff-input ff-filterbar__search" id="ff-search" placeholder="🔍 ' + attr( __( 'Search by name…', 'fasterfy' ) ) + '" value="' + h( State.media.search ) + '">' +
 				'<div class="ff-filterbar__group">' +
-					'<label class="ff-filterbar__field"><span>Mostrar</span>' +
-						'<select class="ff-select" id="ff-datefilter" title="Mostrar solo imágenes subidas recientemente">' +
-							dateOpt( '', 'Todas las fechas' ) + dateOpt( '24h', 'Subidas hoy (24 h)' ) +
-							dateOpt( '7d', 'Últimos 7 días' ) + dateOpt( '30d', 'Últimos 30 días' ) +
+					'<label class="ff-filterbar__field"><span>' + __( 'Show', 'fasterfy' ) + '</span>' +
+						'<select class="ff-select" id="ff-datefilter" title="' + attr( __( 'Only show recently uploaded images', 'fasterfy' ) ) + '">' +
+							dateOpt( '', __( 'All dates', 'fasterfy' ) ) + dateOpt( '24h', __( 'Uploaded today (24 h)', 'fasterfy' ) ) +
+							dateOpt( '7d', __( 'Last 7 days', 'fasterfy' ) ) + dateOpt( '30d', __( 'Last 30 days', 'fasterfy' ) ) +
 						'</select>' +
 					'</label>' +
-					'<label class="ff-filterbar__field"><span>Ordenar</span>' +
+					'<label class="ff-filterbar__field"><span>' + __( 'Sort by', 'fasterfy' ) + '</span>' +
 						'<select class="ff-select" id="ff-orderby">' +
-							sortOpt( 'recent', 'Últimas añadidas' ) + sortOpt( 'oldest', 'Más antiguas' ) +
-							sortOpt( 'savings', 'Mayor ahorro' ) + sortOpt( 'title', 'Nombre (A-Z)' ) + sortOpt( 'type', 'Tipo de archivo' ) +
+							sortOpt( 'recent', __( 'Newest first', 'fasterfy' ) ) + sortOpt( 'oldest', __( 'Oldest first', 'fasterfy' ) ) +
+							sortOpt( 'savings', __( 'Biggest savings', 'fasterfy' ) ) + sortOpt( 'title', __( 'Name (A-Z)', 'fasterfy' ) ) + sortOpt( 'type', __( 'File type', 'fasterfy' ) ) +
 						'</select>' +
 					'</label>' +
 				'</div>' +
@@ -600,30 +611,33 @@
 		if ( ! pro ) {
 			// Lite: una sola acción "todo en uno" (optimiza y, si la IA está
 			// activa, también genera textos) + revertir. Máxima simplicidad.
-			btns = '<button class="ff-btn ff-btn--primary ff-btn--lg" data-action="start-queue" data-mode="' + ( aiOn ? 'both' : 'optimize' ) + '">✨ Optimizar todo' + ( aiOn ? ' + textos' : '' ) + '</button>';
-			btns += '<button class="ff-btn ff-btn--danger" data-action="start-queue" data-mode="rollback">↩ Revertir todo</button>';
-			hint = 'Modo simple: un clic optimiza toda tu biblioteca' + ( aiOn ? ' y genera los textos SEO' : '' ) + '. El proceso continúa en segundo plano aunque cierres la pestaña. Cambia a <b>Pro</b> para acciones separadas y control por estado.';
+			btns = '<button class="ff-btn ff-btn--primary ff-btn--lg" data-action="start-queue" data-mode="' + ( aiOn ? 'both' : 'optimize' ) + '">✨ ' + ( aiOn ? __( 'Optimize all + texts', 'fasterfy' ) : __( 'Optimize all', 'fasterfy' ) ) + '</button>';
+			btns += '<button class="ff-btn ff-btn--danger" data-action="start-queue" data-mode="rollback">↩ ' + __( 'Restore all', 'fasterfy' ) + '</button>';
+			hint = ( aiOn
+				? __( 'Simple mode: one click optimizes your whole library and writes the SEO texts.', 'fasterfy' )
+				: __( 'Simple mode: one click optimizes your whole library.', 'fasterfy' ) ) + ' ' +
+				__( 'It keeps running in the background even if you close this tab. Switch to <b>Pro</b> for separate actions and control by status.', 'fasterfy' );
 		} else {
 			// Pro: acciones granulares + gestión de reintentos.
-			btns = '<button class="ff-btn ff-btn--primary" data-action="start-queue" data-mode="optimize">⚡ Optimizar todo</button>';
+			btns = '<button class="ff-btn ff-btn--primary" data-action="start-queue" data-mode="optimize">⚡ ' + __( 'Optimize all', 'fasterfy' ) + '</button>';
 			if ( aiOn ) {
-				btns += '<button class="ff-btn ff-btn--accent" data-action="start-queue" data-mode="ai">🧠 Generar textos en todo</button>';
-				btns += '<button class="ff-btn ff-btn--ghost" data-action="ai-reset-failed" title="Reintentar las imágenes cuyo texto SEO falló">🔁 Reintentar fallidas</button>';
+				btns += '<button class="ff-btn ff-btn--accent" data-action="start-queue" data-mode="ai">🧠 ' + __( 'Write texts for all', 'fasterfy' ) + '</button>';
+				btns += '<button class="ff-btn ff-btn--ghost" data-action="ai-reset-failed" title="' + attr( __( 'Retry the images whose SEO text failed', 'fasterfy' ) ) + '">🔁 ' + __( 'Retry failed', 'fasterfy' ) + '</button>';
 			}
-			btns += '<button class="ff-btn ff-btn--danger" data-action="start-queue" data-mode="rollback">↩ Revertir todo</button>';
-			hint = 'Modo Pro: control total. Aplica cada acción por separado a toda la biblioteca, por lotes. El proceso continúa en segundo plano aunque cierres la pestaña.';
+			btns += '<button class="ff-btn ff-btn--danger" data-action="start-queue" data-mode="rollback">↩ ' + __( 'Restore all', 'fasterfy' ) + '</button>';
+			hint = __( 'Pro mode: full control. Run each action separately on your whole library, in batches. It keeps running in the background even if you close this tab.', 'fasterfy' );
 		}
 
 		return '<div class="ff-card ff-card--pad-lg" style="margin-bottom:var(--ff-gap)">' +
 			'<div class="ff-cardhead ff-cardhead--row">' +
 				'<div class="ff-cardhead__text">' +
-					'<h2 class="ff-h2">Acciones masivas</h2>' +
+					'<h2 class="ff-h2">' + __( 'Bulk actions', 'fasterfy' ) + '</h2>' +
 					'<p class="ff-cardhead__sub">' + hint + '</p>' +
 				'</div>' +
 				'<div class="ff-cardhead__aside"><span class="ff-modebadge ff-modebadge--' + ( pro ? 'pro' : 'lite' ) + '">' + ( pro ? 'PRO' : 'LITE' ) + '</span></div>' +
 			'</div>' +
 			'<div class="ff-row" id="ff-bulk-buttons">' + btns + '</div>' +
-			( aiOn ? '' : '<p class="ff-muted ff-mt" style="font-size:var(--ff-fs-xs)">💡 Activa la generación de textos en la pestaña <b>SEO &amp; Textos</b>.</p>' ) +
+			( aiOn ? '' : '<p class="ff-muted ff-mt" style="font-size:var(--ff-fs-xs)">💡 ' + __( 'Turn on text generation in the <b>SEO &amp; Texts</b> tab.', 'fasterfy' ) + '</p>' ) +
 			'<div id="ff-media-queue" class="ff-mt"></div>' +
 		'</div>';
 	}
@@ -645,11 +659,22 @@
 		} ).catch( function () {} );
 	}
 
-	/** Etiqueta legible del modo de cola. */
+	/** Título del progreso según el modo de cola. */
 	function queueModeLabel( mode ) {
-		if ( 'ai' === mode ) { return '(textos SEO)'; }
-		if ( 'both' === mode ) { return '(optimización + textos)'; }
-		return '(optimización)';
+		if ( 'ai' === mode ) { return __( 'Progress (SEO texts)', 'fasterfy' ); }
+		if ( 'both' === mode ) { return __( 'Progress (optimization + texts)', 'fasterfy' ); }
+		if ( 'rollback' === mode ) { return __( 'Progress (restoring originals)', 'fasterfy' ); }
+		return __( 'Progress (optimization)', 'fasterfy' );
+	}
+
+	/** Estado de una imagen en palabras. */
+	function statusLabel( status ) {
+		var labels = {
+			pending: __( 'Pending', 'fasterfy' ),
+			optimized: __( 'Optimized', 'fasterfy' ),
+			error: __( 'Error', 'fasterfy' )
+		};
+		return labels[ status ] || status;
 	}
 
 	/** Pinta la barra de progreso de la cola dentro de la Biblioteca. */
@@ -660,7 +685,7 @@
 		if ( ! q || 'idle' === q.status ) { el.innerHTML = ''; return; }
 		el.innerHTML = '<div style="border-top:1px solid var(--ff-border);padding-top:16px;margin-top:6px">' +
 			'<div class="ff-row" style="justify-content:space-between;margin-bottom:10px">' +
-				'<b>Progreso ' + queueModeLabel( q.mode ) + '</b>' + queuePill( q.status ) +
+				'<b>' + queueModeLabel( q.mode ) + '</b>' + queuePill( q.status ) +
 			'</div>' + queuePanel( q ) + '</div>';
 	}
 
@@ -680,7 +705,7 @@
 
 	/** Casilla de selección de un elemento. */
 	function selCheck( it ) {
-		return '<input type="checkbox" class="ff-check" data-action="select" data-id="' + it.id + '"' + ( isSelected( it.id ) ? ' checked' : '' ) + ' title="Seleccionar">';
+		return '<input type="checkbox" class="ff-check" data-action="select" data-id="' + it.id + '"' + ( isSelected( it.id ) ? ' checked' : '' ) + ' title="' + attr( __( 'Select', 'fasterfy' ) ) + '">';
 	}
 
 	/** ¿Están seleccionados todos los de la página actual? */
@@ -692,14 +717,14 @@
 	function mediaTopBar() {
 		var n = State.media.selected.length;
 		var aiOn = State.settings.ai && State.settings.ai.enabled;
-		var left = '<label class="ff-selall"><input type="checkbox" class="ff-check" data-action="select-all"' + ( allPageSelected() ? ' checked' : '' ) + '> Seleccionar todo' + ( n ? ' · ' + n + ' elegida(s)' : '' ) + '</label>' +
-			'<span class="ff-muted" style="font-size:12px">Toca la <b>miniatura</b> para seleccionar · toca los <b>datos</b> para ver la ficha</span>';
+		var left = '<label class="ff-selall"><input type="checkbox" class="ff-check" data-action="select-all"' + ( allPageSelected() ? ' checked' : '' ) + '> ' + __( 'Select all', 'fasterfy' ) + ( n ? ' · ' + sprintf( /* translators: %d: number of images */ _n( '%d selected', '%d selected', n, 'fasterfy' ), n ) : '' ) + '</label>' +
+			'<span class="ff-muted" style="font-size:12px">' + __( 'Click the <b>thumbnail</b> to select · click the <b>details</b> to open the image', 'fasterfy' ) + '</span>';
 		var right = '';
 		if ( n ) {
-			right = '<button class="ff-btn ff-btn--sm ff-btn--primary" data-action="sel-optimize">⚡ Optimizar</button>';
-			if ( aiOn ) { right += '<button class="ff-btn ff-btn--sm ff-btn--accent" data-action="sel-ai">🧠 Generar texto SEO</button>'; }
-			right += '<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="sel-rollback">↩ Revertir</button>';
-			right += '<button class="ff-btn ff-btn--sm ff-btn--ghost" data-action="sel-clear">Limpiar</button>';
+			right = '<button class="ff-btn ff-btn--sm ff-btn--primary" data-action="sel-optimize">⚡ ' + __( 'Optimize', 'fasterfy' ) + '</button>';
+			if ( aiOn ) { right += '<button class="ff-btn ff-btn--sm ff-btn--accent" data-action="sel-ai">🧠 ' + __( 'Write SEO text', 'fasterfy' ) + '</button>'; }
+			right += '<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="sel-rollback">↩ ' + __( 'Restore', 'fasterfy' ) + '</button>';
+			right += '<button class="ff-btn ff-btn--sm ff-btn--ghost" data-action="sel-clear">' + __( 'Clear', 'fasterfy' ) + '</button>';
 		}
 		return '<div class="ff-selbar' + ( n ? ' is-active' : '' ) + '"><div class="ff-row" style="gap:10px">' + left + '</div>' +
 			'<div class="ff-row" style="gap:8px;flex-wrap:wrap">' + right + '</div></div>';
@@ -707,13 +732,13 @@
 
 	/** Botones de acción de un elemento (compartidos por lista y cuadrícula). */
 	function mediaItemActions( it ) {
-		var a = '<button class="ff-btn ff-btn--sm ff-btn--ghost" data-action="detail" data-id="' + it.id + '">Detalles</button>';
-		a += '<button class="ff-btn ff-btn--sm" data-action="optimize-one" data-id="' + it.id + '">Optimizar</button>';
+		var a = '<button class="ff-btn ff-btn--sm ff-btn--ghost" data-action="detail" data-id="' + it.id + '">' + __( 'Details', 'fasterfy' ) + '</button>';
+		a += '<button class="ff-btn ff-btn--sm" data-action="optimize-one" data-id="' + it.id + '">' + __( 'Optimize', 'fasterfy' ) + '</button>';
 		if ( State.settings.ai && State.settings.ai.enabled ) {
-			a += '<button class="ff-btn ff-btn--sm" data-action="ai-one" data-id="' + it.id + '">Texto SEO</button>';
+			a += '<button class="ff-btn ff-btn--sm" data-action="ai-one" data-id="' + it.id + '">' + __( 'SEO text', 'fasterfy' ) + '</button>';
 		}
 		if ( it.has_backup ) {
-			a += '<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="rollback-one" data-id="' + it.id + '">Revertir</button>';
+			a += '<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="rollback-one" data-id="' + it.id + '">' + __( 'Restore', 'fasterfy' ) + '</button>';
 		}
 		return a;
 	}
@@ -723,7 +748,7 @@
 	 * ============================================================ */
 	function openDetail( id ) {
 		State.detailId = id;
-		showDetailOverlay( '<div class="ff-empty"><span class="ff-spinner"></span> Cargando ficha…</div>' );
+		showDetailOverlay( '<div class="ff-empty"><span class="ff-spinner"></span> ' + __( 'Loading image…', 'fasterfy' ) + '</div>' );
 		Api.get( '/media/detail?id=' + id ).then( function ( res ) {
 			renderDetailModal( res.detail );
 		} ).catch( function ( e ) { toast( e.message, 'error' ); closeDetail(); } );
@@ -745,7 +770,7 @@
 		if ( idx < 0 ) { return; }
 		var ni = idx + dir;
 		if ( ni < 0 || ni >= items.length ) {
-			toast( dir < 0 ? 'Primera imagen de la página.' : 'Última imagen de la página.', 'info' );
+			toast( dir < 0 ? __( 'First image on this page.', 'fasterfy' ) : __( 'Last image on this page.', 'fasterfy' ), 'info' );
 			return;
 		}
 		openDetail( items[ ni ].id );
@@ -772,17 +797,17 @@
 	 * Modal amigable de "procesando en segundo plano"
 	 * ============================================================ */
 	var PROC_TIPS = [
-		'Convertimos tus imágenes a formatos ultraligeros (WebP/AVIF) sin perder calidad visible.',
-		'Cada imagen optimizada acelera tu web y mejora tu posicionamiento en Google.',
-		'Guardamos el original de cada imagen: puedes revertir cualquier cambio con un clic.',
-		'Imágenes más ligeras = mejor experiencia en móvil y mejores Core Web Vitals.',
-		'Los textos alternativos mejoran la accesibilidad y el SEO de tus imágenes.'
+		__( 'We convert your images to ultra-light formats (WebP/AVIF) with no visible quality loss.', 'fasterfy' ),
+		__( 'Every optimized image makes your site faster and helps you rank better on Google.', 'fasterfy' ),
+		__( 'We keep the original of every image: you can undo any change in one click.', 'fasterfy' ),
+		__( 'Lighter images = a better mobile experience and better Core Web Vitals.', 'fasterfy' ),
+		__( 'Alt texts improve accessibility and image SEO.', 'fasterfy' )
 	];
 
 	function showProcessingModal( mode ) {
 		closeProcessingModal();
-		var label = 'ai' === mode ? 'Generando textos SEO'
-			: ( 'rollback' === mode ? 'Revirtiendo imágenes' : 'Optimizando tu biblioteca' );
+		var label = 'ai' === mode ? __( 'Writing SEO texts…', 'fasterfy' )
+			: ( 'rollback' === mode ? __( 'Restoring images…', 'fasterfy' ) : __( 'Optimizing your library…', 'fasterfy' ) );
 		var ov = document.createElement( 'div' );
 		ov.id = 'ff-procmodal';
 		ov.className = 'ff-modal';
@@ -790,12 +815,12 @@
 			'<div class="ff-modal__overlay" data-action="proc-close"></div>' +
 			'<div class="ff-modal__panel ff-procmodal">' +
 				'<div class="ff-procmodal__ico">' + brandMark( 54 ) + '</div>' +
-				'<h2>' + label + '…</h2>' +
-				'<p class="ff-procmodal__lead">Esto puede tardar unos minutos. <b>Puedes seguir usando WordPress con normalidad</b>, cambiar de página o incluso cerrar esta pestaña: el proceso continúa en segundo plano. ☕</p>' +
+				'<h2>' + label + '</h2>' +
+				'<p class="ff-procmodal__lead">' + __( 'This can take a few minutes. <b>You can keep using WordPress as usual</b>, go to another page or even close this tab: it keeps running in the background.', 'fasterfy' ) + ' ☕</p>' +
 				'<div class="ff-procmodal__bar"><span id="ff-procbar" style="width:0%"></span></div>' +
-				'<div class="ff-procmodal__meta" id="ff-procmeta">Preparando…</div>' +
+				'<div class="ff-procmodal__meta" id="ff-procmeta">' + __( 'Getting ready…', 'fasterfy' ) + '</div>' +
 				'<div class="ff-procmodal__tip">💡 <span id="ff-proctip">' + h( PROC_TIPS[ 0 ] ) + '</span></div>' +
-				'<button class="ff-btn ff-btn--primary ff-btn--lg" data-action="proc-close">Entendido, seguir en segundo plano</button>' +
+				'<button class="ff-btn ff-btn--primary ff-btn--lg" data-action="proc-close">' + __( 'Got it, keep going in the background', 'fasterfy' ) + '</button>' +
 			'</div>';
 		document.getElementById( 'fasterfy-app' ).appendChild( ov );
 
@@ -819,8 +844,8 @@
 		bar.style.width = p + '%';
 		var meta = document.getElementById( 'ff-procmeta' );
 		if ( meta ) {
-			var txt = ( q.processed || 0 ) + ' / ' + ( q.total || 0 ) + ' procesadas';
-			if ( ( q.retry_after || 0 ) > 0 ) { txt += ' · esperando al proveedor…'; }
+			var txt = sprintf( /* translators: 1: processed images, 2: total images */ __( '%1$s of %2$s processed', 'fasterfy' ), q.processed || 0, q.total || 0 );
+			if ( ( q.retry_after || 0 ) > 0 ) { txt += ' · ' + __( 'waiting for the provider…', 'fasterfy' ); }
 			meta.textContent = txt;
 		}
 	}
@@ -836,7 +861,7 @@
 	}
 
 	function renderDetailModal( d ) {
-		var statusBadge = '<span class="ff-badge ff-badge--' + d.status + '">' + h( d.status ) + '</span>';
+		var statusBadge = '<span class="ff-badge ff-badge--' + d.status + '">' + h( statusLabel( d.status ) ) + '</span>';
 		var aiB = aiBadge( d );
 		var conv = ( d.format_from && d.format_to && d.format_from !== d.format_to )
 			? ( h( d.format_from ) + ' → ' + h( d.format_to ) )
@@ -845,46 +870,46 @@
 			? ( '<b style="color:var(--ff-primary)">' + bytes( d.saved_bytes ) + '</b> (' + d.savings_percent + '%)' )
 			: '<span class="ff-muted">—</span>';
 
-		var info = detailRow( 'Estado', statusBadge + ' ' + ( aiB || '' ) ) +
-			detailRow( 'Formato', conv ) +
-			detailRow( 'Dimensiones', d.width && d.height ? ( d.width + ' × ' + d.height + ' px' ) : '—' ) +
-			detailRow( 'Tamaño actual', d.filesize ? bytes( d.filesize ) : '—' ) +
-			( d.original_size ? detailRow( 'Tamaño original', bytes( d.original_size ) ) : '' ) +
-			( d.optimized_size ? detailRow( 'Tamaño optimizado', bytes( d.optimized_size ) ) : '' ) +
-			detailRow( 'Ahorro', savings ) +
-			( d.renamed_to ? detailRow( 'Renombrado a', h( d.renamed_to ) ) : '' ) +
-			( d.optimized_at ? detailRow( 'Optimizado el', h( d.optimized_at ) + ' UTC' ) : '' ) +
-			detailRow( 'Respaldo', d.has_backup ? 'Sí ✓' : 'No' );
+		var info = detailRow( __( 'Status', 'fasterfy' ), statusBadge + ' ' + ( aiB || '' ) ) +
+			detailRow( __( 'Format', 'fasterfy' ), conv ) +
+			detailRow( __( 'Dimensions', 'fasterfy' ), d.width && d.height ? ( d.width + ' × ' + d.height + ' px' ) : '—' ) +
+			detailRow( __( 'Current size', 'fasterfy' ), d.filesize ? bytes( d.filesize ) : '—' ) +
+			( d.original_size ? detailRow( __( 'Original size', 'fasterfy' ), bytes( d.original_size ) ) : '' ) +
+			( d.optimized_size ? detailRow( __( 'Optimized size', 'fasterfy' ), bytes( d.optimized_size ) ) : '' ) +
+			detailRow( __( 'Savings', 'fasterfy' ), savings ) +
+			( d.renamed_to ? detailRow( __( 'Renamed to', 'fasterfy' ), h( d.renamed_to ) ) : '' ) +
+			( d.optimized_at ? detailRow( __( 'Optimized on', 'fasterfy' ), h( d.optimized_at ) + ' UTC' ) : '' ) +
+			detailRow( __( 'Backup', 'fasterfy' ), d.has_backup ? __( 'Yes', 'fasterfy' ) + ' ✓' : __( 'No', 'fasterfy' ) );
 
 		function textBlock( label, val ) {
-			return '<div class="ff-dtext"><label>' + h( label ) + '</label><p>' + ( val ? h( val ) : '<i class="ff-muted">— vacío —</i>' ) + '</p></div>';
+			return '<div class="ff-dtext"><label>' + h( label ) + '</label><p>' + ( val ? h( val ) : '<i class="ff-muted">— ' + __( 'empty', 'fasterfy' ) + ' —</i>' ) + '</p></div>';
 		}
 
-		var actions = '<button class="ff-btn ff-btn--sm" data-action="optimize-one" data-id="' + d.id + '">⚡ Optimizar</button>';
-		if ( State.settings.ai && State.settings.ai.enabled ) { actions += '<button class="ff-btn ff-btn--sm ff-btn--accent" data-action="ai-one" data-id="' + d.id + '">🧠 Generar texto SEO</button>'; }
-		if ( d.has_backup ) { actions += '<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="rollback-one" data-id="' + d.id + '">↩ Revertir</button>'; }
-		if ( d.edit_link ) { actions += '<a class="ff-btn ff-btn--sm ff-btn--ghost" href="' + d.edit_link + '" target="_blank" rel="noopener">Abrir en WP ↗</a>'; }
+		var actions = '<button class="ff-btn ff-btn--sm" data-action="optimize-one" data-id="' + d.id + '">⚡ ' + __( 'Optimize', 'fasterfy' ) + '</button>';
+		if ( State.settings.ai && State.settings.ai.enabled ) { actions += '<button class="ff-btn ff-btn--sm ff-btn--accent" data-action="ai-one" data-id="' + d.id + '">🧠 ' + __( 'Write SEO text', 'fasterfy' ) + '</button>'; }
+		if ( d.has_backup ) { actions += '<button class="ff-btn ff-btn--sm ff-btn--danger" data-action="rollback-one" data-id="' + d.id + '">↩ ' + __( 'Restore', 'fasterfy' ) + '</button>'; }
+		if ( d.edit_link ) { actions += '<a class="ff-btn ff-btn--sm ff-btn--ghost" href="' + d.edit_link + '" target="_blank" rel="noopener">' + __( 'Open in WordPress', 'fasterfy' ) + ' ↗</a>'; }
 
 		var idx = detailIndex();
 		var hasPrev = idx > 0;
 		var hasNext = idx >= 0 && idx < ( State.media.items.length - 1 );
 		var navBtns =
-			'<button class="ff-modal__nav ff-modal__nav--prev" data-action="detail-prev" title="Anterior (←)"' + ( hasPrev ? '' : ' disabled' ) + '>‹</button>' +
-			'<button class="ff-modal__nav ff-modal__nav--next" data-action="detail-next" title="Siguiente (→)"' + ( hasNext ? '' : ' disabled' ) + '>›</button>';
+			'<button class="ff-modal__nav ff-modal__nav--prev" data-action="detail-prev" title="' + attr( __( 'Previous (←)', 'fasterfy' ) ) + '"' + ( hasPrev ? '' : ' disabled' ) + '>‹</button>' +
+			'<button class="ff-modal__nav ff-modal__nav--next" data-action="detail-next" title="' + attr( __( 'Next (→)', 'fasterfy' ) ) + '"' + ( hasNext ? '' : ' disabled' ) + '>›</button>';
 
 		var html =
-			'<button class="ff-modal__close" data-action="detail-close" title="Cerrar (Esc)">✕</button>' +
+			'<button class="ff-modal__close" data-action="detail-close" title="' + attr( __( 'Close (Esc)', 'fasterfy' ) ) + '">✕</button>' +
 			navBtns +
 			'<div class="ff-detail">' +
 				'<div class="ff-detail__media"><img src="' + ( d.preview || d.url || '' ) + '" alt=""><div class="ff-detail__file">' + h( d.filename ) + ' · #' + d.id + '</div></div>' +
 				'<div class="ff-detail__info">' +
-					'<h2 class="ff-h2">' + ( d.title ? h( d.title ) : 'Imagen #' + d.id ) + '</h2>' +
+					'<h2 class="ff-h2">' + ( d.title ? h( d.title ) : sprintf( /* translators: %s: image ID */ __( 'Image #%s', 'fasterfy' ), d.id ) ) + '</h2>' +
 					'<div class="ff-dgrid ff-mt">' + info + '</div>' +
-					'<div class="ff-section-title" style="margin:20px 0 10px">Textos (SEO)</div>' +
-					textBlock( 'Texto alternativo (alt)', d.alt ) +
-					textBlock( 'Título', d.title ) +
-					textBlock( 'Leyenda', d.caption ) +
-					textBlock( 'Descripción', d.description ) +
+					'<div class="ff-section-title" style="margin:20px 0 10px">' + __( 'Texts (SEO)', 'fasterfy' ) + '</div>' +
+					textBlock( __( 'Alternative text (alt)', 'fasterfy' ), d.alt ) +
+					textBlock( __( 'Title', 'fasterfy' ), d.title ) +
+					textBlock( __( 'Caption', 'fasterfy' ), d.caption ) +
+					textBlock( __( 'Description', 'fasterfy' ), d.description ) +
 					'<div class="ff-row ff-mt" style="gap:8px;flex-wrap:wrap">' + actions + '</div>' +
 				'</div>' +
 			'</div>';
@@ -895,7 +920,7 @@
 	function aiBadge( it ) {
 		if ( 'error' === it.ai_status ) { return '<span class="ff-badge ff-badge--error">SEO ✕</span>'; }
 		if ( 'done' === it.ai_status ) { return '<span class="ff-badge ff-badge--optimized">SEO ✓</span>'; }
-		if ( 'blocked' === it.ai_status ) { return '<span class="ff-badge ff-badge--blocked">bloqueado</span>'; }
+		if ( 'blocked' === it.ai_status ) { return '<span class="ff-badge ff-badge--blocked">' + __( 'blocked', 'fasterfy' ) + '</span>'; }
 		return '';
 	}
 
@@ -907,17 +932,17 @@
 		// Miniatura = seleccionar (check); área de datos = abrir ficha detallada.
 		// Los botones internos y el checkbox tienen su propia acción y mandan.
 		return '<div class="ff-mcard ff-mcard--pick' + ( isSelected( it.id ) ? ' is-selected' : '' ) + '" data-action="card-detail" data-id="' + it.id + '">' +
-			'<div class="ff-mcard__thumb" data-action="card-select" data-id="' + it.id + '" title="Clic para seleccionar">' +
+			'<div class="ff-mcard__thumb" data-action="card-select" data-id="' + it.id + '" title="' + attr( __( 'Click to select', 'fasterfy' ) ) + '">' +
 				'<span class="ff-mcard__check">' + selCheck( it ) + '</span>' +
 				'<img src="' + ( it.thumb || '' ) + '" alt="" loading="lazy">' +
-				'<span class="ff-mcard__pickhint">✓ Seleccionar</span>' +
+				'<span class="ff-mcard__pickhint">✓ ' + __( 'Select', 'fasterfy' ) + '</span>' +
 			'</div>' +
 			'<div class="ff-mcard__body">' +
 				'<div class="ff-row" style="gap:6px;flex-wrap:wrap">' +
-					'<span class="ff-badge ff-badge--' + it.status + '">' + h( it.status ) + '</span>' + aiBadge( it ) +
+					'<span class="ff-badge ff-badge--' + it.status + '">' + h( statusLabel( it.status ) ) + '</span>' + aiBadge( it ) +
 				'</div>' +
-				'<div class="ff-mcard__alt">' + ( it.alt ? h( it.alt ) : '<i class="ff-muted">sin alt text</i>' ) + '</div>' +
-				( it.saved_bytes ? '<div class="ff-muted" style="font-size:11px">Ahorro: <b style="color:var(--ff-accent)">' + bytes( it.saved_bytes ) + '</b></div>' : '' ) +
+				'<div class="ff-mcard__alt">' + ( it.alt ? h( it.alt ) : '<i class="ff-muted">' + __( 'no alt text', 'fasterfy' ) + '</i>' ) + '</div>' +
+				( it.saved_bytes ? '<div class="ff-muted" style="font-size:11px">' + __( 'Saved', 'fasterfy' ) + ': <b style="color:var(--ff-accent)">' + bytes( it.saved_bytes ) + '</b></div>' : '' ) +
 				'<div class="ff-row-actions" style="justify-content:flex-start;flex-wrap:wrap;margin-top:auto">' + mediaItemActions( it ) + '</div>' +
 			'</div>' +
 		'</div>';
@@ -927,11 +952,11 @@
 		var el = document.getElementById( 'ff-media-table' );
 		if ( ! el ) { return; }
 		if ( State.media.loading ) {
-			el.innerHTML = '<div class="ff-empty"><span class="ff-spinner"></span> Cargando…</div>';
+			el.innerHTML = '<div class="ff-empty"><span class="ff-spinner"></span> ' + __( 'Loading…', 'fasterfy' ) + '</div>';
 			return;
 		}
 		if ( ! State.media.items.length ) {
-			el.innerHTML = '<div class="ff-empty">No hay activos en esta vista.</div>';
+			el.innerHTML = '<div class="ff-empty">' + __( 'No images in this view.', 'fasterfy' ) + '</div>';
 			return;
 		}
 
@@ -947,14 +972,14 @@
 
 		// Vista en lista (tabla).
 		var rows = State.media.items.map( function ( it ) {
-			var badge = '<span class="ff-badge ff-badge--' + it.status + '">' + h( it.status ) + '</span>';
+			var badge = '<span class="ff-badge ff-badge--' + it.status + '">' + h( statusLabel( it.status ) ) + '</span>';
 			return '<tr data-action="card-detail" data-id="' + it.id + '" class="ff-row-pick' + ( isSelected( it.id ) ? ' is-selected' : '' ) + '">' +
 				'<td>' + selCheck( it ) + '</td>' +
-				'<td><img class="ff-thumb" data-action="card-select" data-id="' + it.id + '" title="Clic para seleccionar" src="' + ( it.thumb || '' ) + '" alt="" loading="lazy"></td>' +
+				'<td><img class="ff-thumb" data-action="card-select" data-id="' + it.id + '" title="' + attr( __( 'Click to select', 'fasterfy' ) ) + '" src="' + ( it.thumb || '' ) + '" alt="" loading="lazy"></td>' +
 				'<td><b>#' + it.id + '</b><br><span class="ff-muted">' + h( it.mime ) + '</span></td>' +
 				'<td>' + badge + ( it.format_to ? '<br><span class="ff-muted" style="font-size:11px">' + h( it.format_to ) + '</span>' : '' ) + '</td>' +
 				'<td>' + ( it.saved_bytes ? '<b style="color:var(--ff-accent)">' + bytes( it.saved_bytes ) + '</b>' : '<span class="ff-muted">—</span>' ) + '</td>' +
-				'<td class="ff-muted" style="max-width:280px">' + ( it.alt ? h( it.alt ) : '<i>sin alt text</i>' ) + ' ' + aiBadge( it ) + '</td>' +
+				'<td class="ff-muted" style="max-width:280px">' + ( it.alt ? h( it.alt ) : '<i>' + __( 'no alt text', 'fasterfy' ) + '</i>' ) + ' ' + aiBadge( it ) + '</td>' +
 				'<td><div class="ff-row-actions">' + mediaItemActions( it ) + '</div></td>' +
 			'</tr>';
 		} ).join( '' );
@@ -963,7 +988,7 @@
 		// en lugar de desbordar el layout entero en móvil.
 		el.innerHTML = bar +
 			'<div class="ff-tablewrap"><table class="ff-table"><thead><tr>' +
-				'<th style="width:32px"></th><th></th><th>ID</th><th>Estado</th><th>Ahorro</th><th>Texto alternativo (SEO)</th><th></th>' +
+				'<th style="width:32px"></th><th></th><th>ID</th><th>' + __( 'Status', 'fasterfy' ) + '</th><th>' + __( 'Savings', 'fasterfy' ) + '</th><th>' + __( 'Alt text (SEO)', 'fasterfy' ) + '</th><th></th>' +
 			'</tr></thead><tbody>' + rows + '</tbody></table></div>' + pager;
 	}
 
@@ -971,7 +996,7 @@
 		if ( pages <= 1 ) { return ''; }
 		return '<div class="ff-paging">' +
 			'<button class="ff-btn ff-btn--sm" data-action="' + action + '" data-page="' + ( page - 1 ) + '"' + ( page <= 1 ? ' disabled' : '' ) + '>←</button>' +
-			'<span class="ff-muted">Página ' + page + ' de ' + pages + '</span>' +
+			'<span class="ff-muted">' + sprintf( /* translators: 1: current page, 2: total pages */ __( 'Page %1$s of %2$s', 'fasterfy' ), page, pages ) + '</span>' +
 			'<button class="ff-btn ff-btn--sm" data-action="' + action + '" data-page="' + ( page + 1 ) + '"' + ( page >= pages ? ' disabled' : '' ) + '>→</button>' +
 		'</div>';
 	}
@@ -980,8 +1005,8 @@
 	 * Vista: Rendimiento (Performance Tracker)
 	 * ============================================================ */
 	function viewPerformance( view ) {
-		view.innerHTML = topbar( 'Rendimiento', 'Impacto de FasterFy en el peso de tu sitio y en Web Core Vitals (estimación).', '' ) +
-			'<div id="ff-perf-body"><div class="ff-empty"><span class="ff-spinner"></span> Calculando…</div></div>';
+		view.innerHTML = topbar( __( 'Performance', 'fasterfy' ), __( 'How FasterFy affects your site weight and Core Web Vitals (estimate).', 'fasterfy' ), '' ) +
+			'<div id="ff-perf-body"><div class="ff-empty"><span class="ff-spinner"></span> ' + __( 'Calculating…', 'fasterfy' ) + '</div></div>';
 		loadSummary().then( renderPerformance );
 	}
 
@@ -1005,37 +1030,37 @@
 
 		body.innerHTML =
 			'<div class="ff-grid ff-grid--stats ff-mt">' +
-				statCard( 'Espacio ahorrado', bytes( saved ), 'Total acumulado', '💾' ) +
-				statCard( 'Imágenes optimizadas', optimized, ratio + '% de la biblioteca', '✅' ) +
-				statCard( 'Carga salvada (est.)', msHuman( msSaved ), 'Conexión móvil ~1.5 Mbps', '⚡' ) +
-				statCard( 'Ahorro medio/imagen', bytes( avgPerImg ), 'Por activo optimizado', '📉' ) +
+				statCard( __( 'Space saved', 'fasterfy' ), bytes( saved ), __( 'Running total', 'fasterfy' ), '💾' ) +
+				statCard( __( 'Optimized images', 'fasterfy' ), optimized, sprintf( /* translators: %s: percentage */ __( '%s%% of your library', 'fasterfy' ), ratio ), '✅' ) +
+				statCard( __( 'Loading time saved (est.)', 'fasterfy' ), msHuman( msSaved ), __( 'On a ~1.5 Mbps mobile connection', 'fasterfy' ), '⚡' ) +
+				statCard( __( 'Average savings per image', 'fasterfy' ), bytes( avgPerImg ), __( 'Per optimized image', 'fasterfy' ), '📉' ) +
 			'</div>' +
 			'<div class="ff-grid ff-grid--2 ff-mt-lg">' +
 				'<div class="ff-card ff-card--pad-lg">' +
-					cardHead( 'Progreso de optimización', { sub: 'Cuánto de tu biblioteca ya pasó por FasterFy.' } ) +
+					cardHead( __( 'Optimization progress', 'fasterfy' ), { sub: __( 'How much of your library FasterFy has already processed.', 'fasterfy' ) } ) +
 					'<div class="ff-cardbody"><div class="ff-ring">' + perfDonut( ratio ) +
-						'<div><div class="ff-card__sub">Optimizadas <b style="color:var(--ff-text)">' + optimized + '</b></div>' +
-						'<div class="ff-card__sub" style="margin-top:6px">Pendientes <b style="color:var(--ff-text)">' + ( lib.pending || 0 ) + '</b></div>' +
-						'<div class="ff-card__sub" style="margin-top:6px">Total <b style="color:var(--ff-text)">' + total + '</b></div></div>' +
+						'<div><div class="ff-card__sub">' + __( 'Optimized images', 'fasterfy' ) + ' <b style="color:var(--ff-text)">' + optimized + '</b></div>' +
+						'<div class="ff-card__sub" style="margin-top:6px">' + __( 'Not optimized', 'fasterfy' ) + ' <b style="color:var(--ff-text)">' + ( lib.pending || 0 ) + '</b></div>' +
+						'<div class="ff-card__sub" style="margin-top:6px">' + __( __( 'Total', 'fasterfy' ), 'fasterfy' ) + ' <b style="color:var(--ff-text)">' + total + '</b></div></div>' +
 					'</div></div>' +
 				'</div>' +
 				'<div class="ff-card ff-card--pad-lg">' +
-					cardHead( 'Composición de la biblioteca', { sub: 'Número de activos por tipo de archivo.' } ) +
+					cardHead( __( 'What is in your library', 'fasterfy' ), { sub: __( 'Number of images by file type.', 'fasterfy' ) } ) +
 					'<div class="ff-cardbody">' + perfTypeBars( lib.by_type ) + '</div>' +
 				'</div>' +
 			'</div>' +
 			'<div class="ff-card ff-card--pad-lg ff-mt-lg">' +
-				cardHead( 'Comparativa antes / después', { sub: 'Peso relativo de tus imágenes antes y después de optimizar.' } ) +
-				'<div class="ff-compare"><div class="ff-compare__bar"><i>Antes — peso relativo de imágenes</i>' +
+				cardHead( __( 'Before and after', 'fasterfy' ), { sub: __( 'Relative weight of your images before and after optimizing.', 'fasterfy' ) } ) +
+				'<div class="ff-compare"><div class="ff-compare__bar"><i>' + __( 'Before: relative image weight', 'fasterfy' ) + '</i>' +
 					'<div class="ff-bar-track ff-bar-before"><span data-grow="100%" style="width:0">100%</span></div></div></div>' +
-				'<div class="ff-compare"><div class="ff-compare__bar"><i>Después de FasterFy <span class="ff-badge ff-badge--optimized">−' + ( 100 - afterW ) + '%</span></i>' +
+				'<div class="ff-compare"><div class="ff-compare__bar"><i>' + __( 'After FasterFy', 'fasterfy' ) + ' <span class="ff-badge ff-badge--optimized">−' + ( 100 - afterW ) + '%</span></i>' +
 					'<div class="ff-bar-track ff-bar-after"><span data-grow="' + afterW + '%" style="width:0">' + afterW + '%</span></div></div></div>' +
 				'<div class="ff-metrics ff-mt-lg">' +
-					'<div class="ff-metric"><b>' + bytes( saved ) + '</b><small>menos que transferir</small></div>' +
-					'<div class="ff-metric"><b>' + msHuman( msSaved ) + '</b><small>tiempo de carga salvado</small></div>' +
-					'<div class="ff-metric"><b>−' + lcpGain + '%</b><small>mejora estimada de LCP</small></div>' +
+					'<div class="ff-metric"><b>' + bytes( saved ) + '</b><small>' + __( 'less to download', 'fasterfy' ) + '</small></div>' +
+					'<div class="ff-metric"><b>' + msHuman( msSaved ) + '</b><small>' + __( 'loading time saved', 'fasterfy' ) + '</small></div>' +
+					'<div class="ff-metric"><b>−' + lcpGain + '%</b><small>' + __( 'estimated LCP improvement', 'fasterfy' ) + '</small></div>' +
 				'</div>' +
-				'<p class="ff-muted ff-mt" style="font-size:12px">* Estimaciones a partir del volumen de bytes optimizados. Para métricas reales de Core Web Vitals, conecta Google PageSpeed Insights mediante el hook <code>fasterfy_performance_metrics</code>.</p>' +
+				'<p class="ff-muted ff-mt" style="font-size:12px">' + __( '* Estimates based on the bytes saved. To measure your real Core Web Vitals, use Google PageSpeed Insights.', 'fasterfy' ) + '</p>' +
 			'</div>';
 
 		animatePerf();
@@ -1052,7 +1077,7 @@
 				'<circle class="ff-ring__track" cx="75" cy="75" r="54"/>' +
 				'<circle class="ff-ring__bar" cx="75" cy="75" r="54" stroke-dasharray="' + circ + '" stroke-dashoffset="' + circ + '" data-doffset="' + off + '"/>' +
 			'</svg>' +
-			'<div class="ff-donut__label"><b>' + ratio + '%</b><span>optimizado</span></div>' +
+			'<div class="ff-donut__label"><b>' + ratio + '%</b><span>' + __( 'optimized', 'fasterfy' ) + '</span></div>' +
 		'</div>';
 	}
 
@@ -1060,7 +1085,7 @@
 		byType = byType || {};
 		var names = { 'image/jpeg': 'JPEG', 'image/jpg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WebP', 'image/avif': 'AVIF', 'image/svg+xml': 'SVG' };
 		var keys = Object.keys( byType );
-		if ( ! keys.length ) { return '<p class="ff-muted">Sin activos todavía.</p>'; }
+		if ( ! keys.length ) { return '<p class="ff-muted">' + __( 'No images yet.', 'fasterfy' ) + '</p>'; }
 		var max = Math.max.apply( null, keys.map( function ( k ) { return byType[ k ]; } ).concat( [ 1 ] ) );
 		return keys.map( function ( k ) {
 			var w = Math.round( ( byType[ k ] / max ) * 100 );
@@ -1088,64 +1113,63 @@
 		var pro = isPro();
 		var cells = [];
 
-		cells.push( '<div class="ff-bento__12"><div class="ff-ai-note">🔎 FasterFy envía la imagen al proveedor de IA que configures para generar el texto. Los resultados pueden contener errores y conviene revisarlos; no sustituyen el criterio humano. No se usan tus imágenes para entrenar modelos. Recuerda declarar tu proveedor de IA en tu política de privacidad.</div></div>' );
+		cells.push( '<div class="ff-bento__12"><div class="ff-ai-note">🔎 ' + __( 'FasterFy sends the image to the AI provider you choose to write the text. Results may contain mistakes, so review them: they do not replace human judgment. FasterFy does not keep or reuse your images; how the provider uses them depends on its own terms. Remember to mention your AI provider in your privacy policy.', 'fasterfy' ) + '</div></div>' );
 
 		cells.push( '<div class="ff-card ff-bento__7">' +
-			cardHead( 'Modelo multimodal', {
+			cardHead( __( 'Vision model', 'fasterfy' ), {
 				ico: '🧠',
-				sub: 'El servicio que "ve" tus imágenes y redacta los textos.',
-				aside: '<span class="ff-pill ff-pill--' + ( ai.enabled ? 'running' : 'idle' ) + '"><span class="ff-pill__dot"></span>' + ( ai.enabled ? 'Activo' : 'Inactivo' ) + '</span>'
+				sub: __( 'The service that "sees" your images and writes the texts.', 'fasterfy' ),
+				aside: '<span class="ff-pill ff-pill--' + ( ai.enabled ? 'running' : 'idle' ) + '"><span class="ff-pill__dot"></span>' + ( ai.enabled ? __( 'On', 'fasterfy' ) : __( 'Off', 'fasterfy' ) ) + '</span>'
 			} ) +
 			'<div class="ff-cardbody">' +
 				'<div class="ff-fields ff-fields--1">' +
-					toggleField( 'ai.enabled', 'Activar generación de textos', ai.enabled, 'Analiza la imagen y genera texto alternativo, títulos y descripciones automáticamente.' ) +
+					toggleField( 'ai.enabled', __( 'Turn on text generation', 'fasterfy' ), ai.enabled, __( 'Analyzes the image and writes alt text, titles and descriptions automatically.', 'fasterfy' ) ) +
 				'</div>' +
 				'<div class="ff-fields ff-mt-lg">' +
-					field( 'ai.provider', 'Proveedor', selectInput( 'ai.provider', ai.provider, [ [ 'openai', 'OpenAI-compatible' ], [ 'fasterfy_cloud', 'FasterFy Cloud' ] ] ), 'Servicio que analiza las imágenes y redacta los textos. "OpenAI-compatible" funciona con OpenAI, Google Gemini, OpenRouter, Groq y similares.' ) +
-					field( 'ai.api_base', 'Endpoint base', textInput( 'ai.api_base', ai.api_base ), 'Dirección del servicio. Ej.: https://api.openai.com/v1 o el que indique tu proveedor.' ) +
-					field( 'ai.api_key', 'API Key' + ( ai.has_api_key ? ' (configurada ✓)' : '' ), passwordInput( 'ai.api_key', '', ai.has_api_key ? '•••••••• (deja vacío para conservar)' : 'sk-…' ), 'Tu clave privada del proveedor. Se guarda cifrada y nunca se muestra. Déjala vacía para conservar la actual.' ) +
-					field( 'ai.vision_model', 'Modelo', textInput( 'ai.vision_model', ai.vision_model ), 'Nombre del modelo que "ve" la imagen. Ej.: gpt-4o-mini (OpenAI) o gemini-2.5-flash (Google).' ) +
-					field( 'ai.language', 'Idioma de los textos', textInput( 'ai.language', ai.language ), 'Idioma en el que se generan los textos. Códigos: es (español), en (inglés), fr (francés), etc.' ) +
-					( pro ? rangeField( 'ai.temperature', 'Temperatura (anti-alucinación)', ai.temperature, 0, 1, 0.05, 'Valores bajos generan textos más literales y fiables. 0.2–0.4 es lo recomendado.' ) : '' ) +
-					( pro ? rangeField( 'ai.alt_max_length', 'Longitud máxima del Alt Text', ai.alt_max_length, 20, 300, 5, 'Número máximo de caracteres del texto alternativo.' ) : '' ) +
+					field( 'ai.api_base', __( 'AI service address', 'fasterfy' ), textInput( 'ai.api_base', ai.api_base ), __( 'Address of the AI service that writes the texts. E.g. https://api.openai.com/v1. It also works with Google Gemini, OpenRouter, Groq and other OpenAI-compatible services.', 'fasterfy' ) ) +
+					field( 'ai.api_key', ai.has_api_key ? __( 'API key (saved ✓)', 'fasterfy' ) : __( 'API key', 'fasterfy' ), passwordInput( 'ai.api_key', '', ai.has_api_key ? '•••••••• ' + __( '(leave empty to keep it)', 'fasterfy' ) : 'sk-…' ), __( 'Your private key from the provider. It is stored encrypted and never shown. Leave it empty to keep the current one.', 'fasterfy' ) ) +
+					field( 'ai.vision_model', __( 'Model', 'fasterfy' ), textInput( 'ai.vision_model', ai.vision_model ), __( 'Name of the model that "sees" the image. E.g. gpt-4o-mini (OpenAI) or gemini-2.5-flash (Google).', 'fasterfy' ) ) +
+					field( 'ai.language', __( 'Text language', 'fasterfy' ), textInput( 'ai.language', ai.language ), __( 'Language the texts are written in. Codes: en (English), es (Spanish), fr (French), etc.', 'fasterfy' ) ) +
+					( pro ? rangeField( 'ai.temperature', __( 'Temperature (avoids made-up details)', 'fasterfy' ), ai.temperature, 0, 1, 0.05, __( 'Low values give more literal and reliable texts. 0.2–0.4 is recommended.', 'fasterfy' ) ) : '' ) +
+					( pro ? rangeField( 'ai.alt_max_length', __( 'Maximum alt text length', 'fasterfy' ), ai.alt_max_length, 20, 300, 5, __( 'Maximum number of characters in the alt text.', 'fasterfy' ) ) : '' ) +
 				'</div>' +
 			'</div>' +
 		'</div>' );
 
 		cells.push( '<div class="ff-card ff-bento__5">' +
-			cardHead( 'Qué se genera', {
+			cardHead( __( 'What gets written', 'fasterfy' ), {
 				ico: '🏷️',
-				sub: 'Elige qué campos rellena la IA en cada imagen.'
+				sub: __( 'Choose which fields the AI fills in for each image.', 'fasterfy' )
 			} ) +
 			'<div class="ff-cardbody"><div class="ff-fields ff-fields--1">' +
-				toggleField( 'ai.generate_alt', 'Generar Alt Text', ai.generate_alt, 'Inyecta el texto alternativo de forma nativa en WordPress.' ) +
-				toggleField( 'ai.generate_title', 'Generar título y leyenda', ai.generate_title, 'Rellena el título y la leyenda del adjunto a partir de lo que muestra la imagen.' ) +
-				toggleField( 'ai.hyphenate_title', 'Título con guiones (SEO)', ai.hyphenate_title, 'Separa las palabras del título con guiones. Ej.: Retrato-de-hombre-joven.' ) +
-				toggleField( 'ai.generate_description', 'Generar descripción', ai.generate_description, 'Rellena el campo Descripción del adjunto.' ) +
-				( pro ? toggleField( 'ai.semantic_rename', 'Renombrado semántico SEO', ai.semantic_rename, 'Renombra el archivo con palabras clave y actualiza las referencias en la base de datos.' ) : '' ) +
+				toggleField( 'ai.generate_alt', __( 'Write alt text', 'fasterfy' ), ai.generate_alt, __( 'Adds the alt text to the image in WordPress.', 'fasterfy' ) ) +
+				toggleField( 'ai.generate_title', __( 'Write title and caption', 'fasterfy' ), ai.generate_title, __( 'Fills in the title and caption based on what the image shows.', 'fasterfy' ) ) +
+				toggleField( 'ai.hyphenate_title', __( 'Title with hyphens (SEO)', 'fasterfy' ), ai.hyphenate_title, __( 'Joins the words of the title with hyphens. E.g. Portrait-of-a-young-man.', 'fasterfy' ) ) +
+				toggleField( 'ai.generate_description', __( 'Write description', 'fasterfy' ), ai.generate_description, __( 'Fills in the Description field of the image.', 'fasterfy' ) ) +
+				( pro ? toggleField( 'ai.semantic_rename', __( 'Rename files for SEO', 'fasterfy' ), ai.semantic_rename, __( 'Renames the file using keywords and updates its links in the database.', 'fasterfy' ) ) : '' ) +
 			'</div></div>' +
 		'</div>' );
 
 		if ( pro ) {
 			cells.push( '<div class="ff-card ff-bento__12">' +
-				cardHead( 'Moderación de contenido', {
+				cardHead( __( 'Content moderation', 'fasterfy' ), {
 					ico: '🛡️',
 					eyebrow: 'Pro',
-					sub: 'Evalúa cada imagen antes de enviarla al modelo generativo y protege tu cuenta de contenido sensible.'
+					sub: __( 'Checks each image before sending it to the AI model and protects your account from sensitive content.', 'fasterfy' )
 				} ) +
 				'<div class="ff-cardbody"><div class="ff-fields">' +
-					toggleField( 'moderation.enabled', 'Moderación NSFW activa', mod.enabled, 'Evalúa cada activo antes de la IA generativa.' ) +
-					toggleField( 'moderation.block_generative', 'Bloquear IA en contenido sensible', mod.block_generative, 'Optimiza técnicamente la imagen pero omite la generación de textos.' ) +
-					rangeField( 'moderation.nsfw_threshold', 'Umbral de bloqueo', mod.nsfw_threshold, 0, 1, 0.05, 'Cuanto más bajo, más estricto es el filtro.' ) +
-					field( 'moderation.fallback_alt', 'Texto alternativo de respaldo', textInput( 'moderation.fallback_alt', mod.fallback_alt ), 'Texto genérico que se asigna a las imágenes marcadas como sensibles.' ) +
+					toggleField( 'moderation.enabled', __( 'NSFW moderation on', 'fasterfy' ), mod.enabled, __( 'Checks each image before the AI sees it.', 'fasterfy' ) ) +
+					toggleField( 'moderation.block_generative', __( 'Block AI on sensitive content', 'fasterfy' ), mod.block_generative, __( 'Optimizes the image but skips writing its texts.', 'fasterfy' ) ) +
+					rangeField( 'moderation.nsfw_threshold', __( 'Blocking threshold', 'fasterfy' ), mod.nsfw_threshold, 0, 1, 0.05, __( 'The lower the value, the stricter the filter.', 'fasterfy' ) ) +
+					field( 'moderation.fallback_alt', __( 'Fallback alt text', 'fasterfy' ), textInput( 'moderation.fallback_alt', mod.fallback_alt ), __( 'Generic text given to images marked as sensitive.', 'fasterfy' ) ) +
 				'</div></div>' +
 			'</div>' );
 		}
 
-		view.innerHTML = topbar( 'SEO & Textos', 'Generación automática de texto alternativo, títulos y descripciones a partir de la imagen.',
-			'<button class="ff-btn" data-action="ai-test">🔌 Probar conexión</button>' ) +
+		view.innerHTML = topbar( __( 'SEO & Texts', 'fasterfy' ), __( 'Writes alt text, titles and descriptions automatically from the image.', 'fasterfy' ),
+			'<button class="ff-btn" data-action="ai-test">🔌 ' + __( 'Test connection', 'fasterfy' ) + '</button>' ) +
 			'<div class="ff-bento">' + cells.join( '' ) + '</div>' +
-			saveBar( pro ? 'Los textos se generan al procesar la biblioteca o al subir imágenes nuevas.' : 'Cambia a Pro desde el menú de cuenta para ajustar temperatura, renombrado semántico y moderación.' );
+			saveBar( pro ? __( 'Texts are written when you process the library or upload new images.', 'fasterfy' ) : __( 'Switch to Pro in the account menu to adjust temperature, file renaming and moderation.', 'fasterfy' ) );
 	}
 
 	/* ============================================================
@@ -1172,96 +1196,95 @@
 
 		// Conversión y compresión.
 		cells.push( '<div class="ff-card ff-bento__7">' +
-			cardHead( 'Conversión y compresión', {
+			cardHead( __( 'Conversion and compression', 'fasterfy' ), {
 				ico: '🗜️',
-				sub: 'Define a qué formato se convierten tus imágenes y con cuánta calidad.'
+				sub: __( 'Choose which format your images are converted to and at what quality.', 'fasterfy' )
 			} ) +
 			'<div class="ff-cardbody"><div class="ff-fields">' +
-				field( 'conversion.target_format', 'Formato objetivo (JPG/PNG)', selectInput( 'conversion.target_format', c.target_format, [ [ 'webp', 'WebP' ], [ 'avif', 'AVIF' ], [ 'auto', 'Automático (mejor disponible)' ] ] ), 'Formato moderno al que se convierten tus JPG y PNG. AVIF comprime más que WebP; "Automático" elige el mejor que soporte tu servidor.' ) +
-				field( 'conversion.png_strategy', 'Estrategia PNG', selectInput( 'conversion.png_strategy', c.png_strategy, [ [ 'lossy', 'Con pérdida (cuantización)' ], [ 'lossless', 'Sin pérdida' ] ] ), 'Cómo comprimir los PNG que no se conviertan: "con pérdida" reduce el número de colores (más ligero); "sin pérdida" los conserva todos.' ) +
-				rangeField( 'conversion.webp_quality', 'Calidad WebP', c.webp_quality, 1, 100, 1, 'Menor valor = archivos más ligeros. 75–82 es un buen equilibrio.' ) +
-				rangeField( 'conversion.avif_quality', 'Calidad AVIF', c.avif_quality, 1, 100, 1, 'Menor valor = archivos mucho más ligeros. Para máximo ahorro, 30–40. Sube el valor solo si notas pérdida visible.' ) +
-				( pro ? rangeField( 'conversion.png_max_colors', 'Colores PNG (con pérdida)', c.png_max_colors, 2, 256, 2, 'Número máximo de colores al cuantizar un PNG. Menos colores = archivo más ligero.' ) : '' ) +
-				( pro ? field( 'conversion.max_width', 'Ancho máximo en píxeles', numberInput( 'conversion.max_width', c.max_width ), 'Reduce las imágenes más anchas que este valor. Ideal para fotos enormes de móvil. 0 = no redimensionar.' ) : '' ) +
+				field( 'conversion.target_format', __( 'Target format (JPG/PNG)', 'fasterfy' ), selectInput( 'conversion.target_format', c.target_format, [ [ 'webp', 'WebP' ], [ 'avif', 'AVIF' ], [ 'auto', __( 'Automatic (best available)', 'fasterfy' ) ] ] ), __( 'Modern format your JPG and PNG files are converted to. AVIF compresses more than WebP; "Automatic" picks the best one your server supports.', 'fasterfy' ) ) +
+				field( 'conversion.png_strategy', __( 'PNG strategy', 'fasterfy' ), selectInput( 'conversion.png_strategy', c.png_strategy, [ [ 'lossy', __( 'Lossy (quantization)', 'fasterfy' ) ], [ 'lossless', __( 'Lossless', 'fasterfy' ) ] ] ), __( 'How to compress PNG files that are not converted: "lossy" reduces the number of colors (lighter); "lossless" keeps them all.', 'fasterfy' ) ) +
+				rangeField( 'conversion.webp_quality', __( 'WebP quality', 'fasterfy' ), c.webp_quality, 1, 100, 1, __( 'Lower value = lighter files. 75–82 is a good balance.', 'fasterfy' ) ) +
+				rangeField( 'conversion.avif_quality', __( 'AVIF quality', 'fasterfy' ), c.avif_quality, 1, 100, 1, __( 'Lower value = much lighter files. For maximum savings, 30–40. Only raise it if you notice visible loss.', 'fasterfy' ) ) +
+				( pro ? rangeField( 'conversion.png_max_colors', __( 'PNG colors (lossy)', 'fasterfy' ), c.png_max_colors, 2, 256, 2, __( 'Maximum number of colors when compressing a PNG. Fewer colors = lighter file.', 'fasterfy' ) ) : '' ) +
+				( pro ? field( 'conversion.max_width', __( 'Maximum width in pixels', 'fasterfy' ), numberInput( 'conversion.max_width', c.max_width ), __( 'Shrinks images wider than this value. Ideal for huge phone photos. 0 = do not resize.', 'fasterfy' ) ) : '' ) +
 			'</div>' +
 			'<div class="ff-fields ff-fields--1 ff-mt-lg">' +
-				toggleField( 'conversion.png_to_webp', 'Convertir PNG a WebP/AVIF si ahorra más', c.png_to_webp, 'Recomendado: usa el formato objetivo elegido (ambos conservan transparencia). Si no ahorra, comprime el PNG.' ) +
-				toggleField( 'conversion.sanitize_svg', 'Sanitizar SVG', c.sanitize_svg, 'Elimina scripts y metadatos de diseño de los archivos SVG.' ) +
-				toggleField( 'conversion.strip_metadata', 'Eliminar metadatos EXIF', c.strip_metadata, 'Quita datos incrustados como modelo de cámara, ubicación GPS y fecha. Reduce el peso y protege la privacidad.' ) +
-				toggleField( 'conversion.keep_original', 'Conservar original como respaldo', c.keep_original, 'Guarda una copia intacta del archivo original para poder revertir la optimización con un clic.' ) +
+				toggleField( 'conversion.png_to_webp', __( 'Convert PNG to WebP/AVIF if it saves more', 'fasterfy' ), c.png_to_webp, __( 'Recommended: uses the target format you chose (both keep transparency). If it saves nothing, the PNG is compressed instead.', 'fasterfy' ) ) +
+				toggleField( 'conversion.sanitize_svg', __( 'Sanitize SVG', 'fasterfy' ), c.sanitize_svg, __( 'Removes scripts and design metadata from SVG files.', 'fasterfy' ) ) +
+				toggleField( 'conversion.strip_metadata', __( 'Remove EXIF metadata', 'fasterfy' ), c.strip_metadata, __( 'Removes embedded data such as camera model, GPS location and date. Makes files lighter and protects privacy.', 'fasterfy' ) ) +
 			'</div></div>' +
 		'</div>' );
 
 		// Automatización.
 		cells.push( '<div class="ff-card ff-bento__5">' +
-			cardHead( 'Automatización', {
+			cardHead( __( 'Automation', 'fasterfy' ), {
 				ico: '⚡',
-				sub: 'Qué debe pasar automáticamente cuando subes una imagen nueva.'
+				sub: __( 'What should happen automatically when you upload a new image.', 'fasterfy' )
 			} ) +
 			'<div class="ff-cardbody"><div class="ff-fields ff-fields--1">' +
-				toggleField( 'automation.optimize_on_upload', 'Optimizar al subir', a.optimize_on_upload, 'Comprime y convierte automáticamente cada imagen nueva que subas a la biblioteca.' ) +
-				toggleField( 'automation.ai_on_upload', 'Generar textos SEO al subir', a.ai_on_upload, 'Genera el texto alternativo, título y descripción de cada imagen nueva. Consume peticiones de tu proveedor de textos.' ) +
+				toggleField( 'automation.optimize_on_upload', __( 'Optimize on upload', 'fasterfy' ), a.optimize_on_upload, __( 'Compresses and converts every new image you upload to the library.', 'fasterfy' ) ) +
+				toggleField( 'automation.ai_on_upload', __( 'Write SEO texts on upload', 'fasterfy' ), a.ai_on_upload, __( 'Writes the alt text, title and description of every new image. Uses requests from your text provider.', 'fasterfy' ) ) +
 			'</div></div>' +
 		'</div>' );
 
 		// Concurrencia (Pro).
 		if ( pro ) {
 			cells.push( '<div class="ff-card ff-bento__6">' +
-				cardHead( 'Concurrencia y ritmo', {
+				cardHead( __( 'Concurrency and pace', 'fasterfy' ), {
 					ico: '🎚️',
 					eyebrow: 'Pro',
-					sub: 'Ajusta el ritmo si tu proveedor de IA limita las peticiones.'
+					sub: __( 'Adjust the pace if your AI provider limits requests.', 'fasterfy' )
 				} ) +
 				'<div class="ff-cardbody"><div class="ff-fields ff-fields--1">' +
-					rangeField( 'throttling.batch_size', 'Tamaño de lote', t.batch_size, 1, 100, 1, 'Cuántas imágenes se procesan por tanda. Si tu proveedor de textos te limita (plan gratuito), baja este número a 1–2.' ) +
-					rangeField( 'throttling.max_concurrency', 'Concurrencia máxima', t.max_concurrency, 1, 50, 1, 'Peticiones simultáneas máximas. Mantenlo bajo (1–3) con planes gratuitos para evitar bloqueos.' ) +
-					rangeField( 'throttling.cooldown_seconds', 'Enfriamiento entre lotes (segundos)', t.cooldown_seconds, 0, 300, 1, 'Segundos de pausa entre tandas. Súbelo si tu proveedor de textos te limita a menudo.' ) +
+					rangeField( 'throttling.batch_size', __( 'Batch size', 'fasterfy' ), t.batch_size, 1, 100, 1, __( 'How many images are processed at a time. If your text provider limits you (free plan), lower this to 1–2.', 'fasterfy' ) ) +
+					rangeField( 'throttling.max_concurrency', __( 'Maximum concurrency', 'fasterfy' ), t.max_concurrency, 1, 50, 1, __( 'Maximum simultaneous requests. Keep it low (1–3) on free plans to avoid being blocked.', 'fasterfy' ) ) +
+					rangeField( 'throttling.cooldown_seconds', __( 'Pause between batches (seconds)', 'fasterfy' ), t.cooldown_seconds, 0, 300, 1, __( 'Seconds to wait between batches. Raise it if your text provider limits you often.', 'fasterfy' ) ) +
 				'</div></div>' +
 			'</div>' );
 
 			cells.push( '<div class="ff-card ff-bento__6">' +
-				cardHead( 'Exclusiones', {
+				cardHead( __( 'Exclusions', 'fasterfy' ), {
 					ico: '🚫',
 					eyebrow: 'Pro',
-					sub: 'Contenido que FasterFy debe dejar intacto.'
+					sub: __( 'Content FasterFy must leave untouched.', 'fasterfy' )
 				} ) +
 				'<div class="ff-cardbody"><div class="ff-fields ff-fields--1">' +
-					field( 'exclusions.directories', 'Directorios excluidos (uno por línea)', textareaInput( 'exclusions.directories', ( ex.directories || [] ).join( '\n' ) ), 'Carpetas dentro de /uploads que no quieres tocar, una por línea. Ej.: 2023/12.' ) +
-					field( 'exclusions.attachment_ids', 'IDs excluidos (separados por coma)', textInput( 'exclusions.attachment_ids', ( ex.attachment_ids || [] ).join( ',' ) ), 'IDs de imágenes concretas que quieres excluir. El ID aparece en la ficha de detalle de cada imagen (#123).' ) +
+					field( 'exclusions.directories', __( 'Excluded folders (one per line)', 'fasterfy' ), textareaInput( 'exclusions.directories', ( ex.directories || [] ).join( '\n' ) ), __( 'Folders inside /uploads you do not want to touch, one per line. E.g. 2023/12.', 'fasterfy' ) ) +
+					field( 'exclusions.attachment_ids', __( 'Excluded IDs (separated by commas)', 'fasterfy' ), textInput( 'exclusions.attachment_ids', ( ex.attachment_ids || [] ).join( ',' ) ), __( 'IDs of specific images to exclude. The ID is shown in the details of each image (#123).', 'fasterfy' ) ) +
 				'</div></div>' +
 			'</div>' );
 		}
 
 		// Avanzado.
 		cells.push( '<div class="ff-card ff-bento__' + ( pro ? '6' : '7' ) + '">' +
-			cardHead( 'Avanzado', {
+			cardHead( __( 'Advanced', 'fasterfy' ), {
 				ico: '🛠️',
-				sub: 'Registro de actividad, motor de colas y desinstalación.'
+				sub: __( 'Activity log, queue engine and uninstall.', 'fasterfy' )
 			} ) +
 			'<div class="ff-cardbody"><div class="ff-fields ff-fields--1">' +
-				field( 'advanced.log_level', 'Nivel de registro', selectInput( 'advanced.log_level', adv.log_level, [ [ 'debug', 'Debug (todo)' ], [ 'info', 'Info (normal)' ], [ 'warning', 'Warning (avisos)' ], [ 'error', 'Error (solo fallos)' ] ] ), 'Cuánto detalle se guarda en la pestaña Registros. "Info" es lo normal; "Debug" para diagnosticar; "Error" solo fallos.' ) +
-				toggleField( 'advanced.prefer_action_scheduler', 'Preferir Action Scheduler', adv.prefer_action_scheduler, 'Si tienes WooCommerce o Action Scheduler instalado, usa ese motor de colas (más robusto en segundo plano).' ) +
-				toggleField( 'advanced.delete_data_on_uninstall', 'Borrar datos al desinstalar', adv.delete_data_on_uninstall, 'Al eliminar el plugin se borran también sus ajustes y registros. Déjalo desactivado si podrías reinstalarlo.' ) +
+				field( 'advanced.log_level', __( 'Log level', 'fasterfy' ), selectInput( 'advanced.log_level', adv.log_level, [ [ 'debug', __( 'Debug (everything)', 'fasterfy' ) ], [ 'info', __( 'Info (normal)', 'fasterfy' ) ], [ 'warning', __( 'Warning (warnings)', 'fasterfy' ) ], [ 'error', __( 'Error (failures only)', 'fasterfy' ) ] ] ), __( 'How much detail is kept in the Logs tab. "Info" is the usual choice; "Debug" is for troubleshooting; "Error" keeps failures only.', 'fasterfy' ) ) +
+				toggleField( 'advanced.prefer_action_scheduler', __( 'Prefer Action Scheduler', 'fasterfy' ), adv.prefer_action_scheduler, __( 'If you have WooCommerce or Action Scheduler installed, use that queue engine (more reliable in the background).', 'fasterfy' ) ) +
+				toggleField( 'advanced.delete_data_on_uninstall', __( 'Delete data on uninstall', 'fasterfy' ), adv.delete_data_on_uninstall, __( 'Deleting the plugin also deletes its settings and logs. Leave this off if you might reinstall it.', 'fasterfy' ) ) +
 			'</div></div>' +
 		'</div>' );
 
 		// Copia de seguridad de la configuración.
 		cells.push( '<div class="ff-card ff-bento__' + ( pro ? '6' : '5' ) + '">' +
-			cardHead( 'Copia de seguridad', {
+			cardHead( __( 'Settings backup', 'fasterfy' ), {
 				ico: '💾',
-				sub: 'Guarda tus ajustes en un archivo o restáuralos en otro sitio.'
+				sub: __( 'Save your settings to a file or restore them on another site.', 'fasterfy' )
 			} ) +
 			'<div class="ff-cardbody"><div class="ff-backup">' +
-				'<button class="ff-btn" data-action="export-settings">⬇ Exportar</button>' +
-				'<label class="ff-btn" for="ff-import" style="cursor:pointer">⬆ Importar</label>' +
+				'<button class="ff-btn" data-action="export-settings">⬇ ' + __( 'Export', 'fasterfy' ) + '</button>' +
+				'<label class="ff-btn" for="ff-import" style="cursor:pointer">⬆ ' + __( 'Import', 'fasterfy' ) + '</label>' +
 				'<input type="file" id="ff-import" accept="application/json,.json" hidden>' +
-				'<span class="ff-muted" style="font-size:var(--ff-fs-xs);flex:1 1 180px">La API Key no se incluye en el archivo por seguridad.</span>' +
+				'<span class="ff-muted" style="font-size:var(--ff-fs-xs);flex:1 1 180px">' + __( 'For security, the API key is not included in the file.', 'fasterfy' ) + '</span>' +
 			'</div></div>' +
 		'</div>' );
 
-		view.innerHTML = topbar( 'Ajustes', 'Configura el pipeline de optimización, la automatización y tu plan.', '' ) +
+		view.innerHTML = topbar( __( 'Settings', 'fasterfy' ), __( 'Set up optimization, automation and your plan.', 'fasterfy' ), '' ) +
 			'<div class="ff-bento">' + cells.join( '' ) + '</div>' +
-			saveBar( pro ? 'Los cambios se aplican al próximo procesamiento.' : 'Cambia a Pro desde el menú de cuenta para ver las opciones avanzadas.' );
+			saveBar( pro ? __( 'Changes apply from the next run.', 'fasterfy' ) : __( 'Switch to Pro in the account menu to see the advanced options.', 'fasterfy' ) );
 
 		loadSummary().then( renderAccountCards );
 	}
@@ -1269,11 +1292,11 @@
 	/* ---- Tarjetas de cuenta dentro de Ajustes ---- */
 
 	function planCardSkeleton() {
-		return cardHead( 'Tu plan', { ico: '👤', sub: 'Suscripción, modo de interfaz y créditos de IA.' } ) +
+		return cardHead( __( 'Your plan', 'fasterfy' ), { ico: '👤', sub: __( 'Subscription, interface mode and AI credits.', 'fasterfy' ) } ) +
 			'<div class="ff-cardbody"><div class="ff-empty" style="padding:24px 0"><span class="ff-spinner"></span></div></div>';
 	}
 	function storageCardSkeleton() {
-		return cardHead( 'Almacenamiento', { ico: '💽', sub: 'Espacio ahorrado y peso de las copias de seguridad.' } ) +
+		return cardHead( __( 'Storage', 'fasterfy' ), { ico: '💽', sub: __( 'Space saved and size of the backups.', 'fasterfy' ) } ) +
 			'<div class="ff-cardbody"><div class="ff-empty" style="padding:24px 0"><span class="ff-spinner"></span></div></div>';
 	}
 
@@ -1290,25 +1313,25 @@
 		var pro = isPro();
 
 		plan.innerHTML =
-			cardHead( 'Tu plan', {
+			cardHead( __( 'Your plan', 'fasterfy' ), {
 				ico: '👤',
-				sub: 'Suscripción, modo de interfaz y créditos de IA.',
+				sub: __( 'Subscription, interface mode and AI credits.', 'fasterfy' ),
 				aside: '<span class="ff-modebadge ff-modebadge--' + ( pro ? 'pro' : 'lite' ) + '">' + ( pro ? 'PRO' : 'LITE' ) + '</span>'
 			} ) +
 			'<div class="ff-cardbody">' +
 				'<div class="ff-kv">' +
-					'<div class="ff-kv__row"><span>Plan</span><b>' + h( planLabel() ) + '</b></div>' +
-					'<div class="ff-kv__row"><span>Modo de interfaz</span><b>' + ( pro ? 'Pro' : 'Lite' ) + '</b></div>' +
-					'<div class="ff-kv__row"><span>Créditos de IA usados</span><b>' + used + ( monthly > 0 ? ' / ' + monthly : '' ) + '</b></div>' +
+					'<div class="ff-kv__row"><span>' + __( 'Plan', 'fasterfy' ) + '</span><b>' + h( planLabel() ) + '</b></div>' +
+					'<div class="ff-kv__row"><span>' + __( 'Interface', 'fasterfy' ) + '</span><b>' + ( pro ? 'Pro' : 'Lite' ) + '</b></div>' +
+					'<div class="ff-kv__row"><span>' + __( 'AI credits used', 'fasterfy' ) + '</span><b>' + used + ( monthly > 0 ? ' / ' + monthly : '' ) + '</b></div>' +
 				'</div>' +
 				( monthly > 0
 					? '<div class="ff-mt"><div class="ff-meter' + ( creditPct >= 85 ? ' ff-meter--warn' : '' ) + '"><span data-grow="' + creditPct + '%" style="width:0"></span></div>' +
-						'<p class="ff-hint">' + creditPct + '% de tu cuota mensual consumida.</p></div>'
-					: '<p class="ff-hint ff-mt">Sin límite mensual configurado: los créditos los controla tu proveedor de IA.</p>' ) +
+						'<p class="ff-hint">' + sprintf( /* translators: %s: percentage */ __( '%s%% of your monthly quota used.', 'fasterfy' ), creditPct ) + '</p></div>'
+					: '<p class="ff-hint ff-mt">' + __( 'No monthly limit set: your AI provider controls the credits.', 'fasterfy' ) + '</p>' ) +
 			'</div>' +
 			'<div class="ff-cardfoot">' +
-				'<button class="ff-btn ff-btn--sm" data-action="mode" data-mode="' + ( pro ? 'lite' : 'pro' ) + '">' + ( pro ? 'Cambiar a Lite' : 'Cambiar a Pro' ) + '</button>' +
-				'<button class="ff-btn ff-btn--sm ff-btn--ghost" data-route="help">Ver ayuda</button>' +
+				'<button class="ff-btn ff-btn--sm" data-action="mode" data-mode="' + ( pro ? 'lite' : 'pro' ) + '">' + ( pro ? __( 'Switch to Lite', 'fasterfy' ) : __( 'Switch to Pro', 'fasterfy' ) ) + '</button>' +
+				'<button class="ff-btn ff-btn--sm ff-btn--ghost" data-route="help">' + __( 'See help', 'fasterfy' ) + '</button>' +
 			'</div>';
 
 		var lib = State.summary.library || {};
@@ -1317,24 +1340,24 @@
 		var net = saved - backups;
 
 		store.innerHTML =
-			cardHead( 'Almacenamiento', {
+			cardHead( __( 'Storage', 'fasterfy' ), {
 				ico: '💽',
-				sub: 'Espacio ahorrado en tu servidor y peso de las copias de seguridad que permiten revertir.'
+				sub: __( 'Space saved on your server and size of the backups that let you restore.', 'fasterfy' )
 			} ) +
 			'<div class="ff-cardbody">' +
 				'<div class="ff-metrics">' +
-					'<div class="ff-metric"><b style="color:var(--ff-primary)">' + bytes( saved ) + '</b><small>ahorrado al optimizar</small></div>' +
-					'<div class="ff-metric"><b>' + bytes( backups ) + '</b><small>ocupan los respaldos</small></div>' +
-					'<div class="ff-metric"><b>' + bytes( Math.abs( net ) ) + '</b><small>' + ( net >= 0 ? 'menos peso en disco' : 'más peso en disco' ) + '</small></div>' +
+					'<div class="ff-metric"><b style="color:var(--ff-primary)">' + bytes( saved ) + '</b><small>' + __( 'saved by optimizing', 'fasterfy' ) + '</small></div>' +
+					'<div class="ff-metric"><b>' + bytes( backups ) + '</b><small>' + __( 'used by backups', 'fasterfy' ) + '</small></div>' +
+					'<div class="ff-metric"><b>' + bytes( Math.abs( net ) ) + '</b><small>' + ( net >= 0 ? __( 'less weight on disk', 'fasterfy' ) : __( 'more weight on disk', 'fasterfy' ) ) + '</small></div>' +
 				'</div>' +
 				'<div class="ff-kv ff-mt-lg">' +
-					'<div class="ff-kv__row"><span>Imágenes optimizadas</span><b>' + ( lib.optimized || 0 ) + ' de ' + ( lib.total || 0 ) + '</b></div>' +
-					'<div class="ff-kv__row"><span>Copias de seguridad</span><b>' + ( ( State.settings.conversion || {} ).keep_original ? 'Activadas' : 'Desactivadas' ) + '</b></div>' +
+					'<div class="ff-kv__row"><span>' + __( 'Optimized images', 'fasterfy' ) + '</span><b>' + sprintf( /* translators: 1: optimized images, 2: total images */ __( '%1$s of %2$s', 'fasterfy' ), lib.optimized || 0, lib.total || 0 ) + '</b></div>' +
+					'<div class="ff-kv__row"><span>' + __( 'Backups', 'fasterfy' ) + '</span><b>' + __( 'Always on', 'fasterfy' ) + '</b></div>' +
 				'</div>' +
 			'</div>' +
 			'<div class="ff-cardfoot">' +
-				'<button class="ff-btn ff-btn--sm" data-route="media">Ir a la biblioteca</button>' +
-				'<span class="ff-muted" style="font-size:var(--ff-fs-xs)">Los respaldos son lo que hace posible revertir cualquier imagen.</span>' +
+				'<button class="ff-btn ff-btn--sm" data-route="media">' + __( 'Go to the library', 'fasterfy' ) + '</button>' +
+				'<span class="ff-muted" style="font-size:var(--ff-fs-xs)">' + __( 'Backups are what make it possible to restore any image.', 'fasterfy' ) + '</span>' +
 			'</div>';
 
 		// Anima los medidores tras pintar.
@@ -1370,106 +1393,106 @@
 	}
 
 	var FAQ = [
-		[ 'Qué hace exactamente FasterFy con mis imágenes',
-			'<p>Convierte tus JPG y PNG a formatos modernos (<b>WebP</b> o <b>AVIF</b>), comprime los PNG que no conviene convertir y sanea los SVG. Opcionalmente genera los textos SEO con IA.</p>' +
-			'<p>Antes de tocar cualquier archivo guarda una copia del original, así que siempre puedes volver atrás.</p>' ],
-		[ 'Se puede perder calidad en las imágenes',
-			'<p>La compresión es visualmente imperceptible con los valores por defecto. Puedes controlarla en <b>Ajustes → Conversión y compresión</b>: valores más bajos de calidad dan archivos más ligeros.</p>' +
-			'<p>Si un resultado no te gusta, usa <b>Revertir</b> en la ficha de la imagen para recuperar el original.</p>' ],
-		[ 'Qué pasa si cierro la pestaña mientras optimiza',
-			'<p>Nada: el procesamiento vive en el servidor y avanza por lotes en segundo plano. Puedes cerrar la pestaña, navegar a otra parte de WordPress o apagar el ordenador.</p>' +
-			'<p>Al volver al panel verás el progreso actualizado en <b>Resumen</b>.</p>' ],
-		[ 'Cómo revierto una imagen o toda la biblioteca',
-			'<p>Para una sola imagen: ábrela en <b>Biblioteca</b> y pulsa <b>Revertir</b>. Para todas: usa <b>Revertir todo</b> en las acciones masivas.</p>' +
-			'<p>Solo se pueden revertir las imágenes que tengan copia de seguridad, así que mantén activada la opción <b>Conservar original como respaldo</b>.</p>' ],
-		[ 'Necesito una API Key para los textos SEO',
-			'<p>Sí. La generación de textos usa un proveedor de IA multimodal (OpenAI, Google Gemini, OpenRouter, Groq u otro compatible). Pega tu clave en <b>SEO &amp; Textos</b> y pulsa <b>Probar conexión</b>.</p>' +
-			'<p>La clave se guarda <b>cifrada</b> en tu base de datos y nunca se muestra de vuelta ni se incluye al exportar la configuración.</p>' ],
-		[ 'Por qué el proceso se pausa o dice "ritmo ajustado"',
-			'<p>Tu proveedor de IA está aplicando un límite de peticiones (habitual en planes gratuitos). FasterFy lo detecta, espera lo que pide el proveedor y continúa solo.</p>' +
-			'<p>Para reducirlo, en modo Pro baja el <b>tamaño de lote</b> a 1–2 y sube el <b>enfriamiento entre lotes</b>.</p>' ],
-		[ 'Cuál es la diferencia entre el modo Lite y el modo Pro',
-			'<p><b>Lite</b> esconde todo lo técnico: un botón optimiza la biblioteca completa. <b>Pro</b> añade acciones separadas, ajustes de calidad y concurrencia, exclusiones, moderación de contenido y la pestaña de Registros.</p>' +
-			'<p>Se cambia desde el menú de <b>cuenta</b>, arriba a la derecha. No afecta a tus imágenes, solo a lo que ves.</p>' ],
-		[ 'FasterFy funciona con mi tema y mis otros plugins',
-			'<p>Sí. Trabaja sobre la biblioteca de medios nativa de WordPress y actualiza las referencias en la base de datos, así que tu tema y tus constructores siguen encontrando las imágenes.</p>' +
-			'<p>Si otro plugin ya optimiza una carpeta concreta, excluye ese directorio en <b>Ajustes → Exclusiones</b>.</p>' ],
-		[ 'Se envían mis imágenes a algún servicio externo',
-			'<p>Solo si activas la generación de textos: en ese caso la imagen se envía al proveedor de IA que tú configures, para que la describa. La optimización técnica ocurre íntegramente en tu servidor.</p>' +
-			'<p>Recuerda declarar tu proveedor de IA en tu política de privacidad.</p>' ]
+		[ __( 'What exactly does FasterFy do with my images?', 'fasterfy' ),
+			'<p>' + __( 'It converts your JPG and PNG files to modern formats (<b>WebP</b> or <b>AVIF</b>), compresses the PNG files that are not worth converting and cleans up SVG files. It can also write the SEO texts with AI.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'Before touching any file it saves a copy of the original, so you can always go back.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Can my images lose quality?', 'fasterfy' ),
+			'<p>' + __( 'With the default values the compression cannot be noticed. You can control it in <b>Settings → Conversion and compression</b>: lower quality values give lighter files.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'If you do not like a result, use <b>Restore</b> in the image details to get the original back.', 'fasterfy' ) + '</p>' ],
+		[ __( 'What happens if I close the tab while it is optimizing?', 'fasterfy' ),
+			'<p>' + __( 'Nothing: the work happens on the server and moves forward in batches in the background. You can close the tab, go to another part of WordPress or turn off your computer.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'When you come back to the panel you will see the updated progress in <b>Overview</b>.', 'fasterfy' ) + '</p>' ],
+		[ __( 'How do I restore one image or the whole library?', 'fasterfy' ),
+			'<p>' + __( 'For one image: open it in <b>Library</b> and click <b>Restore</b>. For all of them: use <b>Restore all</b> in the bulk actions.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'FasterFy always saves the original before changing an image.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Do I need an API key for the SEO texts?', 'fasterfy' ),
+			'<p>' + __( 'Yes. Texts are written by an AI provider with vision (OpenAI, Google Gemini, OpenRouter, Groq or another compatible one). Paste your key in <b>SEO &amp; Texts</b> and click <b>Test connection</b>.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'The key is stored <b>encrypted</b> in your database. It is never shown again and is not included when you export the settings.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Why does it pause or say it has "slowed down"?', 'fasterfy' ),
+			'<p>' + __( 'Your AI provider is limiting requests (common on free plans). FasterFy detects it, waits as long as the provider asks and continues on its own.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'To see it less often, in Pro mode lower the <b>batch size</b> to 1–2 and raise the <b>pause between batches</b>.', 'fasterfy' ) + '</p>' ],
+		[ __( 'What is the difference between Lite mode and Pro mode?', 'fasterfy' ),
+			'<p>' + __( '<b>Lite</b> hides everything technical: one button optimizes the whole library. <b>Pro</b> adds separate actions, quality and concurrency settings, exclusions, content moderation and the Logs tab.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'You can switch in the <b>account</b> menu, at the top right. It does not affect your images, only what you see.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Does FasterFy work with my theme and my other plugins?', 'fasterfy' ),
+			'<p>' + __( 'Yes. It works on the WordPress media library and updates the links in the database, so your theme and page builders keep finding the images.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'If another plugin already optimizes a specific folder, exclude that folder in <b>Settings → Exclusions</b>.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Are my images sent to an external service?', 'fasterfy' ),
+			'<p>' + __( 'Only if you turn on text generation: the image is then sent to the AI provider you set up, so it can describe it. The optimization itself happens entirely on your server.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'Remember to mention your AI provider in your privacy policy.', 'fasterfy' ) + '</p>' ]
 	];
 
 	var TROUBLE = [
-		[ 'Los cambios del panel no aparecen',
-			'<p>Es casi siempre la caché del navegador o de un plugin de caché. Recarga forzando la actualización (<code>Ctrl+Shift+R</code> o <code>Cmd+Shift+R</code>) y vacía la caché de tu plugin de rendimiento.</p>' ],
-		[ 'AVIF o WebP aparecen como no disponibles',
-			'<p>Tu servidor no tiene soporte para ese formato en Imagick/GD. Míralo en <b>Resumen → Capacidades del servidor</b>.</p>' +
-			'<p>Solución: pon el formato objetivo en <b>Automático</b> para que FasterFy use el mejor disponible, o pide a tu hosting que actualice Imagick.</p>' ],
-		[ 'El procesamiento va muy lento',
-			'<p>Suele ser el límite del proveedor de IA, no la optimización. Prueba a lanzar solo <b>Optimizar</b> (sin textos) para comprobarlo.</p>' +
-			'<p>Si tienes WooCommerce o Action Scheduler, activa <b>Preferir Action Scheduler</b> en Ajustes: es un motor de colas más robusto.</p>' ],
-		[ 'Algunas imágenes quedan en estado de error',
-			'<p>Abre <b>Registros</b> (modo Pro) para ver el motivo exacto de cada fallo. Las causas típicas son archivos corruptos, permisos de escritura en <code>/uploads</code> o falta de memoria PHP.</p>' +
-			'<p>Para los textos SEO fallidos usa <b>Reintentar fallidas</b> en las acciones masivas.</p>' ]
+		[ __( 'Changes to the panel do not show up', 'fasterfy' ),
+			'<p>' + __( 'It is almost always your browser cache or a cache plugin. Force a reload (<code>Ctrl+Shift+R</code> or <code>Cmd+Shift+R</code>) and clear the cache of your performance plugin.', 'fasterfy' ) + '</p>' ],
+		[ __( 'AVIF or WebP show as not available', 'fasterfy' ),
+			'<p>' + __( 'Your server does not support that format in Imagick/GD. Check it in <b>Overview → Server capabilities</b>.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'To fix it, set the target format to <b>Automatic</b> so FasterFy uses the best one available, or ask your hosting to update Imagick.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Processing is very slow', 'fasterfy' ),
+			'<p>' + __( 'It is usually the AI provider\'s limit, not the optimization. Try running only <b>Optimize</b> (without texts) to check.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'If you have WooCommerce or Action Scheduler, turn on <b>Prefer Action Scheduler</b> in Settings: it is a more reliable queue engine.', 'fasterfy' ) + '</p>' ],
+		[ __( 'Some images end up with an error', 'fasterfy' ),
+			'<p>' + __( 'Open <b>Logs</b> (Pro mode) to see the exact reason for each failure. Typical causes are damaged files, write permissions in <code>/uploads</code> or not enough PHP memory.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'For SEO texts that failed, use <b>Retry failed</b> in the bulk actions.', 'fasterfy' ) + '</p>' ]
 	];
 
 	function viewHelp( view ) {
 		var faq = FAQ.map( function ( r ) { return accItem( r[ 0 ], r[ 1 ] ); } ).join( '' );
 		var trouble = TROUBLE.map( function ( r ) { return accItem( r[ 0 ], r[ 1 ] ); } ).join( '' );
 
-		view.innerHTML = topbar( 'Ayuda', 'Cómo sacarle partido a FasterFy, resolver dudas y diagnosticar problemas.', '' ) +
+		view.innerHTML = topbar( __( 'Help', 'fasterfy' ), __( 'Get the most out of FasterFy, find answers and fix problems.', 'fasterfy' ), '' ) +
 			'<div class="ff-bento">' +
 
 				'<div class="ff-card ff-bento__5">' +
-					cardHead( 'Primeros pasos', {
+					cardHead( __( 'Getting started', 'fasterfy' ), {
 						ico: '🚀',
-						sub: 'Cuatro pasos para dejar tu biblioteca optimizada.'
+						sub: __( 'Four steps to an optimized library.', 'fasterfy' )
 					} ) +
 					'<div class="ff-cardbody"><div class="ff-steps">' +
-						step( 'Revisa las capacidades', 'En <b>Resumen</b> comprueba que tu servidor soporte WebP o AVIF.' ) +
-						step( 'Elige el formato', 'En <b>Ajustes</b> deja el formato objetivo en <b>Automático</b> si tienes dudas.' ) +
-						step( 'Conecta la IA (opcional)', 'En <b>SEO &amp; Textos</b> pega tu API Key y pulsa <b>Probar conexión</b>.' ) +
-						step( 'Lanza la optimización', 'Pulsa <b>Optimizar todo</b>. Puedes cerrar la pestaña: sigue en segundo plano.' ) +
+						step( __( 'Check the capabilities', 'fasterfy' ), __( 'In <b>Overview</b>, check that your server supports WebP or AVIF.', 'fasterfy' ) ) +
+						step( __( 'Choose the format', 'fasterfy' ), __( 'In <b>Settings</b>, leave the target format on <b>Automatic</b> if you are not sure.', 'fasterfy' ) ) +
+						step( __( 'Connect the AI (optional)', 'fasterfy' ), __( 'In <b>SEO &amp; Texts</b>, paste your API key and click <b>Test connection</b>.', 'fasterfy' ) ) +
+						step( __( 'Start optimizing', 'fasterfy' ), __( 'Click <b>Optimize all</b>. You can close the tab: it continues in the background.', 'fasterfy' ) ) +
 					'</div></div>' +
 					'<div class="ff-cardfoot">' +
-						'<button class="ff-btn ff-btn--sm ff-btn--primary" data-route="dashboard">Ir al resumen</button>' +
-						'<button class="ff-btn ff-btn--sm" data-route="settings">Abrir ajustes</button>' +
+						'<button class="ff-btn ff-btn--sm ff-btn--primary" data-route="dashboard">' + __( 'Go to the overview', 'fasterfy' ) + '</button>' +
+						'<button class="ff-btn ff-btn--sm" data-route="settings">' + __( 'Open settings', 'fasterfy' ) + '</button>' +
 					'</div>' +
 				'</div>' +
 
 				'<div class="ff-card ff-bento__7">' +
-					cardHead( 'Preguntas frecuentes', {
+					cardHead( __( 'Frequently asked questions', 'fasterfy' ), {
 						ico: '💬',
-						sub: 'Las dudas más habituales sobre la optimización, los respaldos y la IA.'
+						sub: __( 'The most common questions about optimization, backups and AI.', 'fasterfy' )
 					} ) +
 					'<div class="ff-cardbody"><div class="ff-acc ff-prose">' + faq + '</div></div>' +
 				'</div>' +
 
 				'<div class="ff-card ff-bento__7">' +
-					cardHead( 'Solución de problemas', {
+					cardHead( __( 'Troubleshooting', 'fasterfy' ), {
 						ico: '🧭',
-						sub: 'Qué hacer cuando algo no sale como esperabas.'
+						sub: __( 'What to do when something does not go as expected.', 'fasterfy' )
 					} ) +
 					'<div class="ff-cardbody"><div class="ff-acc ff-prose">' + trouble + '</div></div>' +
 				'</div>' +
 
 				'<div class="ff-card ff-bento__5">' +
-					cardHead( 'Recursos y soporte', {
+					cardHead( __( 'Resources and support', 'fasterfy' ), {
 						ico: '📚',
-						sub: 'Documentación, estado del sistema y contacto.'
+						sub: __( 'Documentation, system status and contact.', 'fasterfy' )
 					} ) +
 					'<div class="ff-cardbody"><div class="ff-linklist">' +
 						'<a class="ff-linkcard" href="https://fasterfy.app" target="_blank" rel="noopener">' +
-							'<span class="ff-linkcard__ico">🌐</span><span><b>Sitio web ↗</b><span>Documentación y novedades</span></span></a>' +
+							'<span class="ff-linkcard__ico">🌐</span><span><b>' + __( 'Website', 'fasterfy' ) + ' ↗</b><span>' + __( 'Documentation and news', 'fasterfy' ) + '</span></span></a>' +
 						'<button class="ff-linkcard" data-route="performance">' +
-							'<span class="ff-linkcard__ico">📈</span><span><b>Ver tu impacto</b><span>Ahorro y Core Web Vitals</span></span></button>' +
+							'<span class="ff-linkcard__ico">📈</span><span><b>' + __( 'See your impact', 'fasterfy' ) + '</b><span>' + __( 'Savings and Core Web Vitals', 'fasterfy' ) + '</span></span></button>' +
 						( isPro()
-							? '<button class="ff-linkcard" data-route="logs"><span class="ff-linkcard__ico">📋</span><span><b>Registros</b><span>Trazas de errores y procesos</span></span></button>'
-							: '<button class="ff-linkcard" data-action="account-toggle"><span class="ff-linkcard__ico">🔓</span><span><b>Activar modo Pro</b><span>Registros y ajustes avanzados</span></span></button>' ) +
+							? '<button class="ff-linkcard" data-route="logs"><span class="ff-linkcard__ico">📋</span><span><b>' + __( 'Logs', 'fasterfy' ) + '</b><span>' + __( 'Record of errors and processes', 'fasterfy' ) + '</span></span></button>'
+							: '<button class="ff-linkcard" data-action="account-toggle"><span class="ff-linkcard__ico">🔓</span><span><b>' + __( 'Turn on Pro mode', 'fasterfy' ) + '</b><span>' + __( 'Logs and advanced settings', 'fasterfy' ) + '</span></span></button>' ) +
 						'<button class="ff-linkcard" data-action="export-settings">' +
-							'<span class="ff-linkcard__ico">💾</span><span><b>Exportar configuración</b><span>Útil antes de pedir soporte</span></span></button>' +
+							'<span class="ff-linkcard__ico">💾</span><span><b>' + __( 'Export settings', 'fasterfy' ) + '</b><span>' + __( 'Useful before asking for support', 'fasterfy' ) + '</span></span></button>' +
 					'</div>' +
-					'<p class="ff-hint ff-mt-lg">Versión instalada: <b>' + h( DATA.version || '—' ) + '</b> · Motor de cola: <b>' + h( State.caps.queue_engine || '—' ) + '</b></p>' +
+					'<p class="ff-hint ff-mt-lg">' + sprintf( /* translators: 1: plugin version, 2: queue engine name */ __( 'Installed version: <b>%1$s</b> · Queue engine: <b>%2$s</b>', 'fasterfy' ), h( DATA.version || '—' ), h( State.caps.queue_engine || '—' ) ) + '</p>' +
 					'</div>' +
 				'</div>' +
 
@@ -1480,12 +1503,12 @@
 	 * Vista: Logs
 	 * ============================================================ */
 	function viewLogs( view ) {
-		view.innerHTML = topbar( 'Registros', 'Trazabilidad del procesamiento, la IA y los errores.',
-			'<button class="ff-btn ff-btn--danger" data-action="clear-logs">🗑 Limpiar registros</button>' ) +
+		view.innerHTML = topbar( __( 'Logs', 'fasterfy' ), __( 'A record of processing, AI and errors.', 'fasterfy' ),
+			'<button class="ff-btn ff-btn--danger" data-action="clear-logs">🗑 ' + __( 'Clear logs', 'fasterfy' ) + '</button>' ) +
 			'<div class="ff-card ff-card--pad-lg">' +
-				cardHead( 'Actividad reciente', {
+				cardHead( __( 'Recent activity', 'fasterfy' ), {
 					ico: '📋',
-					sub: 'Lo más nuevo primero. El nivel de detalle se ajusta en Ajustes → Avanzado.'
+					sub: __( 'Newest first. You can change the level of detail in Settings → Advanced.', 'fasterfy' )
 				} ) +
 				'<div class="ff-cardbody" id="ff-logs-body"></div>' +
 			'</div>';
@@ -1496,11 +1519,11 @@
 		var el = document.getElementById( 'ff-logs-body' );
 		if ( ! el ) { return; }
 		if ( State.logs.loading ) {
-			el.innerHTML = '<div class="ff-empty"><span class="ff-spinner"></span> Cargando…</div>';
+			el.innerHTML = '<div class="ff-empty"><span class="ff-spinner"></span> ' + __( 'Loading…', 'fasterfy' ) + '</div>';
 			return;
 		}
 		if ( ! State.logs.items.length ) {
-			el.innerHTML = '<div class="ff-empty">No hay registros todavía.</div>';
+			el.innerHTML = '<div class="ff-empty">' + __( 'No logs yet.', 'fasterfy' ) + '</div>';
 			return;
 		}
 		// Cada entrada usa clases semánticas por columna. En escritorio se pinta
@@ -1516,7 +1539,7 @@
 		} ).join( '' );
 
 		var head = '<div class="ff-log__row ff-log__head">' +
-			'<span>Fecha (UTC)</span><span>Nivel</span><span>Contexto</span><span>Mensaje</span></div>';
+			'<span>' + __( 'Date (UTC)', 'fasterfy' ) + '</span><span>' + __( 'Level', 'fasterfy' ) + '</span><span>' + __( 'Context', 'fasterfy' ) + '</span><span>' + __( 'Message', 'fasterfy' ) + '</span></div>';
 
 		var pages = Math.ceil( State.logs.total / 50 );
 		el.innerHTML = '<div class="ff-logs">' + head + rows + '</div>' +
@@ -1604,8 +1627,8 @@
 		var payload = collectSettings();
 		Api.post( '/settings', { settings: payload } ).then( function ( res ) {
 			State.settings = res.settings;
-			toast( 'Ajustes guardados correctamente.', 'success' );
-		} ).catch( function ( e ) { toast( 'Error al guardar: ' + e.message, 'error' ); } );
+			toast( __( 'Settings saved.', 'fasterfy' ), 'success' );
+		} ).catch( function ( e ) { toast( sprintf( /* translators: %s: error message */ __( 'Could not save: %s', 'fasterfy' ), e.message ), 'error' ); } );
 	}
 
 	/** Exporta la configuración actual (sin secretos) a un archivo JSON. */
@@ -1623,9 +1646,9 @@
 			a.click();
 			a.remove();
 			URL.revokeObjectURL( url );
-			toast( 'Configuración exportada.', 'success' );
+			toast( __( 'Settings exported.', 'fasterfy' ), 'success' );
 		} catch ( e ) {
-			toast( 'No se pudo exportar: ' + e.message, 'error' );
+			toast( sprintf( /* translators: %s: error message */ __( 'Could not export: %s', 'fasterfy' ), e.message ), 'error' );
 		}
 	}
 
@@ -1637,23 +1660,23 @@
 			try {
 				obj = JSON.parse( String( reader.result ) );
 			} catch ( e ) {
-				toast( 'El archivo no es un JSON válido.', 'error' );
+				toast( __( 'The file is not valid JSON.', 'fasterfy' ), 'error' );
 				return;
 			}
 			if ( ! obj || 'object' !== typeof obj ) {
-				toast( 'El archivo no contiene una configuración válida.', 'error' );
+				toast( __( 'The file does not contain valid settings.', 'fasterfy' ), 'error' );
 				return;
 			}
-			if ( ! window.confirm( '¿Importar esta configuración? Se sobrescribirán tus ajustes actuales. La API Key se conserva.' ) ) {
+			if ( ! window.confirm( __( 'Import these settings? Your current settings will be replaced. The API key is kept.', 'fasterfy' ) ) ) {
 				return;
 			}
 			delete obj._fasterfy_export;
 			if ( obj.ai ) { delete obj.ai.api_key; delete obj.ai.has_api_key; } // No tocar la clave.
 			Api.post( '/settings', { settings: obj } ).then( function ( res ) {
 				State.settings = res.settings;
-				toast( 'Configuración importada y aplicada.', 'success' );
+				toast( __( 'Settings imported and applied.', 'fasterfy' ), 'success' );
 				renderRoute();
-			} ).catch( function ( e ) { toast( 'Error al importar: ' + e.message, 'error' ); } );
+			} ).catch( function ( e ) { toast( sprintf( /* translators: %s: error message */ __( 'Could not import: %s', 'fasterfy' ), e.message ), 'error' ); } );
 		};
 		reader.readAsText( file );
 	}
@@ -1742,7 +1765,7 @@
 					var wait = Math.min( 60, retry );
 					if ( ! State.throttleNotified ) {
 						State.throttleNotified = true;
-						toast( 'Ritmo ajustado al límite del proveedor de IA. El proceso continúa solo…', 'info' );
+						toast( __( 'Slowed down to your AI provider\'s limit. It continues on its own…', 'fasterfy' ), 'info' );
 					}
 					startThrottleCountdown( wait );
 					setTimeout( driveTick, wait * 1000 );
@@ -1753,8 +1776,8 @@
 				}
 			} else {
 				stopDriving();
-				if ( 'completed' === res.queue.status ) { closeProcessingModal(); toast( 'Procesamiento completado 🎉', 'success' ); }
-				if ( 'exhausted' === res.queue.status ) { closeProcessingModal(); toast( 'Cola pausada: cuota de créditos agotada.', 'info' ); }
+				if ( 'completed' === res.queue.status ) { closeProcessingModal(); toast( __( 'Processing completed', 'fasterfy' ) + ' 🎉', 'success' ); }
+				if ( 'exhausted' === res.queue.status ) { closeProcessingModal(); toast( __( 'Queue paused: you have run out of credits.', 'fasterfy' ), 'info' ); }
 				if ( 'paused' === res.queue.status && res.queue.notice ) { closeProcessingModal(); toast( res.queue.notice, 'error' ); }
 				if ( 'media' === State.route ) { loadMedia(); }
 				if ( 'dashboard' === State.route ) { loadSummary().then( renderDashboardBody ); }
@@ -1763,7 +1786,7 @@
 			State.driveErrors = ( State.driveErrors || 0 ) + 1;
 			if ( State.driveErrors > 3 ) {
 				stopDriving();
-				toast( 'Procesamiento detenido por errores repetidos: ' + e.message, 'error' );
+				toast( sprintf( /* translators: %s: error message */ __( 'Processing stopped after repeated errors: %s', 'fasterfy' ), e.message ), 'error' );
 			} else {
 				setTimeout( driveTick, 2500 );
 			}
@@ -1787,7 +1810,7 @@
 			if ( ! ids.length ) {
 				seqProgress( total, total, doneLabel ); // cierra el indicador.
 				var msg = doneLabel + ': ' + ok + '/' + total + ' ✓';
-				if ( failed ) { msg += ' · ' + failed + ' pendiente(s), usa "Reintentar" si hace falta'; }
+				if ( failed ) { msg += ' · ' + sprintf( /* translators: %d: number of images */ _n( '%d failed; you can try it again', '%d failed; you can try them again', failed, 'fasterfy' ), failed ); }
 				toast( msg, failed ? 'info' : 'success' );
 				State.media.selected = [];
 				loadMedia();
@@ -1826,7 +1849,7 @@
 		}
 		var p = total > 0 ? Math.round( ( done / total ) * 100 ) : 0;
 		el.innerHTML =
-			'<div class="ff-seqprog__head"><span class="ff-spinner"></span><span>' + h( label || 'Procesando' ) + '</span><b>' + done + ' / ' + total + '</b></div>' +
+			'<div class="ff-seqprog__head"><span class="ff-spinner"></span><span>' + h( label || __( 'Running', 'fasterfy' ) ) + '</span><b>' + done + ' / ' + total + '</b></div>' +
 			'<div class="ff-seqprog__bar"><span style="width:' + p + '%"></span></div>';
 	}
 
@@ -1911,7 +1934,7 @@
 				break;
 			case 'start-queue':
 				var mode = actionEl.getAttribute( 'data-mode' ) || 'optimize';
-				if ( 'rollback' === mode && ! window.confirm( '¿Revertir TODA la biblioteca a las imágenes originales? Esto deshace la optimización en todas las que tengan respaldo.' ) ) {
+				if ( 'rollback' === mode && ! window.confirm( __( 'Restore the WHOLE library to the original images? This undoes the optimization of every image that has a backup.', 'fasterfy' ) ) ) {
 					break;
 				}
 				Api.post( '/queue/start', { mode: mode } ).then( function ( res ) {
@@ -1922,13 +1945,13 @@
 				} ).catch( function ( er ) { toast( er.message, 'error' ); } );
 				break;
 			case 'pause-queue':
-				Api.post( '/queue/pause' ).then( function ( res ) { State.queue = res.queue; stopDriving(); updateQueueViews(); toast( 'Cola pausada.', 'info' ); } );
+				Api.post( '/queue/pause' ).then( function ( res ) { State.queue = res.queue; stopDriving(); updateQueueViews(); toast( __( 'Queue paused.', 'fasterfy' ), 'info' ); } );
 				break;
 			case 'resume-queue':
-				Api.post( '/queue/resume' ).then( function ( res ) { State.queue = res.queue; startDriving(); updateQueueViews(); toast( 'Cola reanudada.', 'success' ); } );
+				Api.post( '/queue/resume' ).then( function ( res ) { State.queue = res.queue; startDriving(); updateQueueViews(); toast( __( 'Queue resumed.', 'fasterfy' ), 'success' ); } );
 				break;
 			case 'cancel-queue':
-				Api.post( '/queue/cancel' ).then( function ( res ) { State.queue = res.queue; stopDriving(); updateQueueViews(); toast( 'Cola detenida.', 'info' ); } );
+				Api.post( '/queue/cancel' ).then( function ( res ) { State.queue = res.queue; stopDriving(); updateQueueViews(); toast( __( 'Queue stopped.', 'fasterfy' ), 'info' ); } );
 				break;
 			case 'media-tab':
 				var statusBtn = e.target.closest( '[data-status]' );
@@ -1949,13 +1972,13 @@
 				State.logs.page = parseInt( actionEl.getAttribute( 'data-page' ), 10 ); loadLogs();
 				break;
 			case 'optimize-one':
-				itemAction( actionEl, '/optimize', { id: +actionEl.getAttribute( 'data-id' ), mode: 'optimize' }, 'Optimizado' );
+				itemAction( actionEl, '/optimize', { id: +actionEl.getAttribute( 'data-id' ), mode: 'optimize' }, __( 'Image optimized', 'fasterfy' ) );
 				break;
 			case 'ai-one':
-				itemAction( actionEl, '/ai/item', { id: +actionEl.getAttribute( 'data-id' ) }, 'Texto SEO generado' );
+				itemAction( actionEl, '/ai/item', { id: +actionEl.getAttribute( 'data-id' ) }, __( 'SEO text written', 'fasterfy' ) );
 				break;
 			case 'rollback-one':
-				itemAction( actionEl, '/rollback', { id: +actionEl.getAttribute( 'data-id' ) }, 'Revertido al original' );
+				itemAction( actionEl, '/rollback', { id: +actionEl.getAttribute( 'data-id' ) }, __( 'Original restored', 'fasterfy' ) );
 				break;
 			case 'card-select':
 				var pickId = +actionEl.getAttribute( 'data-id' );
@@ -2010,14 +2033,14 @@
 				renderMediaTable();
 				break;
 			case 'sel-optimize':
-				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/optimize', { id: id, mode: 'optimize' } ); }, 'Optimizadas' );
+				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/optimize', { id: id, mode: 'optimize' } ); }, __( 'Images optimized', 'fasterfy' ) );
 				break;
 			case 'sel-ai':
 				// Pausa de 1.2 s entre imágenes para respetar rate limits de IA.
-				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/ai/item', { id: id } ); }, 'Textos generados', 1200 );
+				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/ai/item', { id: id } ); }, __( 'Texts written', 'fasterfy' ), 1200 );
 				break;
 			case 'sel-rollback':
-				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/rollback', { id: id } ); }, 'Revertidas' );
+				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/rollback', { id: id } ); }, __( 'Images restored', 'fasterfy' ) );
 				break;
 			case 'save-settings':
 				saveSettings();
@@ -2026,28 +2049,28 @@
 				exportSettings();
 				break;
 			case 'clear-logs':
-				Api.del( '/logs' ).then( function () { State.logs.page = 1; loadLogs(); toast( 'Registros limpiados.', 'success' ); } );
+				Api.del( '/logs' ).then( function () { State.logs.page = 1; loadLogs(); toast( __( 'Logs cleared.', 'fasterfy' ), 'success' ); } );
 				break;
 			case 'ai-reset-failed':
 				Api.post( '/ai/reset-failed' ).then( function ( res ) {
 					var n = res.reset || 0;
 					if ( n > 0 ) {
-						toast( n + ' imagen(es) reiniciada(s). Iniciando reintento…', 'success' );
+						toast( sprintf( /* translators: %d: number of images */ _n( '%d image queued again. Retrying…', '%d images queued again. Retrying…', n, 'fasterfy' ), n ), 'success' );
 						// Relanza la generación de IA para toda la biblioteca pendiente.
 						Api.post( '/queue/start', { mode: 'ai' } ).then( function ( r ) {
 							State.queue = r.queue; State.driveErrors = 0; updateQueueViews(); startDriving();
 						} );
 					} else {
-						toast( 'No hay imágenes con IA en error.', 'info' );
+						toast( __( 'No images with failed texts.', 'fasterfy' ), 'info' );
 					}
 				} ).catch( function ( er ) { toast( er.message, 'error' ); } );
 				break;
 			case 'ai-test':
-				actionEl.innerHTML = '<span class="ff-spinner"></span> Probando…';
+				actionEl.innerHTML = '<span class="ff-spinner"></span> ' + __( 'Testing…', 'fasterfy' );
 				Api.post( '/ai/test' ).then( function ( res ) {
-					actionEl.innerHTML = '🔌 Probar conexión';
+					actionEl.innerHTML = '🔌 ' + __( 'Test connection', 'fasterfy' );
 					toast( res.health.message, res.health.ok ? 'success' : 'error' );
-				} ).catch( function ( er ) { actionEl.innerHTML = '🔌 Probar conexión'; toast( er.message, 'error' ); } );
+				} ).catch( function ( er ) { actionEl.innerHTML = '🔌 ' + __( 'Test connection', 'fasterfy' ); toast( er.message, 'error' ); } );
 				break;
 		}
 	}
