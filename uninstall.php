@@ -28,6 +28,10 @@ global $wpdb;
 delete_option( 'fasterfy_settings' );
 delete_option( 'fasterfy_db_version' );
 delete_option( 'fasterfy_stats' );
+delete_option( 'fasterfy_queue_state' );
+delete_option( 'fasterfy_worker_token' );
+delete_option( 'fasterfy_repair_cursor' );
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'fasterfy\\_lock\\_%'" ); // phpcs:ignore WordPress.DB
 
 // Borra la tabla de logs.
 $table = $wpdb->prefix . 'fasterfy_log';

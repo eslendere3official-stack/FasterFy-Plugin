@@ -18,5 +18,18 @@
     },
     "config": {
         "optimize-autoloader": true
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6",
+        "wp-phpunit/wp-phpunit": "*",
+        "yoast/phpunit-polyfills": "^3.0 || ^4.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FasterFy\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }

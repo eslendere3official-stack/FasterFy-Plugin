@@ -13,7 +13,7 @@ namespace FasterFy\Media;
 use FasterFy\Contracts\Bootable;
 use FasterFy\Logger;
 use FasterFy\Settings;
-use FasterFy\Support\DatabaseRewriter;
+use FasterFy\Upgrader;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,6 +23,9 @@ defined( 'ABSPATH' ) || exit;
 final class BackupManager implements Bootable {
 
 	private const META_KEY = '_fasterfy_backup';
+
+	/** Textos que cambió la IA: campo => [ antes, después ]. */
+	private const TEXT_KEY = '_fasterfy_ai_text';
 
 	/**
 	 * Ajustes.
@@ -95,7 +98,15 @@ final class BackupManager implements Bootable {
 		$basename = wp_basename( $file );
 		$dest     = trailingslashit( $dest_dir ) . $basename;
 
-		if ( ! @copy( $file, $dest ) ) { // phpcs:ignore
+		// Comprueba el espacio: un respaldo a medias es peor que ninguno.
+		$free = function_exists( 'disk_free_space' ) ? @disk_free_space( $dest_dir ) : false; // phpcs:ignore
+		if ( false !== $free && $free < 3 * (int) filesize( $file ) ) {
+			$this->logger->error( __( 'No hay espacio en disco para el respaldo.', 'fasterfy' ), 'backup', $attachment_id );
+			return false;
+		}
+
+		if ( ! @copy( $file, $dest ) || filesize( $dest ) !== filesize( $file ) ) { // phpcs:ignore
+			@unlink( $dest ); // phpcs:ignore
 			$this->logger->error( __( 'Falló la copia de respaldo del original.', 'fasterfy' ), 'backup', $attachment_id );
 			return false;
 		}
@@ -125,100 +136,201 @@ final class BackupManager implements Bootable {
 	 * @return bool
 	 */
 	public function has_backup( int $attachment_id ): bool {
-		$record = get_post_meta( $attachment_id, self::META_KEY, true );
-		return is_array( $record ) && ! empty( $record['backup_path'] ) && file_exists( $record['backup_path'] );
+		return '' !== $this->backup_path( $attachment_id );
 	}
 
 	/**
-	 * Restaura el archivo original desde el respaldo y revierte la BD.
+	 * Indica si hay algo que revertir: el archivo, los textos o ambos.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return bool
+	 */
+	public function can_rollback( int $attachment_id ): bool {
+		return $this->has_backup( $attachment_id ) || (bool) get_post_meta( $attachment_id, self::TEXT_KEY, true );
+	}
+
+	/**
+	 * Ruta del respaldo en disco. Si el sitio cambió de carpeta (migración), la
+	 * ruta absoluta guardada ya no vale y se busca en la ubicación actual.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return string Cadena vacía si no existe.
+	 */
+	private function backup_path( int $attachment_id ): string {
+		$record = get_post_meta( $attachment_id, self::META_KEY, true );
+		if ( ! is_array( $record ) || empty( $record['backup_path'] ) ) {
+			return '';
+		}
+		$current = trailingslashit( $this->backup_dir() ) . $attachment_id . '/' . wp_basename( (string) $record['backup_path'] );
+		foreach ( [ (string) $record['backup_path'], $current ] as $path ) {
+			if ( is_file( $path ) ) {
+				return $path;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Descarta el respaldo de una imagen que al final no se modificó.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return void
+	 */
+	public function discard( int $attachment_id ): void {
+		$this->delete_backup_files( $attachment_id );
+		delete_post_meta( $attachment_id, self::META_KEY );
+	}
+
+	/**
+	 * Anota un cambio de texto hecho por la IA para poder revertirlo.
+	 *
+	 * @param int                   $attachment_id ID.
+	 * @param array<string, string> $before        Textos previos (alt, title, excerpt, content).
+	 * @return void
+	 */
+	public static function remember_text( int $attachment_id, array $before ): void {
+		$log = get_post_meta( $attachment_id, self::TEXT_KEY, true );
+		$log = is_array( $log ) ? $log : [];
+		foreach ( self::current_text( $attachment_id ) as $field => $after ) {
+			if ( $after === $before[ $field ] ) {
+				continue;
+			}
+			// Si el texto previo ya era de la IA, se conserva el original del usuario.
+			$original      = isset( $log[ $field ] ) && $log[ $field ][1] === $before[ $field ] ? $log[ $field ][0] : $before[ $field ];
+			$log[ $field ] = [ $original, $after ];
+		}
+		if ( $log ) {
+			update_post_meta( $attachment_id, self::TEXT_KEY, wp_slash( $log ) );
+		}
+	}
+
+	/**
+	 * Textos actuales de un adjunto.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return array<string, string>
+	 */
+	public static function current_text( int $attachment_id ): array {
+		$post = get_post( $attachment_id );
+		return [
+			'alt'     => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+			'title'   => $post ? $post->post_title : '',
+			'excerpt' => $post ? $post->post_excerpt : '',
+			'content' => $post ? $post->post_content : '',
+		];
+	}
+
+	/**
+	 * Devuelve los textos previos a la IA, salvo los que el usuario haya editado
+	 * después: esos son suyos y no se tocan.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return void
+	 */
+	private function restore_text( int $attachment_id ): void {
+		$log     = get_post_meta( $attachment_id, self::TEXT_KEY, true );
+		$current = self::current_text( $attachment_id );
+		$post    = [];
+		foreach ( is_array( $log ) ? $log : [] as $field => $change ) {
+			if ( ( $current[ $field ] ?? null ) !== $change[1] ) {
+				continue;
+			}
+			if ( 'alt' !== $field ) {
+				$post[ 'post_' . $field ] = $change[0];
+			} elseif ( '' === $change[0] ) {
+				delete_post_meta( $attachment_id, '_wp_attachment_image_alt' );
+			} else {
+				update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $change[0] ) );
+			}
+		}
+		if ( $post ) {
+			wp_update_post( wp_slash( array_merge( [ 'ID' => $attachment_id ], $post ) ) );
+		}
+		delete_post_meta( $attachment_id, self::TEXT_KEY );
+	}
+
+	/**
+	 * Restaura el archivo original y los textos previos a la IA.
 	 *
 	 * @param int $attachment_id ID.
 	 * @return bool
 	 */
 	public function rollback( int $attachment_id ): bool {
-		$record = get_post_meta( $attachment_id, self::META_KEY, true );
-		if ( ! is_array( $record ) || empty( $record['backup_path'] ) || ! file_exists( $record['backup_path'] ) ) {
+		if ( ! $this->can_rollback( $attachment_id ) ) {
 			$this->logger->warning( __( 'No hay respaldo para restaurar.', 'fasterfy' ), 'rollback', $attachment_id );
 			return false;
 		}
 
-		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-		}
-
-		$uploads          = wp_upload_dir();
-		$current_file     = get_attached_file( $attachment_id );
-		$original_file    = (string) $record['original_file'];
-		$current_metadata = wp_get_attachment_metadata( $attachment_id );
-
-		// URL actual (post-optimización) para reescribir hacia la original.
-		$current_url  = $current_file ? trailingslashit( $uploads['baseurl'] ) . _wp_relative_upload_path( $current_file ) : '';
-		$original_url = trailingslashit( $uploads['baseurl'] ) . _wp_relative_upload_path( $original_file );
-
-		// Elimina miniaturas actuales.
-		if ( is_array( $current_metadata ) && ! empty( $current_metadata['sizes'] ) ) {
-			$dir = trailingslashit( dirname( (string) $current_file ) );
-			foreach ( $current_metadata['sizes'] as $size ) {
-				if ( ! empty( $size['file'] ) && file_exists( $dir . $size['file'] ) ) {
-					@unlink( $dir . $size['file'] ); // phpcs:ignore
-				}
-			}
-		}
-
-		// Elimina el archivo optimizado actual si difiere del original.
-		if ( $current_file && $current_file !== $original_file && file_exists( $current_file ) ) {
-			@unlink( $current_file ); // phpcs:ignore
-		}
-
-		// Restaura el archivo original desde el respaldo.
-		if ( ! @copy( $record['backup_path'], $original_file ) ) { // phpcs:ignore
+		if ( $this->has_backup( $attachment_id ) && ! $this->restore_file( $attachment_id ) ) {
 			$this->logger->error( __( 'Falló la restauración del archivo original.', 'fasterfy' ), 'rollback', $attachment_id );
 			return false;
 		}
-
-		// Restaura punteros del adjunto.
-		update_attached_file( $attachment_id, $original_file );
-		wp_update_post(
-			[
-				'ID'             => $attachment_id,
-				'post_mime_type' => (string) $record['mime'],
-				'guid'           => $original_url,
-			]
-		);
-		if ( ! empty( $record['attached_file'] ) ) {
-			update_post_meta( $attachment_id, '_wp_attached_file', $record['attached_file'] );
-		}
-
-		// Regenera o restaura metadatos.
-		if ( ! empty( $record['metadata'] ) && is_array( $record['metadata'] ) ) {
-			wp_update_attachment_metadata( $attachment_id, $record['metadata'] );
-			// Regenera físicamente las miniaturas a partir del original.
-			$meta = wp_generate_attachment_metadata( $attachment_id, $original_file );
-			if ( is_array( $meta ) ) {
-				wp_update_attachment_metadata( $attachment_id, $meta );
+		if ( metadata_exists( 'post', $attachment_id, self::TEXT_KEY ) ) {
+			$this->restore_text( $attachment_id );
+		} else {
+			// Imágenes tratadas antes de la 1.1.0: solo se conoce el alt previo.
+			$record = get_post_meta( $attachment_id, self::META_KEY, true );
+			if ( ! empty( $record['alt'] ) && in_array( get_post_meta( $attachment_id, '_fasterfy_ai_status', true ), [ 'done', 'blocked' ], true ) ) {
+				update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $record['alt'] ) );
 			}
 		}
 
-		// Reescribe referencias en BD de la URL optimizada a la original.
-		if ( $current_url && $current_url !== $original_url ) {
-			DatabaseRewriter::replace_url( $current_url, $original_url );
-		}
-
-		// Restaura el alt text original (o lo elimina si no existía).
-		if ( '' !== (string) ( $record['alt'] ?? '' ) ) {
-			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $record['alt'] );
-		}
-
-		// Limpia los metadatos de optimización.
 		$this->purge_optimization_meta( $attachment_id );
-
-		// Elimina el respaldo del disco y su registro.
-		$this->delete_backup_files( $attachment_id );
-		delete_post_meta( $attachment_id, self::META_KEY );
+		$this->discard( $attachment_id );
 
 		clean_post_cache( $attachment_id );
 		$this->logger->info( __( 'Adjunto restaurado a su estado original.', 'fasterfy' ), 'rollback', $attachment_id );
 
+		return true;
+	}
+
+	/**
+	 * Vuelve a poner el archivo original en su sitio.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return bool
+	 */
+	private function restore_file( int $attachment_id ): bool {
+		Upgrader::repair_before_rollback( $attachment_id );
+
+		$record  = (array) get_post_meta( $attachment_id, self::META_KEY, true );
+		$uploads = wp_upload_dir( null, false );
+		$current = (string) get_attached_file( $attachment_id, true );
+		$target  = trailingslashit( $uploads['basedir'] ) . ltrim( (string) ( $record['attached_file'] ?? '' ), '/' );
+		if ( empty( $record['attached_file'] ) ) {
+			$target = (string) $record['original_file'];
+		}
+
+		// Otro archivo pudo ocupar ese nombre mientras tanto: no se sobrescribe.
+		if ( $target !== $current && file_exists( $target ) ) {
+			$target = trailingslashit( dirname( $target ) ) . wp_unique_filename( dirname( $target ), wp_basename( $target ) );
+		}
+
+		wp_mkdir_p( dirname( $target ) );
+		$source = $this->backup_path( $attachment_id );
+		if ( ! @copy( $source, $target ) || filesize( $source ) !== filesize( $target ) ) { // phpcs:ignore
+			return false;
+		}
+
+		$shared = AttachmentFiles::sharing_file( $attachment_id );
+		$ok     = AttachmentFiles::switch_to(
+			$attachment_id,
+			$current,
+			wp_get_attachment_metadata( $attachment_id, true ),
+			$target,
+			(string) $record['mime'],
+			(string) ( $record['metadata']['original_image'] ?? '' )
+		);
+		if ( ! $ok ) {
+			if ( $target !== $current ) {
+				@unlink( $target ); // phpcs:ignore
+			}
+			return false;
+		}
+
+		foreach ( $shared as $other_id ) {
+			delete_post_meta( $other_id, '_fasterfy_status' );
+		}
 		return true;
 	}
 

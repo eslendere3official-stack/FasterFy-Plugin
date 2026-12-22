@@ -17,3 +17,5 @@ Thumbs.db
 
 # WordPress local
 wp-cli.local.yml
+/composer.lock
+.phpunit.result.cache

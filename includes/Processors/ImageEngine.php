@@ -65,8 +65,48 @@ final class ImageEngine {
 			$caps['png_quantize'] = $caps['png_quantize'] || function_exists( 'imagetruecolortopalette' );
 		}
 
+		// No basta con poder crear el archivo: WordPress también tiene que saber
+		// generar sus miniaturas (AVIF, por ejemplo, requiere WordPress 6.5).
+		foreach ( [ 'webp', 'avif' ] as $format ) {
+			$caps[ $format ] = $caps[ $format ] && wp_image_editor_supports( [ 'mime_type' => 'image/' . $format ] );
+		}
+
 		self::$caps = $caps;
+
+		// Muchos servidores anuncian AVIF y solo saben leerlo (al escribir dejan un
+		// archivo vacío, sin error). La única comprobación fiable es convertir algo.
+		foreach ( [ 'webp', 'avif' ] as $format ) {
+			self::$caps[ $format ] = $caps[ $format ] && self::can_encode( $format );
+		}
+		$caps = self::$caps;
 		return $caps;
+	}
+
+	/**
+	 * Convierte una imagen mínima para saber si el servidor puede con el formato.
+	 *
+	 * @param string $format 'webp' o 'avif'.
+	 * @return bool
+	 */
+	private static function can_encode( string $format ): bool {
+		$base = trailingslashit( get_temp_dir() ) . 'fasterfy-probe-' . wp_generate_password( 8, false );
+		$png  = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+		file_put_contents( $base . '.png', base64_decode( $png ) ); // phpcs:ignore
+		$ok = ( new self() )->convert( $base . '.png', $base . '.' . $format, $format, 50 );
+		@unlink( $base . '.png' ); // phpcs:ignore
+		@unlink( $base . '.' . $format ); // phpcs:ignore
+		return $ok;
+	}
+
+	/**
+	 * Indica si el archivo generado existe y no está vacío.
+	 *
+	 * @param string $file Ruta.
+	 * @return bool
+	 */
+	private static function is_written( string $file ): bool {
+		clearstatcache( true, $file );
+		return is_file( $file ) && filesize( $file ) > 0;
 	}
 
 	/**
@@ -152,6 +192,9 @@ final class ImageEngine {
 				$img = $img->coalesceImages();
 			}
 
+			// Aplica la rotación indicada por la cámara: al quitar el EXIF se perdería.
+			$this->imagick_orient( $img );
+
 			if ( $strip_meta ) {
 				$profiles = $img->getImageProfiles( 'icc', true );
 				$img->stripImage();
@@ -176,7 +219,7 @@ final class ImageEngine {
 			$written = $img->writeImage( $destination );
 			$img->clear();
 			$img->destroy();
-			return (bool) $written && file_exists( $destination );
+			return (bool) $written && self::is_written( $destination );
 		} catch ( \Throwable $e ) {
 			return false;
 		}
@@ -207,10 +250,28 @@ final class ImageEngine {
 			$written = $img->writeImage( $destination );
 			$img->clear();
 			$img->destroy();
-			return (bool) $written && file_exists( $destination );
+			return (bool) $written && self::is_written( $destination );
 		} catch ( \Throwable $e ) {
 			return false;
 		}
+	}
+
+	/**
+	 * Aplica la rotación EXIF con Imagick.
+	 *
+	 * @param \Imagick $img Imagen.
+	 * @return void
+	 */
+	private function imagick_orient( \Imagick $img ): void {
+		$orientation = $img->getImageOrientation();
+		$angles      = [ 3 => 180, 4 => 180, 5 => 90, 6 => 90, 7 => 270, 8 => 270 ];
+		if ( isset( $angles[ $orientation ] ) ) {
+			$img->rotateImage( 'none', $angles[ $orientation ] );
+		}
+		if ( in_array( $orientation, [ 2, 4, 5, 7 ], true ) ) {
+			$img->flopImage();
+		}
+		$img->setImageOrientation( \Imagick::ORIENTATION_TOPLEFT );
 	}
 
 	/**
@@ -239,7 +300,13 @@ final class ImageEngine {
 			return false;
 		}
 
+		$img = $this->gd_orient( $img, $source );
 		$img = $this->gd_maybe_resize( $img, $max_width );
+
+		// WebP y AVIF no admiten imágenes de paleta (PNG de 8 bits).
+		if ( ! imageistruecolor( $img ) ) {
+			imagepalettetotruecolor( $img );
+		}
 
 		imagealphablending( $img, false );
 		imagesavealpha( $img, true );
@@ -252,7 +319,7 @@ final class ImageEngine {
 		}
 
 		imagedestroy( $img );
-		return $ok && file_exists( $destination );
+		return $ok && self::is_written( $destination );
 	}
 
 	/**
@@ -262,7 +329,7 @@ final class ImageEngine {
 		if ( ! function_exists( 'imagecreatefrompng' ) ) {
 			return false;
 		}
-		$img = imagecreatefrompng( $source );
+		$img = $this->gd_load( $source );
 		if ( ! $img ) {
 			return false;
 		}
@@ -280,7 +347,7 @@ final class ImageEngine {
 		// Nivel de compresión PNG máximo (0-9).
 		$ok = imagepng( $img, $destination, 9 );
 		imagedestroy( $img );
-		return $ok && file_exists( $destination );
+		return $ok && self::is_written( $destination );
 	}
 
 	/**
@@ -317,7 +384,7 @@ final class ImageEngine {
 				$written = $img->writeImage( $destination );
 				$img->clear();
 				$img->destroy();
-				if ( $written && file_exists( $destination ) ) {
+				if ( $written && self::is_written( $destination ) ) {
 					return true;
 				}
 			} catch ( \Throwable $e ) {
@@ -341,7 +408,7 @@ final class ImageEngine {
 			$ok = function_exists( 'imagejpeg' ) ? imagejpeg( $canvas, $destination, $quality ) : false;
 			imagedestroy( $img );
 			imagedestroy( $canvas );
-			return $ok && file_exists( $destination );
+			return $ok && self::is_written( $destination );
 		}
 
 		return false;
@@ -355,7 +422,7 @@ final class ImageEngine {
 	 */
 	private function gd_load( string $source ) {
 		$info = @getimagesize( $source ); // phpcs:ignore
-		if ( ! $info ) {
+		if ( ! $info || ! $this->fits_in_memory( (int) $info[0], (int) $info[1] ) ) {
 			return false;
 		}
 		switch ( $info[2] ) {
@@ -372,6 +439,50 @@ final class ImageEngine {
 			default:
 				return false;
 		}
+	}
+
+	/**
+	 * GD descomprime la imagen en la memoria de PHP; quedarse sin ella es un
+	 * error fatal que no se puede capturar, así que se comprueba antes.
+	 *
+	 * @param int $width  Ancho.
+	 * @param int $height Alto.
+	 * @return bool
+	 */
+	private function fits_in_memory( int $width, int $height ): bool {
+		wp_raise_memory_limit( 'image' );
+		$limit = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+		if ( $limit <= 0 ) {
+			return true;
+		}
+		// ~5 bytes por píxel, por dos copias (original y resultado).
+		return ( $width * $height * 10 ) < ( $limit - memory_get_usage( true ) );
+	}
+
+	/**
+	 * Aplica la rotación EXIF de un JPEG.
+	 *
+	 * @param \GdImage $img    Recurso.
+	 * @param string   $source Ruta origen.
+	 * @return \GdImage
+	 */
+	private function gd_orient( $img, string $source ) {
+		if ( ! function_exists( 'exif_read_data' ) || ! function_exists( 'exif_imagetype' ) || IMAGETYPE_JPEG !== @exif_imagetype( $source ) ) { // phpcs:ignore
+			return $img;
+		}
+		$exif        = @exif_read_data( $source ); // phpcs:ignore
+		$orientation = (int) ( $exif['Orientation'] ?? 1 );
+		$angles      = [ 3 => 180, 4 => 180, 5 => 270, 6 => 270, 7 => 90, 8 => 90 ];
+		if ( isset( $angles[ $orientation ] ) ) {
+			$rotated = imagerotate( $img, $angles[ $orientation ], 0 );
+			if ( $rotated ) {
+				$img = $rotated;
+			}
+		}
+		if ( in_array( $orientation, [ 2, 4, 5, 7 ], true ) ) {
+			imageflip( $img, IMG_FLIP_HORIZONTAL );
+		}
+		return $img;
 	}
 
 	/**

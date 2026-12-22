@@ -18,6 +18,7 @@ use FasterFy\Media\BackupManager;
 use FasterFy\Media\MediaScanner;
 use FasterFy\Processors\ProcessorFactory;
 use FasterFy\Settings;
+use FasterFy\Support\Lock;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,7 +31,6 @@ final class QueueManager implements Bootable {
 	public const ITEM_HOOK    = 'fasterfy_process_item';
 	public const STATE_OPTION = 'fasterfy_queue_state';
 	public const AS_GROUP     = 'fasterfy';
-	public const LOCK_KEY     = 'fasterfy_queue_lock';
 
 	/**
 	 * Nº máximo de ciclos consecutivos bloqueados por rate-limit (sin avanzar)
@@ -38,6 +38,9 @@ final class QueueManager implements Bootable {
 	 * el proveedor agotó su cuota (p. ej. límite diario del plan gratuito).
 	 */
 	private const MAX_RL_STREAK = 6;
+
+	/** Intentos para una subida nueva si el proveedor de IA está saturado. */
+	private const MAX_ATTEMPTS = 5;
 
 	private Settings $settings;
 	private Logger $logger;
@@ -53,6 +56,13 @@ final class QueueManager implements Bootable {
 	 * @var int
 	 */
 	private int $retry_after = 0;
+
+	/**
+	 * Motivo del último fallo de process_item().
+	 *
+	 * @var string
+	 */
+	private string $last_error = '';
 
 	/**
 	 * Constructor.
@@ -86,7 +96,7 @@ final class QueueManager implements Bootable {
 	public function register_hooks(): void {
 		add_action( self::BATCH_HOOK, [ $this, 'process_batch' ] );
 		// Procesamiento asíncrono de un único adjunto (subidas nuevas).
-		add_action( self::ITEM_HOOK, [ $this, 'process_item_async' ], 10, 2 );
+		add_action( self::ITEM_HOOK, [ $this, 'process_item_async' ], 10, 3 );
 	}
 
 	/**
@@ -94,14 +104,39 @@ final class QueueManager implements Bootable {
 	 *
 	 * @param int    $attachment_id ID.
 	 * @param string $mode          optimize|ai|both.
+	 * @param int    $delay         Segundos de espera.
+	 * @param int    $attempt       Número de intento.
 	 * @return void
 	 */
-	public function schedule_single( int $attachment_id, string $mode = 'both' ): void {
+	public function schedule_single( int $attachment_id, string $mode = 'both', int $delay = 15, int $attempt = 1 ): void {
+		$args = [ $attachment_id, $mode, $attempt ];
 		if ( $this->use_action_scheduler() ) {
-			as_enqueue_async_action( self::ITEM_HOOK, [ $attachment_id, $mode ], self::AS_GROUP );
+			as_schedule_single_action( time() + $delay, self::ITEM_HOOK, $args, self::AS_GROUP );
 			return;
 		}
-		wp_schedule_single_event( time() + 5, self::ITEM_HOOK, [ $attachment_id, $mode ] );
+		if ( ! wp_next_scheduled( self::ITEM_HOOK, $args ) ) {
+			wp_schedule_single_event( time() + $delay, self::ITEM_HOOK, $args );
+		}
+	}
+
+	/**
+	 * Anula el procesamiento automático pendiente de un adjunto. Sin esto, una
+	 * imagen recién subida y revertida volvía a optimizarse sola.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return void
+	 */
+	private function cancel_single( int $attachment_id ): void {
+		foreach ( [ 'optimize', 'ai', 'both' ] as $mode ) {
+			wp_clear_scheduled_hook( self::ITEM_HOOK, [ $attachment_id, $mode ] ); // Formato anterior a la 1.1.0.
+			for ( $attempt = 1; $attempt <= self::MAX_ATTEMPTS; $attempt++ ) {
+				$args = [ $attachment_id, $mode, $attempt ];
+				wp_clear_scheduled_hook( self::ITEM_HOOK, $args );
+				if ( function_exists( 'as_unschedule_all_actions' ) ) {
+					as_unschedule_all_actions( self::ITEM_HOOK, $args, self::AS_GROUP );
+				}
+			}
+		}
 	}
 
 	/**
@@ -109,10 +144,15 @@ final class QueueManager implements Bootable {
 	 *
 	 * @param int    $attachment_id ID.
 	 * @param string $mode          Modo.
+	 * @param int    $attempt       Número de intento.
 	 * @return void
 	 */
-	public function process_item_async( $attachment_id, $mode = 'both' ): void {
-		$this->process_item( (int) $attachment_id, (string) $mode );
+	public function process_item_async( $attachment_id, $mode = 'both', $attempt = 1 ): void {
+		$this->retry_after = 0;
+		$outcome           = $this->process_item( (int) $attachment_id, (string) $mode );
+		if ( in_array( $outcome, [ 'retry', 'busy' ], true ) && (int) $attempt < self::MAX_ATTEMPTS ) {
+			$this->schedule_single( (int) $attachment_id, (string) $mode, max( 60, $this->retry_after ) * (int) $attempt, (int) $attempt + 1 );
+		}
 	}
 
 	/* ----------------------------------------------------------------
@@ -144,8 +184,15 @@ final class QueueManager implements Bootable {
 			'rl_streak'   => 0,
 			// Mensaje informativo para el usuario (p. ej. motivo de pausa).
 			'notice'      => '',
+			// Último ID tratado: cada imagen se procesa como mucho una vez por
+			// ejecución, así que la cola siempre termina.
+			'cursor'      => 0,
+			// Identifica la ejecución: un lote rezagado no pisa una cola nueva.
+			'run_id'      => '',
 			'engine'      => $this->engine_label(),
 		];
+		// Otro proceso puede haber pausado o cancelado: no vale la copia en memoria.
+		wp_cache_delete( self::STATE_OPTION, 'options' );
 		$state = get_option( self::STATE_OPTION, [] );
 		return is_array( $state ) ? array_merge( $default, $state ) : $default;
 	}
@@ -186,6 +233,11 @@ final class QueueManager implements Bootable {
 		$mode      = in_array( $args['mode'] ?? 'optimize', [ 'optimize', 'ai', 'both', 'rollback' ], true ) ? $args['mode'] : 'optimize';
 		$overrides = (array) ( $args['overrides'] ?? [] );
 
+		// Sin IA no hay textos que generar.
+		if ( 'both' === $mode && ! $this->ai->is_enabled() ) {
+			$mode = 'optimize';
+		}
+
 		$total = $this->count_for_mode( $mode );
 
 		$state = $this->set_state(
@@ -202,6 +254,8 @@ final class QueueManager implements Bootable {
 				'retry_after' => 0,
 				'rl_streak'  => 0,
 				'notice'     => '',
+				'cursor'     => 0,
+				'run_id'     => wp_generate_password( 12, false ),
 			]
 		);
 
@@ -246,8 +300,7 @@ final class QueueManager implements Bootable {
 	 * @return array<string, mixed>
 	 */
 	public function resume(): array {
-		$state = $this->set_state( [ 'status' => 'running' ] );
-		return $state;
+		return $this->set_state( [ 'status' => 'running', 'notice' => '' ] );
 	}
 
 	/**
@@ -364,38 +417,40 @@ final class QueueManager implements Bootable {
 	 *
 	 * @param string $mode  optimize|ai|both.
 	 * @param int    $limit Límite.
+	 * @param int    $after Cursor.
 	 * @return int[]
 	 */
-	private function pending_for_mode( string $mode, int $limit ): array {
+	private function pending_for_mode( string $mode, int $limit, int $after ): array {
 		if ( 'ai' === $mode ) {
-			return $this->scanner->ai_pending_ids( $limit );
+			return $this->scanner->ai_pending_ids( $limit, $after );
 		}
 		if ( 'both' === $mode ) {
-			return $this->scanner->both_pending_ids( $limit );
+			return $this->scanner->both_pending_ids( $limit, $after );
 		}
 		if ( 'rollback' === $mode ) {
-			return $this->scanner->rollback_pending_ids( $limit );
+			return $this->scanner->rollback_pending_ids( $limit, $after );
 		}
-		return $this->scanner->pending_ids( $limit );
+		return $this->scanner->pending_ids( $limit, $after );
 	}
 
 	/**
 	 * Cuenta los pendientes según el modo.
 	 *
-	 * @param string $mode optimize|ai|both.
+	 * @param string $mode  optimize|ai|both.
+	 * @param int    $after Cursor.
 	 * @return int
 	 */
-	private function count_for_mode( string $mode ): int {
+	private function count_for_mode( string $mode, int $after = 0 ): int {
 		if ( 'ai' === $mode ) {
-			return $this->scanner->count_ai_pending();
+			return $this->scanner->count_ai_pending( $after );
 		}
 		if ( 'both' === $mode ) {
-			return $this->scanner->count_both_pending();
+			return $this->scanner->count_both_pending( $after );
 		}
 		if ( 'rollback' === $mode ) {
-			return $this->scanner->count_rollback_pending();
+			return $this->scanner->count_rollback_pending( $after );
 		}
-		return $this->scanner->count_pending();
+		return $this->scanner->count_pending( $after );
 	}
 
 	/**
@@ -417,218 +472,297 @@ final class QueueManager implements Bootable {
 			return $this->set_state( [ 'status' => 'exhausted' ] );
 		}
 
-		// Bloqueo de concurrencia: evita que dos peticiones (p. ej. dos pestañas
-		// o WP-Cron) procesen a la vez y corrompan el estado o dupliquen trabajo.
-		if ( ! $this->acquire_lock() ) {
+		if ( 'ai' === $state['mode'] && ! $this->ai->is_enabled() ) {
+			return $this->set_state( [ 'status' => 'paused', 'notice' => __( 'La IA no está habilitada.', 'fasterfy' ) ] );
+		}
+
+		// Evita que dos peticiones (dos pestañas, WP-Cron…) procesen a la vez.
+		$lock = Lock::acquire( 'queue', 5 * MINUTE_IN_SECONDS );
+		if ( '' === $lock ) {
 			return $state; // Otro proceso está trabajando; el navegador reintentará.
 		}
 
 		try {
-			$mode      = (string) $state['mode'];
-			$overrides = (array) $state['overrides'];
+			return $this->run_locked_batch( $this->get_state() );
+		} finally {
+			Lock::release( 'queue', $lock );
+		}
+	}
 
-			// Lotes más pequeños cuando interviene la IA (peticiones de red lentas).
-			$limit = ( 'optimize' === $mode )
-				? (int) $this->settings->get( 'throttling.batch_size', 10 )
-				: 3;
-			$limit = max( 1, min( 10, $limit ) );
+	/**
+	 * Cuerpo del lote, con el bloqueo ya adquirido.
+	 *
+	 * @param array<string, mixed> $state Estado leído tras adquirir el bloqueo.
+	 * @return array<string, mixed>
+	 */
+	private function run_locked_batch( array $state ): array {
+		$mode   = (string) $state['mode'];
+		$run_id = (string) $state['run_id'];
 
-			$ids = $this->pending_for_mode( $mode, $limit );
+		// Lotes más pequeños cuando interviene la IA (peticiones de red lentas).
+		$limit = ( 'optimize' === $mode )
+			? (int) $this->settings->get( 'throttling.batch_size', 10 )
+			: 3;
+		$limit = max( 1, min( 10, $limit ) );
 
-			if ( empty( $ids ) ) {
-				return $this->set_state( [ 'status' => 'completed' ] );
+		// Presupuesto de tiempo: no exceder ~20 s por petición para no chocar
+		// con el max_execution_time / timeouts de hosts compartidos.
+		$deadline          = microtime( true ) + 20.0;
+		$this->retry_after = 0;
+		$progressed        = false;
+
+		foreach ( $this->pending_for_mode( $mode, $limit, (int) $state['cursor'] ) as $id ) {
+			$state = $this->get_state();
+			if ( 'running' !== $state['status'] || $run_id !== $state['run_id'] ) {
+				return $state; // Pausada, cancelada o reiniciada mientras tanto.
 			}
 
-			// Presupuesto de tiempo: no exceder ~20 s por petición para no chocar
-			// con el max_execution_time / timeouts de hosts compartidos.
-			$deadline          = microtime( true ) + 20.0;
-			$this->retry_after = 0;
-			$hit_rate_limit    = false;
-			$processed_before  = (int) $state['processed'];
+			// El cursor avanza antes de procesar: si una imagen agota la memoria y
+			// mata el proceso, la cola sigue con la siguiente en vez de repetirla.
+			$previous = (int) $state['cursor'];
+			$this->set_state( [ 'cursor' => $id ] );
 
-			foreach ( $ids as $id ) {
-				$outcome = $this->process_item( (int) $id, $mode, $overrides );
+			$outcome = $this->process_item( $id, $mode, (array) $state['overrides'] );
 
-				// Rate-limit del proveedor: corta el lote sin penalizar el adjunto.
-				if ( 'retry' === $outcome ) {
-					$hit_rate_limit = true;
-					break;
-				}
-
-				$state['processed'] = (int) $state['processed'] + 1;
-				if ( 'success' === $outcome ) {
-					$state['succeeded'] = (int) $state['succeeded'] + 1;
-				} elseif ( 'skipped' === $outcome ) {
-					$state['skipped'] = (int) $state['skipped'] + 1;
-				} else {
-					$state['failed'] = (int) $state['failed'] + 1;
-					if ( in_array( $mode, [ 'optimize', 'both' ], true ) ) {
-						update_post_meta( (int) $id, '_fasterfy_status', 'error' );
-					}
-				}
-
-				if ( microtime( true ) >= $deadline ) {
-					break; // Continúa en el siguiente tick del navegador.
-				}
+			$state = $this->get_state();
+			if ( $run_id !== $state['run_id'] ) {
+				return $state;
 			}
 
-			if ( $hit_rate_limit ) {
-				$progressed = (int) $state['processed'] > $processed_before;
-				$streak     = $progressed ? 0 : ( (int) ( $state['rl_streak'] ?? 0 ) + 1 );
-
-				// Demasiados ciclos seguidos bloqueados sin avanzar: el proveedor
-				// probablemente agotó su cuota (diaria). Pausamos con un aviso claro
-				// en vez de esperar indefinidamente.
-				if ( $streak >= self::MAX_RL_STREAK ) {
-					$this->logger->warning(
-						__( 'Generación de textos pausada: el proveedor de IA está limitando las peticiones de forma sostenida (posible cuota agotada).', 'fasterfy' ),
-						'ai'
-					);
-					return $this->set_state(
-						[
-							'processed'   => $state['processed'],
-							'succeeded'   => $state['succeeded'],
-							'failed'      => $state['failed'],
-							'skipped'     => $state['skipped'],
-							'status'      => 'paused',
-							'retry_after' => 0,
-							'rl_streak'   => 0,
-							'notice'      => __( 'El proveedor de IA está limitando las peticiones (posible cuota diaria agotada en el plan gratuito). Se pausó la generación de textos. Puedes reanudar más tarde, subir el intervalo entre lotes o usar una API de pago.', 'fasterfy' ),
-						]
-					);
-				}
-
-				$this->set_state(
-					[
-						'processed'   => $state['processed'],
-						'succeeded'   => $state['succeeded'],
-						'failed'      => $state['failed'],
-						'skipped'     => $state['skipped'],
-						'retry_after' => max( 5, $this->retry_after ),
-						'rl_streak'   => $streak,
-					]
-				);
-				return $this->get_state();
+			// Rate-limit del proveedor: corta el lote sin penalizar el adjunto.
+			if ( 'retry' === $outcome ) {
+				return $this->handle_rate_limit( $previous, $progressed ? 1 : (int) $state['rl_streak'] + 1 );
 			}
 
+			$progressed = true;
+			$counter    = [ 'success' => 'succeeded', 'skipped' => 'skipped', 'busy' => 'skipped' ][ $outcome ] ?? 'failed';
 			$this->set_state(
 				[
-					'processed'   => $state['processed'],
-					'succeeded'   => $state['succeeded'],
-					'failed'      => $state['failed'],
-					'skipped'     => $state['skipped'],
+					'processed'   => (int) $state['processed'] + 1,
+					$counter      => (int) $state[ $counter ] + 1,
 					'retry_after' => 0,
 					'rl_streak'   => 0,
 				]
 			);
 
-			$remaining = $this->count_for_mode( $mode );
-
-			if ( $remaining <= 0 ) {
-				return $this->set_state( [ 'status' => 'completed', 'retry_after' => 0, 'notice' => '' ] );
+			if ( microtime( true ) >= $deadline ) {
+				break; // Continúa en el siguiente lote.
 			}
-
-			return $this->get_state();
-		} finally {
-			$this->release_lock();
 		}
+
+		$state = $this->get_state();
+		if ( 'running' === $state['status'] && $this->count_for_mode( $mode, (int) $state['cursor'] ) <= 0 ) {
+			return $this->set_state( [ 'status' => 'completed', 'retry_after' => 0, 'notice' => '' ] );
+		}
+		return $state;
 	}
 
 	/**
-	 * Intenta adquirir el bloqueo de procesamiento (con auto-expiración).
+	 * Aplaza el lote cuando el proveedor de IA limita las peticiones, o pausa la
+	 * cola si lleva demasiados ciclos sin avanzar (cuota diaria agotada).
 	 *
-	 * @return bool True si se adquirió.
+	 * @param int $cursor Posición a la que volver para reintentar la imagen.
+	 * @param int $streak Ciclos seguidos bloqueados.
+	 * @return array<string, mixed>
 	 */
-	private function acquire_lock(): bool {
-		if ( get_transient( self::LOCK_KEY ) ) {
-			return false;
+	private function handle_rate_limit( int $cursor, int $streak ): array {
+		if ( $streak < self::MAX_RL_STREAK ) {
+			return $this->set_state(
+				[
+					'cursor'      => $cursor,
+					'retry_after' => max( 5, $this->retry_after ),
+					'rl_streak'   => $streak,
+				]
+			);
 		}
-		// TTL de seguridad: si una petición muere sin liberar, el lock expira solo.
-		set_transient( self::LOCK_KEY, time(), 2 * MINUTE_IN_SECONDS );
-		return true;
-	}
 
-	/**
-	 * Libera el bloqueo de procesamiento.
-	 *
-	 * @return void
-	 */
-	private function release_lock(): void {
-		delete_transient( self::LOCK_KEY );
+		$this->logger->warning(
+			__( 'Generación de textos pausada: el proveedor de IA está limitando las peticiones de forma sostenida (posible cuota agotada).', 'fasterfy' ),
+			'ai'
+		);
+		return $this->set_state(
+			[
+				'cursor'      => $cursor,
+				'status'      => 'paused',
+				'retry_after' => 0,
+				'rl_streak'   => 0,
+				'notice'      => __( 'El proveedor de IA está limitando las peticiones (posible cuota diaria agotada en el plan gratuito). Se pausó la generación de textos. Puedes reanudar más tarde, subir el intervalo entre lotes o usar una API de pago.', 'fasterfy' ),
+			]
+		);
 	}
 
 	/**
 	 * Procesa un único adjunto: respaldo → optimización → IA.
 	 *
 	 * @param int                  $attachment_id ID.
-	 * @param string               $mode          optimize|ai|both.
+	 * @param string               $mode          optimize|ai|both|rollback.
 	 * @param array<string, mixed> $overrides     Sobrescrituras de conversión.
-	 * @return string success|skipped|fail|retry ('retry' = rate-limit transitorio).
+	 * @return string success|skipped|fail|busy|retry ('retry' = rate-limit transitorio).
 	 */
 	public function process_item( int $attachment_id, string $mode = 'both', array $overrides = [] ): string {
-		// Reversión en masa: restaura el original desde el respaldo.
+		$name = 'item_' . $attachment_id;
+		$lock = Lock::acquire( $name );
+		if ( '' === $lock ) {
+			return 'busy';
+		}
+
+		$this->last_error = '';
+		try {
+			return $this->process_locked_item( $attachment_id, $mode, $overrides );
+		} catch ( \Throwable $e ) {
+			$this->last_error = $e->getMessage();
+			$this->logger->error(
+				sprintf( 'Excepción procesando adjunto: %s', $e->getMessage() ),
+				'queue',
+				$attachment_id
+			);
+			if ( in_array( $mode, [ 'optimize', 'both' ], true ) && 'optimized' !== get_post_meta( $attachment_id, '_fasterfy_status', true ) ) {
+				update_post_meta( $attachment_id, '_fasterfy_status', 'error' );
+			}
+			return 'fail';
+		} finally {
+			Lock::release( $name, $lock );
+		}
+	}
+
+	/**
+	 * Motivo del último fallo de process_item(), para mostrarlo al usuario.
+	 *
+	 * @return string
+	 */
+	public function last_error(): string {
+		return $this->last_error;
+	}
+
+	/**
+	 * Cuerpo de process_item(), con el adjunto ya bloqueado.
+	 *
+	 * @param int                  $attachment_id ID.
+	 * @param string               $mode          Modo.
+	 * @param array<string, mixed> $overrides     Sobrescrituras.
+	 * @return string
+	 */
+	private function process_locked_item( int $attachment_id, string $mode, array $overrides ): string {
 		if ( 'rollback' === $mode ) {
-			return $this->backup->rollback( $attachment_id ) ? 'success' : 'skipped';
+			if ( $this->backup->rollback( $attachment_id ) ) {
+				$this->cancel_single( $attachment_id );
+				return 'success';
+			}
+			$this->last_error = __( 'No se pudo revertir (sin respaldo disponible).', 'fasterfy' );
+			return 'fail';
 		}
 
 		if ( $this->scanner->is_excluded( $attachment_id ) ) {
 			return 'skipped';
 		}
 
-		$did_optimize = false;
-		$did_ai       = false;
+		$optimized = 'skipped';
+		if ( in_array( $mode, [ 'optimize', 'both' ], true ) ) {
+			$optimized = $this->optimize( $attachment_id, $overrides );
+		}
 
-		try {
-			// 1) Respaldo no destructivo antes de cualquier mutación.
-			if ( in_array( $mode, [ 'optimize', 'both' ], true ) ) {
-				$this->backup->backup( $attachment_id );
+		$described = 'skipped';
+		if ( in_array( $mode, [ 'ai', 'both' ], true ) && $this->ai->is_enabled()
+			// Evita reprocesar (y re-cobrar) lo que ya está hecho o bloqueado.
+			&& ! in_array( (string) get_post_meta( $attachment_id, '_fasterfy_ai_status', true ), [ 'done', 'blocked' ], true ) ) {
+			$described = $this->describe( $attachment_id )['outcome'];
+		}
 
-				$result = $this->processor->process_attachment( $attachment_id, $overrides );
-				if ( $result->success && ! $result->skipped ) {
-					$did_optimize = true;
-				} elseif ( ! $result->success ) {
-					$this->logger->error( $result->message, 'queue', $attachment_id );
-				}
+		foreach ( [ 'retry', 'fail', 'success' ] as $outcome ) {
+			if ( in_array( $outcome, [ $optimized, $described ], true ) ) {
+				return $outcome;
 			}
+		}
+		return 'skipped';
+	}
 
-			// 2) IA: reconocimiento + alt text (con moderación).
-			if ( in_array( $mode, [ 'ai', 'both' ], true ) && $this->ai->is_enabled() ) {
-				$ai_status = (string) get_post_meta( $attachment_id, '_fasterfy_ai_status', true );
-				// Evita reprocesar (y re-cobrar) lo que ya está hecho o bloqueado.
-				if ( ! in_array( $ai_status, [ 'done', 'blocked' ], true ) ) {
-					$ai_result = $this->ai->process_attachment( $attachment_id );
-					if ( $ai_result['success'] ?? false ) {
-						$did_ai = true;
-						$this->consume_credit();
-					} elseif ( ! empty( $ai_result['retryable'] ) ) {
-						// Rate-limit / fallo transitorio del proveedor: detén el lote
-						// y pide esperar. El adjunto queda 'pending' (sin gastar
-						// intento) y se reintentará automáticamente.
-						$this->retry_after = max( $this->retry_after, (int) ( $ai_result['retry_after'] ?? 15 ) );
-						return 'retry';
-					}
-				}
-			}
-		} catch ( \Throwable $e ) {
-			$this->logger->error(
-				sprintf( 'Excepción procesando adjunto: %s', $e->getMessage() ),
-				'queue',
-				$attachment_id
-			);
+	/**
+	 * Optimiza el archivo. Sin respaldo no se toca nada.
+	 *
+	 * @param int                  $attachment_id ID.
+	 * @param array<string, mixed> $overrides     Sobrescrituras.
+	 * @return string success|skipped|fail
+	 */
+	private function optimize( int $attachment_id, array $overrides ): string {
+		// Repetir la compresión con pérdida solo degradaría la imagen.
+		if ( 'optimized' === get_post_meta( $attachment_id, '_fasterfy_status', true )
+			|| ! $this->processor->supports_mime( (string) get_post_mime_type( $attachment_id ) ) ) {
+			return 'skipped';
+		}
+
+		$had_backup = $this->backup->has_backup( $attachment_id );
+		if ( ! $this->backup->backup( $attachment_id ) ) {
+			$this->last_error = __( 'No se pudo crear el respaldo; la imagen no se ha modificado.', 'fasterfy' );
+			update_post_meta( $attachment_id, '_fasterfy_status', 'error' );
 			return 'fail';
 		}
 
-		if ( $did_optimize || $did_ai ) {
-			return 'success';
+		$result = $this->processor->process_attachment( $attachment_id, $overrides );
+
+		if ( ! $result->success ) {
+			$this->last_error = $result->message;
+			$this->logger->error( $result->message, 'queue', $attachment_id );
+			update_post_meta( $attachment_id, '_fasterfy_status', 'error' );
+			return 'fail';
 		}
 
-		// Si nada cambió, marca el estado para no reprocesar en bucle.
-		// En modo solo-IA no tocamos el estado de optimización (los reintentos
-		// de IA se controlan con el contador de intentos en el escáner).
-		if ( in_array( $mode, [ 'optimize', 'both' ], true ) ) {
+		if ( $result->skipped ) {
+			// Ya era óptima: el respaldo recién creado solo ocuparía espacio.
+			if ( ! $had_backup ) {
+				$this->backup->discard( $attachment_id );
+			}
 			update_post_meta( $attachment_id, '_fasterfy_status', 'optimized' );
+			return 'skipped';
 		}
-		return 'skipped';
+		return 'success';
+	}
+
+	/**
+	 * Genera los textos con IA de un adjunto (y lo renombra, si está activado).
+	 *
+	 * @param int $attachment_id ID.
+	 * @return array<string, mixed> Resultado de la IA más 'outcome'.
+	 */
+	private function describe( int $attachment_id ): array {
+		// El renombrado cambia el archivo, así que también exige respaldo.
+		if ( (bool) $this->settings->get( 'ai.semantic_rename', false ) && ! $this->backup->backup( $attachment_id ) ) {
+			$this->last_error = __( 'No se pudo crear el respaldo; la imagen no se ha modificado.', 'fasterfy' );
+			return [ 'outcome' => 'fail', 'success' => false, 'message' => $this->last_error ];
+		}
+
+		$result = $this->ai->process_attachment( $attachment_id );
+		if ( ! empty( $result['success'] ) ) {
+			$this->consume_credit();
+			$result['outcome'] = 'success';
+		} elseif ( ! empty( $result['retryable'] ) ) {
+			// Fallo transitorio: el adjunto queda pendiente sin gastar intento.
+			$this->retry_after = max( $this->retry_after, (int) ( $result['retry_after'] ?? 15 ) );
+			$this->last_error  = (string) $result['message'];
+			$result['outcome'] = 'retry';
+		} else {
+			$this->last_error  = (string) $result['message'];
+			$result['outcome'] = 'fail';
+		}
+		return $result;
+	}
+
+	/**
+	 * Regenera los textos de un adjunto a petición del usuario, aunque ya los tenga.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return array<string, mixed>
+	 */
+	public function describe_item( int $attachment_id ): array {
+		$name = 'item_' . $attachment_id;
+		$lock = Lock::acquire( $name );
+		if ( '' === $lock ) {
+			return [ 'outcome' => 'busy', 'success' => false, 'message' => __( 'La imagen se está procesando. Inténtalo en unos segundos.', 'fasterfy' ) ];
+		}
+		try {
+			return $this->describe( $attachment_id );
+		} finally {
+			Lock::release( $name, $lock );
+		}
 	}
 
 	/* ----------------------------------------------------------------

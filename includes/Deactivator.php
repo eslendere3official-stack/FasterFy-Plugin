@@ -37,6 +37,9 @@ final class Deactivator {
 		// Limpia el vigilante del worker en segundo plano.
 		wp_clear_scheduled_hook( 'fasterfy_worker_watch' );
 		wp_clear_scheduled_hook( 'fasterfy_worker_resume' );
+		wp_clear_scheduled_hook( 'fasterfy_cleanup_logs' );
+		wp_unschedule_hook( 'fasterfy_process_item' );
+		wp_clear_scheduled_hook( Upgrader::REPAIR_HOOK );
 		delete_option( 'fasterfy_worker_token' );
 
 		delete_transient( 'fasterfy_scan_cache' );

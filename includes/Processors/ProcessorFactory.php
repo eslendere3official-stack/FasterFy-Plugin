@@ -13,8 +13,8 @@ declare( strict_types=1 );
 namespace FasterFy\Processors;
 
 use FasterFy\Logger;
+use FasterFy\Media\AttachmentFiles;
 use FasterFy\Settings;
-use FasterFy\Support\DatabaseRewriter;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -183,104 +183,37 @@ final class ProcessorFactory {
 			return ProcessResult::fail( __( 'El archivo temporal de salida no existe.', 'fasterfy' ) );
 		}
 
-		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-		}
-
-		$old_metadata = wp_get_attachment_metadata( $attachment_id );
-		$uploads      = wp_upload_dir();
+		$old_metadata = wp_get_attachment_metadata( $attachment_id, true );
 
 		if ( $result->format_changed ) {
-			// --- Cambio de formato (p.ej. jpg -> webp) ---
-			$dir          = dirname( $original );
-			$base         = pathinfo( $original, PATHINFO_FILENAME );
-			$new_ext      = $this->ext_from_mime( $result->output_mime );
-			$new_basename = wp_unique_filename( $dir, $base . '.' . $new_ext );
-			$new_file     = trailingslashit( $dir ) . $new_basename;
+			// Cambio de formato: el original sigue en disco hasta que todo lo demás esté listo.
+			$dir      = dirname( $original );
+			$base     = pathinfo( $original, PATHINFO_FILENAME );
+			$new_file = trailingslashit( $dir ) . wp_unique_filename( $dir, $base . '.' . $this->ext_from_mime( $result->output_mime ) );
 
 			if ( ! @rename( $temp, $new_file ) ) { // phpcs:ignore
 				@unlink( $temp ); // phpcs:ignore
 				return ProcessResult::fail( __( 'No se pudo mover el archivo convertido.', 'fasterfy' ) );
 			}
-
-			// Elimina miniaturas antiguas del formato anterior.
-			$this->delete_old_sizes( $original, $old_metadata, $uploads );
-			// Elimina el archivo original (existe respaldo previo).
-			if ( file_exists( $original ) ) {
-				@unlink( $original ); // phpcs:ignore
-			}
-
-			$old_url = trailingslashit( $uploads['baseurl'] ) . _wp_relative_upload_path( $original );
-			$new_url = trailingslashit( $uploads['baseurl'] ) . _wp_relative_upload_path( $new_file );
-
-			// Actualiza punteros del adjunto.
-			update_attached_file( $attachment_id, $new_file );
-			wp_update_post(
-				[
-					'ID'             => $attachment_id,
-					'post_mime_type' => $result->output_mime,
-					'guid'           => $new_url,
-				]
-			);
-
-			// Regenera miniaturas en el nuevo formato.
-			$meta = wp_generate_attachment_metadata( $attachment_id, $new_file );
-			if ( is_array( $meta ) ) {
-				wp_update_attachment_metadata( $attachment_id, $meta );
-			}
-
-			// Reescribe referencias en contenido y metadatos.
-			DatabaseRewriter::replace_url( $old_url, $new_url );
-
-			$result->output_path = $new_file;
-			$result->replaced    = true;
 		} else {
-			// --- Mismo formato (compresión PNG / sanitización SVG) ---
+			// Mismo formato (compresión PNG / sanitización SVG).
+			$new_file = $original;
 			if ( ! @rename( $temp, $original ) ) { // phpcs:ignore
-				// Fallback: copia y borra.
-				if ( ! @copy( $temp, $original ) ) { // phpcs:ignore
-					@unlink( $temp ); // phpcs:ignore
-					return ProcessResult::fail( __( 'No se pudo reemplazar el archivo original.', 'fasterfy' ) );
-				}
 				@unlink( $temp ); // phpcs:ignore
+				return ProcessResult::fail( __( 'No se pudo reemplazar el archivo original.', 'fasterfy' ) );
 			}
-
-			// Regenera miniaturas a partir del archivo optimizado (solo imágenes rasterizadas).
-			if ( 'image/svg+xml' !== $result->output_mime ) {
-				$meta = wp_generate_attachment_metadata( $attachment_id, $original );
-				if ( is_array( $meta ) ) {
-					wp_update_attachment_metadata( $attachment_id, $meta );
-				}
-			}
-
-			$result->output_path = $original;
-			$result->replaced    = true;
 		}
 
-		clean_post_cache( $attachment_id );
+		if ( ! AttachmentFiles::switch_to( $attachment_id, $original, $old_metadata, $new_file, $result->output_mime ) ) {
+			if ( $new_file !== $original ) {
+				@unlink( $new_file ); // phpcs:ignore
+			}
+			return ProcessResult::fail( __( 'WordPress no pudo generar las miniaturas de la imagen optimizada.', 'fasterfy' ) );
+		}
+
+		$result->output_path = $new_file;
+		$result->replaced    = true;
 		return $result;
-	}
-
-	/**
-	 * Elimina los archivos de miniaturas asociados a los metadatos antiguos.
-	 *
-	 * @param string                   $original     Ruta del archivo original.
-	 * @param array<string, mixed>|false $metadata   Metadatos antiguos.
-	 * @param array<string, mixed>     $uploads      wp_upload_dir().
-	 * @return void
-	 */
-	private function delete_old_sizes( string $original, $metadata, array $uploads ): void {
-		$dir = trailingslashit( dirname( $original ) );
-		if ( is_array( $metadata ) && ! empty( $metadata['sizes'] ) && is_array( $metadata['sizes'] ) ) {
-			foreach ( $metadata['sizes'] as $size ) {
-				if ( ! empty( $size['file'] ) ) {
-					$thumb = $dir . $size['file'];
-					if ( file_exists( $thumb ) ) {
-						@unlink( $thumb ); // phpcs:ignore
-					}
-				}
-			}
-		}
 	}
 
 	/**

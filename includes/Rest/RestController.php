@@ -215,7 +215,7 @@ final class RestController implements Bootable {
 			'savings_percent' => $pct,
 			'optimized_at'    => (string) get_post_meta( $id, '_fasterfy_optimized_at', true ),
 			'renamed_to'      => (string) get_post_meta( $id, '_fasterfy_renamed_to', true ),
-			'has_backup'      => (bool) get_post_meta( $id, '_fasterfy_backup', true ),
+			'has_backup'      => $this->core->backup()->can_rollback( $id ),
 			'edit_link'       => get_edit_post_link( $id, 'raw' ),
 		];
 
@@ -275,9 +275,12 @@ final class RestController implements Bootable {
 			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
 		}
 
-		$mode = (string) ( $request->get_param( 'mode' ) ?: 'both' );
-		$this->core->backup()->backup( $id );
+		$mode    = (string) ( $request->get_param( 'mode' ) ?: 'both' );
+		$mode    = in_array( $mode, [ 'optimize', 'ai', 'both' ], true ) ? $mode : 'both';
 		$outcome = $this->core->queue()->process_item( $id, $mode );
+		if ( in_array( $outcome, [ 'fail', 'retry', 'busy' ], true ) ) {
+			return $this->item_error( $outcome );
+		}
 
 		return $this->ok(
 			[
@@ -299,9 +302,9 @@ final class RestController implements Bootable {
 		if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
 			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
 		}
-		$ok = $this->core->backup()->rollback( $id );
-		if ( ! $ok ) {
-			return $this->error( __( 'No se pudo revertir (sin respaldo disponible).', 'fasterfy' ), 409 );
+		$outcome = $this->core->queue()->process_item( $id, 'rollback' );
+		if ( 'success' !== $outcome ) {
+			return $this->item_error( $outcome );
 		}
 		return $this->ok( [ 'id' => $id, 'item' => $this->item_snapshot( $id ) ] );
 	}
@@ -370,7 +373,10 @@ final class RestController implements Bootable {
 		if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
 			return $this->error( __( 'Adjunto inválido.', 'fasterfy' ), 400 );
 		}
-		$result = $this->core->ai()->process_attachment( $id );
+		$result = $this->core->queue()->describe_item( $id );
+		if ( 'success' !== $result['outcome'] ) {
+			return $this->error( (string) $result['message'], 'fail' === $result['outcome'] ? 422 : 409 );
+		}
 		return $this->ok( [ 'id' => $id, 'result' => $result, 'item' => $this->item_snapshot( $id ) ] );
 	}
 
@@ -399,6 +405,20 @@ final class RestController implements Bootable {
 	 * ---------------------------------------------------------------- */
 
 	/**
+	 * Respuesta de error cuando no se pudo tratar una imagen.
+	 *
+	 * @param string $outcome fail|retry|busy.
+	 * @return WP_REST_Response
+	 */
+	private function item_error( string $outcome ): WP_REST_Response {
+		if ( 'busy' === $outcome ) {
+			return $this->error( __( 'La imagen se está procesando. Inténtalo en unos segundos.', 'fasterfy' ), 409 );
+		}
+		$message = $this->core->queue()->last_error() ?: __( 'No se pudo procesar la imagen.', 'fasterfy' );
+		return $this->error( $message, 'fail' === $outcome ? 422 : 409 );
+	}
+
+	/**
 	 * Snapshot de un adjunto para la UI.
 	 *
 	 * @param int $id ID.
@@ -414,7 +434,7 @@ final class RestController implements Bootable {
 			'alt'         => get_post_meta( $id, '_wp_attachment_image_alt', true ),
 			'saved_bytes' => (int) get_post_meta( $id, '_fasterfy_saved_bytes', true ),
 			'format_to'   => get_post_meta( $id, '_fasterfy_format_to', true ),
-			'has_backup'  => (bool) get_post_meta( $id, '_fasterfy_backup', true ),
+			'has_backup'  => $this->core->backup()->can_rollback( $id ),
 		];
 	}
 

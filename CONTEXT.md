@@ -15,7 +15,7 @@ Plugin nativo de WordPress (PHP 8+) para optimización de medios:
 - Panel SPA propio (sin framework de build) con modos **Lite** y **Pro**.
 
 ## Versión actual
-**1.0.29** (ver `readme.txt` → Changelog para el historial completo).
+**1.1.0** (ver `readme.txt` → Changelog para el historial completo).
 Eslogan de marca: **"Pro Media Optimizer"**.
 
 ## Configuración de IA en uso (pruebas)
@@ -31,6 +31,10 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 - `includes/Logger.php` — log en tabla `{prefix}fasterfy_log`.
 - `includes/Processors/` — motor de imagen (Imagick/GD), JPEG/PNG/SVG, factory, renombrado.
 - `includes/Media/` — `MediaScanner` (escaneo/consulta), `BackupManager` (rollback), `UploadInterceptor`.
+- `includes/Media/AttachmentFiles.php` — único punto que cambia el archivo de un adjunto (crear → enlazar → borrar).
+- `includes/Support/DatabaseRewriter.php` — reescribe URLs exactas (JSON y serializados incluidos). `Lock.php` — bloqueo atómico.
+- `includes/Upgrader.php` — migraciones; repara enlaces rotos por versiones < 1.1.0.
+- `tests/` — pruebas PHPUnit sobre WordPress real (ver `tests/README.md`).
 - `includes/Queue/QueueManager.php` — cola por lotes (`run_batch` con lock, presupuesto de
   tiempo y tope de rate-limit; `process_batch` para cron).
 - `includes/Queue/BackgroundWorker.php` — worker de segundo plano (loopback + watchdog cron).
@@ -73,7 +77,7 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 ## Metadatos (postmeta) que usa el plugin
 - `_fasterfy_status` (optimized|error), `_fasterfy_saved_bytes`, `_fasterfy_format_from`, `_fasterfy_format_to`
 - `_fasterfy_original_size`, `_fasterfy_optimized_size`, `_fasterfy_optimized_at`, `_fasterfy_renamed_to`
-- `_fasterfy_backup` (registro del respaldo)
+- `_fasterfy_backup` (registro del respaldo), `_fasterfy_ai_text` (textos antes/después de la IA, para revertir)
 - `_fasterfy_ai_status` (done|error|blocked|pending), `_fasterfy_ai_attempts`, `_fasterfy_ai_at`
 - Texto SEO nativo de WP: `_wp_attachment_image_alt` (base de los filtros "con/sin texto")
 
@@ -114,6 +118,7 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 - [ ] Publicar Términos/Privacidad (revisados por abogado) + DPAs + cookies.
 
 ## Comprobaciones antes de subir cambios
+- `vendor/bin/phpunit` (también se ejecuta en GitHub Actions).
 - `php -l` en los archivos PHP modificados.
 - `node --check admin/js/fasterfy-admin.js`.
 - Subir versión en `fasterfy.php` (cabecera + `FASTERFY_VERSION`) y `readme.txt`.

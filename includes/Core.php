@@ -79,6 +79,9 @@ final class Core {
 		$this->register_services();
 		$this->register_hooks();
 
+		add_action( Upgrader::REPAIR_HOOK, [ Upgrader::class, 'repair_links' ] );
+		add_action( 'admin_init', [ Upgrader::class, 'maybe_upgrade' ] );
+
 		/**
 		 * Se dispara cuando FasterFy ha terminado de arrancar.
 		 *

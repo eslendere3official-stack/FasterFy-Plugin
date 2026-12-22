@@ -97,10 +97,11 @@ final class SvgSanitizer implements Processor {
 	 * @return string SVG limpio, o cadena vacía si es inválido.
 	 */
 	private function sanitize( string $svg ): string {
-		// Elimina la declaración de DOCTYPE (previene XXE).
-		$svg = preg_replace( '/<!DOCTYPE[^>]*>/i', '', $svg ) ?? $svg;
-		// Elimina comentarios.
-		$svg = preg_replace( '/<!--.*?-->/s', '', $svg ) ?? $svg;
+		// Elimina comentarios y la declaración de DOCTYPE (previene XXE).
+		$svg = $this->strip_doctype( preg_replace( '/<!--.*?-->/s', '', $svg ) ?? '' );
+		if ( '' === $svg ) {
+			return '';
+		}
 
 		$prev = libxml_use_internal_errors( true );
 		$prev_entity_loader = null;
@@ -112,9 +113,9 @@ final class SvgSanitizer implements Processor {
 		$dom->preserveWhiteSpace = false;
 		$dom->formatOutput       = false;
 
-		$loaded = $dom->loadXML( $svg, LIBXML_NONET | LIBXML_NOENT | LIBXML_NOERROR | LIBXML_NOWARNING );
+		$loaded = $dom->loadXML( $svg, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING );
 
-		if ( ! $loaded ) {
+		if ( ! $loaded || ! $dom->documentElement || 'svg' !== $dom->documentElement->localName ) {
 			libxml_clear_errors();
 			libxml_use_internal_errors( $prev );
 			return '';
@@ -133,6 +134,31 @@ final class SvgSanitizer implements Processor {
 
 		// Cabecera XML mínima.
 		return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . trim( $output );
+	}
+
+	/**
+	 * Quita el DOCTYPE. Illustrator declara en él entidades para los espacios de
+	 * nombres (&ns_svg;), así que las literales se sustituyen antes por su valor.
+	 * Las externas o anidadas no: el XML quedará inválido y se rechazará.
+	 *
+	 * @param string $svg Contenido XML.
+	 * @return string Cadena vacía si no se puede tratar.
+	 */
+	private function strip_doctype( string $svg ): string {
+		$pattern = '/<!DOCTYPE[^>\[]*(?:\[((?:[^\]"\']++|"[^"]*+"|\'[^\']*+\')*+)\])?\s*>/i';
+		if ( ! preg_match( $pattern, $svg, $m ) ) {
+			return PREG_NO_ERROR === preg_last_error() ? $svg : '';
+		}
+		$svg = (string) preg_replace( $pattern, '', $svg, 1 );
+
+		if ( ! empty( $m[1] ) && preg_match_all( '/<!ENTITY\s+([\w.\-]+)\s+(?:"([^"&%<]{0,300})"|\'([^\'&%<]{0,300})\')\s*>/', $m[1], $found, PREG_SET_ORDER ) ) {
+			$entities = [];
+			foreach ( array_slice( $found, 0, 50 ) as $entity ) {
+				$entities[ '&' . $entity[1] . ';' ] = esc_attr( $entity[2] . ( $entity[3] ?? '' ) );
+			}
+			$svg = strtr( $svg, $entities );
+		}
+		return $svg;
 	}
 
 	/**
@@ -175,18 +201,21 @@ final class SvgSanitizer implements Processor {
 			$to_remove = [];
 			foreach ( iterator_to_array( $node->attributes ) as $attr ) {
 				$name  = strtolower( $attr->nodeName );
-				$value = strtolower( trim( (string) $attr->nodeValue ) );
+				$local = strtolower( $attr->localName );
+				// Los navegadores ignoran espacios y controles dentro del esquema.
+				$value = strtolower( (string) preg_replace( '/[\x00-\x20]+/', '', (string) $attr->nodeValue ) );
 
 				// Manejadores de eventos (onclick, onload...).
-				if ( str_starts_with( $name, 'on' ) ) {
+				if ( str_starts_with( $local, 'on' ) ) {
 					$to_remove[] = $attr->nodeName;
 					continue;
 				}
-				// URLs peligrosas en href/xlink:href/src.
-				if ( in_array( $name, [ 'href', 'xlink:href', 'src' ], true ) ) {
-					if ( str_starts_with( $value, 'javascript:' ) || str_starts_with( $value, 'data:text/html' ) ) {
-						$to_remove[] = $attr->nodeName;
-					}
+				// En enlaces solo se admiten rutas, http(s), mailto/tel e imágenes incrustadas.
+				if ( in_array( $local, [ 'href', 'src' ], true )
+					&& preg_match( '/^[a-z][a-z0-9+.\-]*:/', $value )
+					&& ! preg_match( '#^(https?:|mailto:|tel:|data:image/(png|jpe?g|gif|webp|avif)[;,])#', $value ) ) {
+					$to_remove[] = $attr->nodeName;
+					continue;
 				}
 				// Atributos de software de diseño.
 				if ( str_starts_with( $name, 'sodipodi:' ) || str_starts_with( $name, 'inkscape:' ) ) {
