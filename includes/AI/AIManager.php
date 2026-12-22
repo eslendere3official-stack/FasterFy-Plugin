@@ -15,7 +15,6 @@ use FasterFy\AI\Contracts\AIProvider;
 use FasterFy\Contracts\Bootable;
 use FasterFy\Logger;
 use FasterFy\Media\BackupManager;
-use FasterFy\Processors\SemanticRenamer;
 use FasterFy\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -28,7 +27,6 @@ final class AIManager implements Bootable {
 	private Settings $settings;
 	private Logger $logger;
 	private ?AIProvider $provider = null;
-	private ?Moderation $moderation = null;
 
 	/**
 	 * Constructor.
@@ -67,18 +65,6 @@ final class AIManager implements Bootable {
 			$this->provider = apply_filters( 'fasterfy_ai_provider', $this->provider, $this->settings );
 		}
 		return $this->provider;
-	}
-
-	/**
-	 * Instancia perezosa de la moderación.
-	 *
-	 * @return Moderation
-	 */
-	public function moderation(): Moderation {
-		if ( null === $this->moderation ) {
-			$this->moderation = new Moderation( $this->settings );
-		}
-		return $this->moderation;
 	}
 
 	/**
@@ -121,13 +107,18 @@ final class AIManager implements Bootable {
 			return $fail;
 		}
 
-		// 1) Moderación previa: protege las cuentas de API corporativas.
-		$verdict = $this->moderation()->evaluate( $file );
-		if ( ! $verdict['safe'] && (bool) $this->settings->get( 'moderation.block_generative', true ) ) {
+		/**
+		 * Permite revisar la imagen antes de enviarla a la IA. Si el veredicto
+		 * incluye 'safe' => false, la imagen no se envía.
+		 *
+		 * @param array|null $verdict    Veredicto (safe, score, categories) o null.
+		 * @param string     $image_path Ruta de la imagen.
+		 */
+		$verdict = apply_filters( 'fasterfy_moderation_verdict', null, $file );
+		if ( is_array( $verdict ) && isset( $verdict['safe'] ) && ! $verdict['safe'] ) {
 			return $this->handle_blocked( $attachment_id, $verdict );
 		}
 
-		// 2) Análisis de visión.
 		$context = [
 			'language'       => $this->settings->get( 'ai.language', 'en' ),
 			'alt_max_length' => $this->settings->get( 'ai.alt_max_length', 125 ),
@@ -169,7 +160,7 @@ final class AIManager implements Bootable {
 			return $fail;
 		}
 
-		// 3) Inyección nativa de metadatos SEO.
+		// Inyección nativa de metadatos SEO.
 		$before       = BackupManager::current_text( $attachment_id );
 		$injected_alt = '';
 		if ( (bool) $this->settings->get( 'ai.generate_alt', true ) && '' !== $result->alt ) {
@@ -206,13 +197,13 @@ final class AIManager implements Bootable {
 
 		BackupManager::remember_text( $attachment_id, $before );
 
-		// 4) Renombrado semántico opcional.
-		if ( (bool) $this->settings->get( 'ai.semantic_rename', false ) ) {
-			$keywords = '' !== $result->keywords ? $result->keywords : $result->alt;
-			if ( '' !== $keywords ) {
-				SemanticRenamer::rename( $attachment_id, $keywords );
-			}
-		}
+		/**
+		 * Se dispara cuando la IA ha escrito los textos de una imagen.
+		 *
+		 * @param int          $attachment_id ID.
+		 * @param VisionResult $result        Resultado del análisis.
+		 */
+		do_action( 'fasterfy_texts_applied', $attachment_id, $result );
 
 		update_post_meta( $attachment_id, '_fasterfy_ai_status', 'done' );
 		update_post_meta( $attachment_id, '_fasterfy_ai_at', current_time( 'mysql', true ) );

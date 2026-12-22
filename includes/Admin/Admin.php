@@ -12,6 +12,7 @@ namespace FasterFy\Admin;
 
 use FasterFy\Contracts\Bootable;
 use FasterFy\Core;
+use FasterFy\License;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -132,10 +133,15 @@ final class Admin implements Bootable {
 			FASTERFY_VERSION
 		);
 
+		/**
+		 * Se dispara antes de encolar el panel, para sumarle otros scripts.
+		 */
+		do_action( 'fasterfy_enqueue_panel' );
+
 		wp_enqueue_script(
 			'fasterfy-admin',
 			FASTERFY_URL . 'admin/js/fasterfy-admin.js',
-			[ 'wp-i18n' ],
+			[ 'wp-hooks', 'wp-i18n' ],
 			FASTERFY_VERSION,
 			true
 		);
@@ -155,6 +161,7 @@ final class Admin implements Bootable {
 				],
 				'adminUrl'     => esc_url_raw( admin_url() ),
 				'version'      => FASTERFY_VERSION,
+				'license'      => License::for_panel(),
 			]
 		);
 	}

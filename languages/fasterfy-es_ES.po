@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Español\n"
 "Last-Translator: FasterFy\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T14:18:10+00:00\n"
+"PO-Revision-Date: 2026-12-22T20:59:36+00:00\n"
 "POT-Creation-Date: 2026-12-22T14:18:10+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: FasterFy — Pro Media Optimizer 1.2.0\n"
@@ -33,8 +33,8 @@ msgstr "Convierte tus imágenes a WebP/AVIF, comprime PNG, sanea SVG y escribe e
 
 #. Author of the plugin
 #: fasterfy.php:9
-#: includes/Admin/Admin.php:67
 #: includes/Admin/Admin.php:68
+#: includes/Admin/Admin.php:69
 msgid "FasterFy"
 msgstr "FasterFy"
 
@@ -46,71 +46,67 @@ msgstr "Cargando panel…"
 msgid "FasterFy needs JavaScript to show the dashboard."
 msgstr "FasterFy requiere JavaScript para mostrar el panel de control."
 
+#: fasterfy.php:42
+msgid "Two copies of FasterFy are active. Deactivate the one you do not want to use."
+msgstr "Hay dos copias de FasterFy activas. Desactiva la que no quieras usar."
+
 #. translators: 1: required PHP version, 2: current PHP version
-#: fasterfy.php:85
+#: fasterfy.php:112
 #, php-format
 msgid "FasterFy needs PHP %1$s or higher. Your server runs PHP %2$s."
 msgstr "FasterFy requiere PHP %1$s o superior. Tu servidor ejecuta PHP %2$s."
 
-#: includes/Admin/Admin.php:111
+#: includes/Admin/Admin.php:112
 msgid "If you turn on text generation, FasterFy sends a copy of your images to the AI service you set up, so it can describe them. If any image shows people, mention that service here and link to its privacy policy."
 msgstr "Si activas la generación de textos, FasterFy envía una copia de tus imágenes al servicio de IA que configures, para que las describa. Si en alguna imagen aparecen personas, menciona aquí ese servicio y enlaza su política de privacidad."
 
-#: includes/Admin/Admin.php:112
+#: includes/Admin/Admin.php:113
 msgid "FasterFy does not collect data about your visitors."
 msgstr "FasterFy no recopila datos de tus visitantes."
 
-#: includes/Admin/Admin.php:170
+#: includes/Admin/Admin.php:177
 msgid "Dashboard"
 msgstr "Panel"
 
-#: includes/Admin/Admin.php:190
+#: includes/Admin/Admin.php:197
 msgid "Optimize (FasterFy)"
 msgstr "Optimizar (FasterFy)"
 
-#: includes/AI/AIManager.php:112
-#: includes/Queue/QueueManager.php:476
+#: includes/AI/AIManager.php:98
+#: includes/Queue/QueueManager.php:502
 msgid "AI is not turned on."
 msgstr "La IA no está habilitada."
 
-#: includes/AI/AIManager.php:120
+#: includes/AI/AIManager.php:106
 #: includes/Processors/ProcessorFactory.php:108
 msgid "The image file was not found."
 msgstr "No se encontró el archivo del adjunto."
 
 #. translators: %s: message
-#: includes/AI/AIManager.php:148
+#: includes/AI/AIManager.php:139
 #, php-format
 msgid "AI postponed (it will be retried): %s"
 msgstr "IA pospuesta (reintentable): %s"
 
 #. translators: %s: alt text
-#: includes/AI/AIManager.php:221
+#: includes/AI/AIManager.php:212
 #, php-format
 msgid "AI applied: alt=\"%s\"."
 msgstr "IA aplicada: alt=\"%s\"."
 
-#: includes/AI/AIManager.php:233
+#: includes/AI/AIManager.php:224
 msgid "AI texts applied."
 msgstr "Metadatos de IA aplicados."
 
 #. translators: %s: score
-#: includes/AI/AIManager.php:262
+#: includes/AI/AIManager.php:253
 #, php-format
 msgid "Image blocked by moderation (score %s). Generative AI was skipped."
 msgstr "Activo bloqueado por moderación (score %s). Se omitió la IA generativa."
 
-#: includes/AI/AIManager.php:274
+#: includes/AI/AIManager.php:265
 msgid "Sensitive content: the image was optimized, but generative AI was skipped."
 msgstr "Contenido sensible: optimización técnica aplicada, IA generativa omitida."
-
-#: includes/AI/Moderation.php:81
-msgid "Moderation not checked (no service available)."
-msgstr "Moderación no verificada (sin servicio disponible)."
-
-#: includes/AI/Moderation.php:147
-msgid "Content marked as sensitive by moderation."
-msgstr "Contenido marcado como sensible por la moderación."
 
 #: includes/AI/OpenAIProvider.php:56
 msgid "No API key has been set."
@@ -189,6 +185,10 @@ msgstr "Falló la restauración del archivo original."
 #: includes/Media/BackupManager.php:282
 msgid "Image restored to its original state."
 msgstr "Adjunto restaurado a su estado original."
+
+#: includes/Pro/Moderation.php:128
+msgid "Content marked as sensitive by moderation."
+msgstr "Contenido marcado como sensible por la moderación."
 
 #: includes/Processors/JpegProcessor.php:50
 msgid "The JPEG file cannot be read."
@@ -273,1950 +273,1961 @@ msgid "Resuming background processing (watchdog)."
 msgstr "Reanudando procesamiento en segundo plano (watchdog)."
 
 #. translators: 1: total, 2: mode
-#: includes/Queue/QueueManager.php:265
+#: includes/Queue/QueueManager.php:297
 #, php-format
 msgid "Queue started: %1$d images pending (mode: %2$s)."
 msgstr "Cola iniciada: %1$d activos pendientes (modo: %2$s)."
 
-#: includes/Queue/QueueManager.php:471
-#: admin/js/fasterfy-admin.js:1780
-msgid "Queue paused: you have run out of credits."
-msgstr "Cola pausada: cuota de créditos agotada."
+#: includes/Queue/QueueManager.php:498
+msgid "This action is no longer available."
+msgstr "Esta acción ya no está disponible."
 
-#: includes/Queue/QueueManager.php:580
+#: includes/Queue/QueueManager.php:606
 msgid "Text generation paused: the AI provider keeps limiting requests (the quota may be used up)."
 msgstr "Generación de textos pausada: el proveedor de IA está limitando las peticiones de forma sostenida (posible cuota agotada)."
 
-#: includes/Queue/QueueManager.php:589
+#: includes/Queue/QueueManager.php:615
 msgid "The AI provider is limiting requests (the daily quota of the free plan may be used up). Text generation has been paused. You can resume later, raise the pause between batches or use a paid API."
 msgstr "El proveedor de IA está limitando las peticiones (posible cuota diaria agotada en el plan gratuito). Se pausó la generación de textos. Puedes reanudar más tarde, subir el intervalo entre lotes o usar una API de pago."
 
 #. translators: %s: error message
-#: includes/Queue/QueueManager.php:615
+#: includes/Queue/QueueManager.php:641
 #, php-format
 msgid "Unexpected error while processing the image: %s"
 msgstr "Excepción procesando adjunto: %s"
 
-#: includes/Queue/QueueManager.php:651
+#: includes/Queue/QueueManager.php:677
 msgid "The image could not be restored (no backup available)."
 msgstr "No se pudo revertir (sin respaldo disponible)."
 
-#: includes/Queue/QueueManager.php:695
-#: includes/Queue/QueueManager.php:729
+#: includes/Queue/QueueManager.php:721
+#: includes/Queue/QueueManager.php:759
 msgid "The backup could not be created; the image has not been changed."
 msgstr "No se pudo crear el respaldo; la imagen no se ha modificado."
 
-#: includes/Queue/QueueManager.php:759
-#: includes/Rest/RestController.php:415
+#: includes/Queue/QueueManager.php:788
+#: includes/Rest/RestController.php:416
 msgid "This image is being processed. Try again in a few seconds."
 msgstr "La imagen se está procesando. Inténtalo en unos segundos."
 
-#: includes/Rest/RestController.php:184
-#: includes/Rest/RestController.php:275
-#: includes/Rest/RestController.php:303
-#: includes/Rest/RestController.php:374
+#: includes/Rest/RestController.php:182
+#: includes/Rest/RestController.php:273
+#: includes/Rest/RestController.php:301
+#: includes/Rest/RestController.php:375
 msgid "Invalid image."
 msgstr "Adjunto inválido."
 
-#: includes/Rest/RestController.php:417
+#: includes/Rest/RestController.php:321
+msgid "This action is not available."
+msgstr "Esta acción no está disponible."
+
+#: includes/Rest/RestController.php:418
 msgid "The image could not be processed."
 msgstr "No se pudo procesar la imagen."
 
-#: includes/Rest/RestController.php:483
+#: includes/Rest/RestController.php:484
 msgid "AI is turned on in the settings."
 msgstr "La IA está habilitada en la configuración."
 
-#: includes/Rest/RestController.php:484
+#: includes/Rest/RestController.php:485
 msgid "AI is turned OFF. Turn it on in SEO & Texts."
 msgstr "La IA está DESACTIVADA. Actívala en SEO & Textos."
 
-#: includes/Rest/RestController.php:493
+#: includes/Rest/RestController.php:494
 msgid "An API key is saved (encrypted)."
 msgstr "Hay una API Key configurada (cifrada)."
 
-#: includes/Rest/RestController.php:494
+#: includes/Rest/RestController.php:495
 msgid "There is NO API key. Paste yours in SEO & Texts."
 msgstr "NO hay API Key. Pega la tuya en SEO & Textos."
 
 #. translators: %s: URL
-#: includes/Rest/RestController.php:503
+#: includes/Rest/RestController.php:504
 #, php-format
 msgid "Base URL: %s"
 msgstr "URL base configurada: %s"
 
-#: includes/Rest/RestController.php:504
+#: includes/Rest/RestController.php:505
 msgid "Empty base URL (the OpenAI default will be used)."
 msgstr "URL base vacía (se usará el predeterminado de OpenAI)."
 
 #. translators: %s: model name
-#: includes/Rest/RestController.php:513
+#: includes/Rest/RestController.php:514
 #, php-format
 msgid "Vision model: %s"
 msgstr "Modelo de visión: %s"
 
-#: includes/Rest/RestController.php:514
+#: includes/Rest/RestController.php:515
 msgid "Empty model (the default will be used)."
 msgstr "Modelo vacío (usa el predeterminado)."
 
 #. translators: %s: language code
-#: includes/Rest/RestController.php:521
+#: includes/Rest/RestController.php:522
 #, php-format
 msgid "Language for the texts: %s"
 msgstr "Idioma para generación de texto: %s"
 
 #. translators: %.2f: temperature
-#: includes/Rest/RestController.php:530
+#: includes/Rest/RestController.php:531
 #, php-format
 msgid "Temperature: %.2f (good for factual descriptions)."
 msgstr "Temperatura: %.2f (óptimo para descripciones factuales)."
 
 #. translators: %.2f: temperature
-#: includes/Rest/RestController.php:531
+#: includes/Rest/RestController.php:532
 #, php-format
 msgid "Temperature: %.2f (high, it may make things up)."
 msgstr "Temperatura: %.2f (alta, puede causar alucinaciones)."
 
-#: includes/Rest/RestController.php:547
+#: includes/Rest/RestController.php:548
 msgid "\"Write alt text\" is turned on."
 msgstr "Al menos \"Generar Alt Text\" está habilitado."
 
-#: includes/Rest/RestController.php:548
+#: includes/Rest/RestController.php:549
 msgid "WARNING: \"Write alt text\" is turned off. Nothing will be written."
 msgstr "ADVERTENCIA: \"Generar Alt Text\" está deshabilitado. No se generará nada."
 
-#: includes/Rest/RestController.php:559
+#: includes/Rest/RestController.php:560
 msgid "Moderation is on (images are checked before being sent to the AI)."
 msgstr "Moderación habilitada (se revisará contenido sensible antes de enviar a IA)."
 
-#: includes/Rest/RestController.php:560
+#: includes/Rest/RestController.php:561
 msgid "Moderation is off."
 msgstr "Moderación deshabilitada."
 
-#: includes/Rest/RestController.php:568
+#: includes/Rest/RestController.php:569
 msgid "✅ The basic settings are complete. Test the connection with GET /diagnostic/ai/connection"
 msgstr "✅ Configuración básica completa. Prueba la conexión con GET /diagnostic/ai/connection"
 
-#: includes/Rest/RestController.php:569
+#: includes/Rest/RestController.php:570
 msgid "❌ The settings are incomplete. Check the errors above."
 msgstr "❌ Configuración incompleta. Revisa los errores arriba."
 
-#: includes/Rest/RestController.php:588
+#: includes/Rest/RestController.php:589
 msgid "AI is not turned on or has no API key."
 msgstr "La IA no está habilitada o no tiene API Key configurada."
 
-#: includes/Rest/RestController.php:603
+#: includes/Rest/RestController.php:604
 msgid "GET /models (list of available models)"
 msgstr "GET /models (lista de modelos disponibles)"
 
+#: admin/js/fasterfy-admin.js:103
+msgid "FasterFy Free"
+msgstr "FasterFy gratuito"
+
 #. translators: %s: seconds
-#: admin/js/fasterfy-admin.js:145
+#: admin/js/fasterfy-admin.js:163
 #, js-format
 msgid "%s s ago"
 msgstr "hace %s s"
 
 #. translators: %s: minutes
-#: admin/js/fasterfy-admin.js:147
+#: admin/js/fasterfy-admin.js:165
 #, js-format
 msgid "%s min ago"
 msgstr "hace %s min"
 
 #. translators: %s: hours
-#: admin/js/fasterfy-admin.js:149
+#: admin/js/fasterfy-admin.js:167
 #, js-format
 msgid "%s h ago"
 msgstr "hace %s h"
 
-#: admin/js/fasterfy-admin.js:165
+#: admin/js/fasterfy-admin.js:183
 msgid "No notifications yet."
 msgstr "No hay notificaciones todavía."
 
-#: admin/js/fasterfy-admin.js:167
-#: admin/js/fasterfy-admin.js:276
+#: admin/js/fasterfy-admin.js:185
+#: admin/js/fasterfy-admin.js:287
 msgid "Notifications"
 msgstr "Notificaciones"
 
-#: admin/js/fasterfy-admin.js:168
-#: admin/js/fasterfy-admin.js:727
+#: admin/js/fasterfy-admin.js:186
+#: admin/js/fasterfy-admin.js:734
 msgid "Clear"
 msgstr "Limpiar"
 
-#: admin/js/fasterfy-admin.js:192
-#: admin/js/fasterfy-admin.js:392
+#: admin/js/fasterfy-admin.js:210
+#: admin/js/fasterfy-admin.js:402
 msgid "Overview"
 msgstr "Resumen"
 
-#: admin/js/fasterfy-admin.js:193
-#: admin/js/fasterfy-admin.js:566
+#: admin/js/fasterfy-admin.js:211
+#: admin/js/fasterfy-admin.js:576
 msgid "Library"
 msgstr "Biblioteca"
 
-#: admin/js/fasterfy-admin.js:194
-#: admin/js/fasterfy-admin.js:1008
+#: admin/js/fasterfy-admin.js:212
+#: admin/js/fasterfy-admin.js:1015
 msgid "Performance"
 msgstr "Rendimiento"
 
-#: admin/js/fasterfy-admin.js:195
-#: admin/js/fasterfy-admin.js:1169
+#: admin/js/fasterfy-admin.js:213
+#: admin/js/fasterfy-admin.js:1161
 msgid "SEO & Texts"
 msgstr "SEO & Textos"
 
-#: admin/js/fasterfy-admin.js:196
-#: admin/js/fasterfy-admin.js:1285
+#: admin/js/fasterfy-admin.js:214
+#: admin/js/fasterfy-admin.js:1263
 msgid "Settings"
 msgstr "Ajustes"
 
-#: admin/js/fasterfy-admin.js:197
-#: admin/js/fasterfy-admin.js:1490
-#: admin/js/fasterfy-admin.js:1506
+#: admin/js/fasterfy-admin.js:215
+#: admin/js/fasterfy-admin.js:1457
+#: admin/js/fasterfy-admin.js:1473
 msgid "Logs"
 msgstr "Registros"
 
-#: admin/js/fasterfy-admin.js:198
-#: admin/js/fasterfy-admin.js:1443
+#: admin/js/fasterfy-admin.js:216
+#: admin/js/fasterfy-admin.js:1410
 msgid "Help"
 msgstr "Ayuda"
 
 #. translators: %s: plugin version
-#: admin/js/fasterfy-admin.js:241
+#: admin/js/fasterfy-admin.js:252
 #, js-format
 msgid "Version <b>%s</b>"
 msgstr "Versión <b>%s</b>"
 
-#: admin/js/fasterfy-admin.js:242
-msgid "Pro mode: full control."
-msgstr "Modo Pro: control total."
+#: admin/js/fasterfy-admin.js:253
+msgid "Advanced interface: full control."
+msgstr "Interfaz avanzada: control completo."
 
-#: admin/js/fasterfy-admin.js:242
-msgid "Lite mode: everything in one click."
-msgstr "Modo Lite: todo en un clic."
+#: admin/js/fasterfy-admin.js:253
+msgid "Simple interface: everything in one click."
+msgstr "Interfaz simple: todo en un clic."
 
-#: admin/js/fasterfy-admin.js:279
+#: admin/js/fasterfy-admin.js:290
 msgid "Switch theme"
 msgstr "Cambiar tema"
 
-#: admin/js/fasterfy-admin.js:289
+#: admin/js/fasterfy-admin.js:300
 msgid "Your account"
 msgstr "Tu cuenta"
 
-#: admin/js/fasterfy-admin.js:291
+#: admin/js/fasterfy-admin.js:302
 msgid "Account"
 msgstr "Cuenta"
 
-#: admin/js/fasterfy-admin.js:308
+#: admin/js/fasterfy-admin.js:302
+msgid "Free"
+msgstr "Gratis"
+
+#: admin/js/fasterfy-admin.js:319
 msgid "Your FasterFy account"
 msgstr "Tu cuenta FasterFy"
 
-#. translators: %s: plan name
-#: admin/js/fasterfy-admin.js:309
-#, js-format
-msgid "%s plan"
-msgstr "Plan %s"
+#: admin/js/fasterfy-admin.js:325
+#: admin/js/fasterfy-admin.js:1300
+msgid "Interface"
+msgstr "Interfaz"
 
-#: admin/js/fasterfy-admin.js:315
-msgid "Interface mode"
-msgstr "Modo de la interfaz"
+#: admin/js/fasterfy-admin.js:327
+#: admin/js/fasterfy-admin.js:1300
+msgid "Simple"
+msgstr "Simple"
 
-#: admin/js/fasterfy-admin.js:320
+#: admin/js/fasterfy-admin.js:328
+#: admin/js/fasterfy-admin.js:1300
+msgctxt "interface"
+msgid "Advanced"
+msgstr "Avanzada"
+
+#: admin/js/fasterfy-admin.js:330
 msgid "Shows advanced settings, logs and separate actions."
 msgstr "Muestra ajustes avanzados, registros y acciones granulares."
 
-#: admin/js/fasterfy-admin.js:320
+#: admin/js/fasterfy-admin.js:330
 msgid "Hides the technical side: optimize your whole library in one click."
 msgstr "Oculta lo técnico: optimiza toda la biblioteca en un clic."
 
-#: admin/js/fasterfy-admin.js:322
+#: admin/js/fasterfy-admin.js:332
 msgid "Settings and plan"
 msgstr "Ajustes y plan"
 
-#: admin/js/fasterfy-admin.js:323
+#: admin/js/fasterfy-admin.js:333
 msgid "Help center"
 msgstr "Centro de ayuda"
 
-#: admin/js/fasterfy-admin.js:378
+#: admin/js/fasterfy-admin.js:388
 msgid "Changes apply from the next run onwards."
 msgstr "Los cambios se aplican a partir del próximo procesamiento."
 
-#: admin/js/fasterfy-admin.js:379
+#: admin/js/fasterfy-admin.js:389
 msgid "Save changes"
 msgstr "Guardar cambios"
 
-#: admin/js/fasterfy-admin.js:384
+#: admin/js/fasterfy-admin.js:394
 msgid "Idle"
 msgstr "Inactiva"
 
-#: admin/js/fasterfy-admin.js:384
-#: admin/js/fasterfy-admin.js:1852
+#: admin/js/fasterfy-admin.js:394
+#: admin/js/fasterfy-admin.js:1818
 msgid "Running"
 msgstr "Procesando"
 
-#: admin/js/fasterfy-admin.js:384
+#: admin/js/fasterfy-admin.js:394
 msgid "Paused"
 msgstr "Pausada"
 
-#: admin/js/fasterfy-admin.js:384
+#: admin/js/fasterfy-admin.js:394
 msgid "Completed"
 msgstr "Completada"
 
-#: admin/js/fasterfy-admin.js:384
-msgid "Out of credits"
-msgstr "Sin créditos"
-
-#: admin/js/fasterfy-admin.js:392
+#: admin/js/fasterfy-admin.js:402
 msgid "The current state of your library, plus quick actions."
 msgstr "Estado actual de tu biblioteca y acciones rápidas."
 
-#: admin/js/fasterfy-admin.js:393
-#: admin/js/fasterfy-admin.js:485
-#: admin/js/fasterfy-admin.js:614
-#: admin/js/fasterfy-admin.js:622
+#: admin/js/fasterfy-admin.js:403
+#: admin/js/fasterfy-admin.js:495
+#: admin/js/fasterfy-admin.js:621
+#: admin/js/fasterfy-admin.js:626
 msgid "Optimize all"
 msgstr "Optimizar todo"
 
-#: admin/js/fasterfy-admin.js:395
+#: admin/js/fasterfy-admin.js:405
 msgid "Loading data…"
 msgstr "Cargando datos…"
 
-#: admin/js/fasterfy-admin.js:404
+#: admin/js/fasterfy-admin.js:414
 msgid "Up to 80% lighter"
 msgstr "Hasta 80% más livianas"
 
-#: admin/js/fasterfy-admin.js:404
+#: admin/js/fasterfy-admin.js:414
 msgid "Converts to WebP/AVIF and compresses automatically, with no visible quality loss."
 msgstr "Convierte a WebP/AVIF y comprime automáticamente, sin perder calidad visible."
 
-#: admin/js/fasterfy-admin.js:405
+#: admin/js/fasterfy-admin.js:415
 msgid "Automatic SEO texts"
 msgstr "Textos SEO automáticos"
 
-#: admin/js/fasterfy-admin.js:405
+#: admin/js/fasterfy-admin.js:415
 msgid "Writes alt text, titles and descriptions so your images rank better."
 msgstr "Genera alt text, títulos y descripciones para posicionar mejor tus imágenes."
 
-#: admin/js/fasterfy-admin.js:406
+#: admin/js/fasterfy-admin.js:416
 msgid "Bulk processing"
 msgstr "Procesamiento masivo"
 
-#: admin/js/fasterfy-admin.js:406
+#: admin/js/fasterfy-admin.js:416
 msgid "Optimizes your whole library in batches, in the background, without slowing down your site."
 msgstr "Optimiza toda tu biblioteca por lotes, en segundo plano, sin bloquear tu sitio."
 
-#: admin/js/fasterfy-admin.js:407
+#: admin/js/fasterfy-admin.js:417
 msgid "Non-destructive"
 msgstr "No destructivo"
 
-#: admin/js/fasterfy-admin.js:407
+#: admin/js/fasterfy-admin.js:417
 msgid "We keep the original: restore any image to its first version in one click."
 msgstr "Guardamos el original: revierte cualquier imagen a su versión inicial con un clic."
 
-#: admin/js/fasterfy-admin.js:462
+#: admin/js/fasterfy-admin.js:471
 msgid "Total images"
 msgstr "Activos totales"
 
-#: admin/js/fasterfy-admin.js:462
+#: admin/js/fasterfy-admin.js:471
 msgid "In your media library"
 msgstr "En la biblioteca de medios"
 
-#: admin/js/fasterfy-admin.js:463
-#: admin/js/fasterfy-admin.js:570
-#: admin/js/fasterfy-admin.js:1034
-#: admin/js/fasterfy-admin.js:1042
-#: admin/js/fasterfy-admin.js:1354
+#: admin/js/fasterfy-admin.js:472
+#: admin/js/fasterfy-admin.js:580
+#: admin/js/fasterfy-admin.js:1041
+#: admin/js/fasterfy-admin.js:1049
+#: admin/js/fasterfy-admin.js:1329
 msgid "Optimized images"
 msgstr "Imágenes optimizadas"
 
 #. translators: %s: percentage
-#: admin/js/fasterfy-admin.js:463
+#: admin/js/fasterfy-admin.js:472
 #, js-format
 msgid "%s%% of the total"
 msgstr "%s%% del total"
 
-#: admin/js/fasterfy-admin.js:464
-#: admin/js/fasterfy-admin.js:570
-#: admin/js/fasterfy-admin.js:1043
+#: admin/js/fasterfy-admin.js:473
+#: admin/js/fasterfy-admin.js:580
+#: admin/js/fasterfy-admin.js:1050
 msgid "Not optimized"
 msgstr "Sin optimizar"
 
-#: admin/js/fasterfy-admin.js:464
+#: admin/js/fasterfy-admin.js:473
 msgid "Ready to process"
 msgstr "Listos para procesar"
 
-#: admin/js/fasterfy-admin.js:466
+#: admin/js/fasterfy-admin.js:475
 msgid "Without SEO text"
 msgstr "Sin texto SEO"
 
-#: admin/js/fasterfy-admin.js:466
+#: admin/js/fasterfy-admin.js:475
 msgid "Waiting for text"
 msgstr "Pendientes de texto"
 
-#: admin/js/fasterfy-admin.js:467
-#: admin/js/fasterfy-admin.js:1033
+#: admin/js/fasterfy-admin.js:476
+#: admin/js/fasterfy-admin.js:1040
 msgid "Space saved"
 msgstr "Espacio ahorrado"
 
-#: admin/js/fasterfy-admin.js:467
+#: admin/js/fasterfy-admin.js:476
 msgid "All-time total"
 msgstr "Acumulado histórico"
 
-#: admin/js/fasterfy-admin.js:470
+#: admin/js/fasterfy-admin.js:479
 msgid "Processing status"
 msgstr "Estado del procesamiento"
 
-#: admin/js/fasterfy-admin.js:471
+#: admin/js/fasterfy-admin.js:480
 msgid "Live queue progress. It keeps running in the background even if you close this tab."
 msgstr "Progreso en vivo de la cola. Continúa en segundo plano aunque cierres la pestaña."
 
-#: admin/js/fasterfy-admin.js:485
+#: admin/js/fasterfy-admin.js:495
 msgid "Optimize + texts"
 msgstr "Optimizar + textos"
 
-#: admin/js/fasterfy-admin.js:486
-msgid "Write texts"
-msgstr "Generar textos"
-
-#: admin/js/fasterfy-admin.js:487
-#: admin/js/fasterfy-admin.js:1359
+#: admin/js/fasterfy-admin.js:497
+#: admin/js/fasterfy-admin.js:1334
 msgid "Go to the library"
 msgstr "Ir a la biblioteca"
 
-#: admin/js/fasterfy-admin.js:488
-#: admin/js/fasterfy-admin.js:615
-#: admin/js/fasterfy-admin.js:627
+#: admin/js/fasterfy-admin.js:498
+#: admin/js/fasterfy-admin.js:630
 msgid "Restore all"
 msgstr "Revertir todo"
 
-#: admin/js/fasterfy-admin.js:490
+#: admin/js/fasterfy-admin.js:500
 msgid "Quick actions"
 msgstr "Acciones rápidas"
 
-#: admin/js/fasterfy-admin.js:490
+#: admin/js/fasterfy-admin.js:500
 msgid "Process your whole library. Progress is shown above."
 msgstr "Lanza el procesamiento de toda la biblioteca. El progreso aparece arriba."
 
-#: admin/js/fasterfy-admin.js:510
+#: admin/js/fasterfy-admin.js:520
 msgid "Pause"
 msgstr "Pausar"
 
-#: admin/js/fasterfy-admin.js:511
-#: admin/js/fasterfy-admin.js:514
+#: admin/js/fasterfy-admin.js:521
+#: admin/js/fasterfy-admin.js:524
 msgid "Stop"
 msgstr "Detener"
 
-#: admin/js/fasterfy-admin.js:513
+#: admin/js/fasterfy-admin.js:523
 msgid "Resume"
 msgstr "Reanudar"
 
-#: admin/js/fasterfy-admin.js:516
+#: admin/js/fasterfy-admin.js:526
 msgid "Start"
 msgstr "Iniciar"
 
 #. translators: %s: seconds left
-#: admin/js/fasterfy-admin.js:520
+#: admin/js/fasterfy-admin.js:530
 #, js-format
 msgid "Slowed down to your AI provider's limit. Resuming in %s…"
 msgstr "Ritmo ajustado al límite de tu proveedor de IA. Se reanuda en %s…"
 
-#: admin/js/fasterfy-admin.js:520
+#: admin/js/fasterfy-admin.js:530
 msgid "It continues on its own."
 msgstr "El proceso continúa solo."
 
-#: admin/js/fasterfy-admin.js:526
+#: admin/js/fasterfy-admin.js:536
 msgid "Processed"
 msgstr "Procesados"
 
-#: admin/js/fasterfy-admin.js:527
+#: admin/js/fasterfy-admin.js:537
 msgid "Successful"
 msgstr "Con éxito"
 
-#: admin/js/fasterfy-admin.js:528
+#: admin/js/fasterfy-admin.js:538
 msgid "Skipped"
 msgstr "Omitidos"
 
-#: admin/js/fasterfy-admin.js:529
+#: admin/js/fasterfy-admin.js:539
 msgid "Errors"
 msgstr "Errores"
 
 #. translators: %s: queue engine name
-#: admin/js/fasterfy-admin.js:532
+#: admin/js/fasterfy-admin.js:542
 #, js-format
 msgid "Engine: %s"
 msgstr "Motor: %s"
 
-#: admin/js/fasterfy-admin.js:537
+#: admin/js/fasterfy-admin.js:547
 msgid "PNG (compression)"
 msgstr "PNG (compresión)"
 
-#: admin/js/fasterfy-admin.js:537
+#: admin/js/fasterfy-admin.js:547
 msgid "SVG (sanitized)"
 msgstr "SVG (sanitizado)"
 
-#: admin/js/fasterfy-admin.js:542
+#: admin/js/fasterfy-admin.js:552
 msgid "No images."
 msgstr "Sin activos."
 
-#: admin/js/fasterfy-admin.js:551
+#: admin/js/fasterfy-admin.js:561
 msgid "Server capabilities"
 msgstr "Capacidades del servidor"
 
-#: admin/js/fasterfy-admin.js:551
+#: admin/js/fasterfy-admin.js:561
 msgid "Image engines and formats available on your hosting."
 msgstr "Motores y formatos disponibles en tu hosting."
 
-#: admin/js/fasterfy-admin.js:555
+#: admin/js/fasterfy-admin.js:565
 msgid "PNG quantization"
 msgstr "Cuantización PNG"
 
 #. translators: %s: queue engine name
-#: admin/js/fasterfy-admin.js:558
+#: admin/js/fasterfy-admin.js:568
 #, js-format
 msgid "Queue engine: <b>%s</b>"
 msgstr "Motor de cola: <b>%s</b>"
 
-#: admin/js/fasterfy-admin.js:566
+#: admin/js/fasterfy-admin.js:576
 msgid "Optimize the images you already have, one by one or all at once."
 msgstr "Optimiza las imágenes que ya tienes, una a una o todas a la vez."
 
-#: admin/js/fasterfy-admin.js:570
+#: admin/js/fasterfy-admin.js:580
 msgid "All"
 msgstr "Todos"
 
-#: admin/js/fasterfy-admin.js:572
+#: admin/js/fasterfy-admin.js:582
 msgid "With SEO text"
 msgstr "Con texto SEO"
 
-#: admin/js/fasterfy-admin.js:572
+#: admin/js/fasterfy-admin.js:582
 msgid "Without text"
 msgstr "Sin texto"
 
-#: admin/js/fasterfy-admin.js:572
+#: admin/js/fasterfy-admin.js:582
 msgid "Text failed"
 msgstr "Texto con error"
 
-#: admin/js/fasterfy-admin.js:576
+#: admin/js/fasterfy-admin.js:586
 msgid "List"
 msgstr "Lista"
 
-#: admin/js/fasterfy-admin.js:577
+#: admin/js/fasterfy-admin.js:587
 msgid "Grid"
 msgstr "Cuadrícula"
 
-#: admin/js/fasterfy-admin.js:581
+#: admin/js/fasterfy-admin.js:591
 msgid "Search by name…"
 msgstr "Buscar por nombre…"
 
-#: admin/js/fasterfy-admin.js:583
+#: admin/js/fasterfy-admin.js:593
 msgid "Show"
 msgstr "Mostrar"
 
-#: admin/js/fasterfy-admin.js:584
+#: admin/js/fasterfy-admin.js:594
 msgid "Only show recently uploaded images"
 msgstr "Mostrar solo imágenes subidas recientemente"
 
-#: admin/js/fasterfy-admin.js:585
+#: admin/js/fasterfy-admin.js:595
 msgid "All dates"
 msgstr "Todas las fechas"
 
-#: admin/js/fasterfy-admin.js:585
+#: admin/js/fasterfy-admin.js:595
 msgid "Uploaded today (24 h)"
 msgstr "Subidas hoy (24 h)"
 
-#: admin/js/fasterfy-admin.js:586
+#: admin/js/fasterfy-admin.js:596
 msgid "Last 7 days"
 msgstr "Últimos 7 días"
 
-#: admin/js/fasterfy-admin.js:586
+#: admin/js/fasterfy-admin.js:596
 msgid "Last 30 days"
 msgstr "Últimos 30 días"
 
-#: admin/js/fasterfy-admin.js:589
+#: admin/js/fasterfy-admin.js:599
 msgid "Sort by"
 msgstr "Ordenar"
 
-#: admin/js/fasterfy-admin.js:591
+#: admin/js/fasterfy-admin.js:601
 msgid "Newest first"
 msgstr "Últimas añadidas"
 
-#: admin/js/fasterfy-admin.js:591
+#: admin/js/fasterfy-admin.js:601
 msgid "Oldest first"
 msgstr "Más antiguas"
 
-#: admin/js/fasterfy-admin.js:592
+#: admin/js/fasterfy-admin.js:602
 msgid "Biggest savings"
 msgstr "Mayor ahorro"
 
-#: admin/js/fasterfy-admin.js:592
+#: admin/js/fasterfy-admin.js:602
 msgid "Name (A-Z)"
 msgstr "Nombre (A-Z)"
 
-#: admin/js/fasterfy-admin.js:592
+#: admin/js/fasterfy-admin.js:602
 msgid "File type"
 msgstr "Tipo de archivo"
 
-#: admin/js/fasterfy-admin.js:614
+#: admin/js/fasterfy-admin.js:621
 msgid "Optimize all + texts"
 msgstr "Optimizar todo + textos"
 
-#: admin/js/fasterfy-admin.js:617
-msgid "Simple mode: one click optimizes your whole library and writes the SEO texts."
-msgstr "Modo simple: un clic optimiza toda tu biblioteca y genera los textos SEO."
-
-#: admin/js/fasterfy-admin.js:618
-msgid "Simple mode: one click optimizes your whole library."
-msgstr "Modo simple: un clic optimiza toda tu biblioteca."
-
-#: admin/js/fasterfy-admin.js:619
-msgid "It keeps running in the background even if you close this tab. Switch to <b>Pro</b> for separate actions and control by status."
-msgstr "El proceso continúa en segundo plano aunque cierres la pestaña. Cambia a <b>Pro</b> para acciones separadas y control por estado."
+#: admin/js/fasterfy-admin.js:623
+msgid "One click optimizes your whole library and writes the SEO texts."
+msgstr "Un clic optimiza toda tu biblioteca y escribe los textos SEO."
 
 #: admin/js/fasterfy-admin.js:624
-msgid "Write texts for all"
-msgstr "Generar textos en todo"
-
-#: admin/js/fasterfy-admin.js:625
-msgid "Retry the images whose SEO text failed"
-msgstr "Reintentar las imágenes cuyo texto SEO falló"
-
-#: admin/js/fasterfy-admin.js:625
-msgid "Retry failed"
-msgstr "Reintentar fallidas"
+msgid "One click optimizes your whole library."
+msgstr "Un clic optimiza toda tu biblioteca."
 
 #: admin/js/fasterfy-admin.js:628
-msgid "Pro mode: full control. Run each action separately on your whole library, in batches. It keeps running in the background even if you close this tab."
-msgstr "Modo Pro: control total. Aplica cada acción por separado a toda la biblioteca, por lotes. El proceso continúa en segundo plano aunque cierres la pestaña."
+msgid "Run each action separately on your whole library, in batches."
+msgstr "Ejecuta cada acción por separado sobre toda tu biblioteca, por lotes."
 
-#: admin/js/fasterfy-admin.js:634
-msgid "Bulk actions"
-msgstr "Acciones masivas"
+#: admin/js/fasterfy-admin.js:631
+msgid "It keeps running in the background even if you close this tab."
+msgstr "Sigue en segundo plano aunque cierres esta pestaña."
 
-#: admin/js/fasterfy-admin.js:640
+#: admin/js/fasterfy-admin.js:635
 msgid "Turn on text generation in the <b>SEO &amp; Texts</b> tab."
 msgstr "Activa la generación de textos en la pestaña <b>SEO &amp; Textos</b>."
 
-#: admin/js/fasterfy-admin.js:664
+#: admin/js/fasterfy-admin.js:637
+msgid "To write SEO texts, select the images below and click <b>Write SEO text</b>."
+msgstr "Para escribir los textos SEO, selecciona las imágenes de abajo y haz clic en <b>Generar texto SEO</b>."
+
+#: admin/js/fasterfy-admin.js:643
+msgid "Bulk actions"
+msgstr "Acciones masivas"
+
+#: admin/js/fasterfy-admin.js:672
 msgid "Progress (SEO texts)"
 msgstr "Progreso (textos SEO)"
 
-#: admin/js/fasterfy-admin.js:665
+#: admin/js/fasterfy-admin.js:673
 msgid "Progress (optimization + texts)"
 msgstr "Progreso (optimización + textos)"
 
-#: admin/js/fasterfy-admin.js:666
+#: admin/js/fasterfy-admin.js:674
 msgid "Progress (restoring originals)"
 msgstr "Progreso (recuperando originales)"
 
-#: admin/js/fasterfy-admin.js:667
+#: admin/js/fasterfy-admin.js:675
 msgid "Progress (optimization)"
 msgstr "Progreso (optimización)"
 
-#: admin/js/fasterfy-admin.js:673
+#: admin/js/fasterfy-admin.js:681
 msgid "Pending"
 msgstr "Pendiente"
 
-#: admin/js/fasterfy-admin.js:674
+#: admin/js/fasterfy-admin.js:682
 msgid "Optimized"
 msgstr "Optimizada"
 
-#: admin/js/fasterfy-admin.js:675
+#: admin/js/fasterfy-admin.js:683
 msgid "Error"
 msgstr "Error"
 
-#: admin/js/fasterfy-admin.js:708
-#: admin/js/fasterfy-admin.js:938
+#: admin/js/fasterfy-admin.js:716
+#: admin/js/fasterfy-admin.js:945
 msgid "Select"
 msgstr "Seleccionar"
 
-#: admin/js/fasterfy-admin.js:720
+#: admin/js/fasterfy-admin.js:727
 msgid "Select all"
 msgstr "Seleccionar todo"
 
 #. translators: %d: number of images
-#: admin/js/fasterfy-admin.js:720
+#: admin/js/fasterfy-admin.js:727
 #, js-format
 msgid "%d selected"
 msgid_plural "%d selected"
 msgstr[0] "%d elegida"
 msgstr[1] "%d elegidas"
 
-#: admin/js/fasterfy-admin.js:721
+#: admin/js/fasterfy-admin.js:728
 msgid "Click the <b>thumbnail</b> to select · click the <b>details</b> to open the image"
 msgstr "Haz clic en la <b>miniatura</b> para seleccionar · haz clic en los <b>datos</b> para abrir la ficha"
 
-#: admin/js/fasterfy-admin.js:724
-#: admin/js/fasterfy-admin.js:736
-#: admin/js/fasterfy-admin.js:888
+#: admin/js/fasterfy-admin.js:731
+#: admin/js/fasterfy-admin.js:743
+#: admin/js/fasterfy-admin.js:895
 msgid "Optimize"
 msgstr "Optimizar"
 
-#: admin/js/fasterfy-admin.js:725
-#: admin/js/fasterfy-admin.js:889
+#: admin/js/fasterfy-admin.js:732
+#: admin/js/fasterfy-admin.js:896
 msgid "Write SEO text"
 msgstr "Generar texto SEO"
 
-#: admin/js/fasterfy-admin.js:726
-#: admin/js/fasterfy-admin.js:741
-#: admin/js/fasterfy-admin.js:890
+#: admin/js/fasterfy-admin.js:733
+#: admin/js/fasterfy-admin.js:748
+#: admin/js/fasterfy-admin.js:897
 msgid "Restore"
 msgstr "Revertir"
 
-#: admin/js/fasterfy-admin.js:735
+#: admin/js/fasterfy-admin.js:742
 msgid "Details"
 msgstr "Detalles"
 
-#: admin/js/fasterfy-admin.js:738
+#: admin/js/fasterfy-admin.js:745
 msgid "SEO text"
 msgstr "Texto SEO"
 
-#: admin/js/fasterfy-admin.js:751
+#: admin/js/fasterfy-admin.js:758
 msgid "Loading image…"
 msgstr "Cargando ficha…"
 
-#: admin/js/fasterfy-admin.js:773
+#: admin/js/fasterfy-admin.js:780
 msgid "First image on this page."
 msgstr "Primera imagen de la página."
 
-#: admin/js/fasterfy-admin.js:773
+#: admin/js/fasterfy-admin.js:780
 msgid "Last image on this page."
 msgstr "Última imagen de la página."
 
-#: admin/js/fasterfy-admin.js:800
+#: admin/js/fasterfy-admin.js:807
 msgid "We convert your images to ultra-light formats (WebP/AVIF) with no visible quality loss."
 msgstr "Convertimos tus imágenes a formatos ultraligeros (WebP/AVIF) sin perder calidad visible."
 
-#: admin/js/fasterfy-admin.js:801
+#: admin/js/fasterfy-admin.js:808
 msgid "Every optimized image makes your site faster and helps you rank better on Google."
 msgstr "Cada imagen optimizada acelera tu web y mejora tu posicionamiento en Google."
 
-#: admin/js/fasterfy-admin.js:802
+#: admin/js/fasterfy-admin.js:809
 msgid "We keep the original of every image: you can undo any change in one click."
 msgstr "Guardamos el original de cada imagen: puedes revertir cualquier cambio con un clic."
 
-#: admin/js/fasterfy-admin.js:803
+#: admin/js/fasterfy-admin.js:810
 msgid "Lighter images = a better mobile experience and better Core Web Vitals."
 msgstr "Imágenes más ligeras = mejor experiencia en móvil y mejores Core Web Vitals."
 
-#: admin/js/fasterfy-admin.js:804
+#: admin/js/fasterfy-admin.js:811
 msgid "Alt texts improve accessibility and image SEO."
 msgstr "Los textos alternativos mejoran la accesibilidad y el SEO de tus imágenes."
 
-#: admin/js/fasterfy-admin.js:809
+#: admin/js/fasterfy-admin.js:816
 msgid "Writing SEO texts…"
 msgstr "Generando textos SEO…"
 
-#: admin/js/fasterfy-admin.js:810
+#: admin/js/fasterfy-admin.js:817
 msgid "Restoring images…"
 msgstr "Revirtiendo imágenes…"
 
-#: admin/js/fasterfy-admin.js:810
+#: admin/js/fasterfy-admin.js:817
 msgid "Optimizing your library…"
 msgstr "Optimizando tu biblioteca…"
 
-#: admin/js/fasterfy-admin.js:819
+#: admin/js/fasterfy-admin.js:826
 msgid "This can take a few minutes. <b>You can keep using WordPress as usual</b>, go to another page or even close this tab: it keeps running in the background."
 msgstr "Esto puede tardar unos minutos. <b>Puedes seguir usando WordPress con normalidad</b>, cambiar de página o incluso cerrar esta pestaña: el proceso continúa en segundo plano."
 
-#: admin/js/fasterfy-admin.js:821
+#: admin/js/fasterfy-admin.js:828
 msgid "Getting ready…"
 msgstr "Preparando…"
 
-#: admin/js/fasterfy-admin.js:823
+#: admin/js/fasterfy-admin.js:830
 msgid "Got it, keep going in the background"
 msgstr "Entendido, seguir en segundo plano"
 
 #. translators: 1: processed images, 2: total images
-#: admin/js/fasterfy-admin.js:847
+#: admin/js/fasterfy-admin.js:854
 #, js-format
 msgid "%1$s of %2$s processed"
 msgstr "%1$s de %2$s procesadas"
 
-#: admin/js/fasterfy-admin.js:848
+#: admin/js/fasterfy-admin.js:855
 msgid "waiting for the provider…"
 msgstr "esperando al proveedor…"
 
-#: admin/js/fasterfy-admin.js:873
-#: admin/js/fasterfy-admin.js:991
+#: admin/js/fasterfy-admin.js:880
+#: admin/js/fasterfy-admin.js:998
 msgid "Status"
 msgstr "Estado"
 
-#: admin/js/fasterfy-admin.js:874
+#: admin/js/fasterfy-admin.js:881
 msgid "Format"
 msgstr "Formato"
 
-#: admin/js/fasterfy-admin.js:875
+#: admin/js/fasterfy-admin.js:882
 msgid "Dimensions"
 msgstr "Dimensiones"
 
-#: admin/js/fasterfy-admin.js:876
+#: admin/js/fasterfy-admin.js:883
 msgid "Current size"
 msgstr "Tamaño actual"
 
-#: admin/js/fasterfy-admin.js:877
+#: admin/js/fasterfy-admin.js:884
 msgid "Original size"
 msgstr "Tamaño original"
 
-#: admin/js/fasterfy-admin.js:878
+#: admin/js/fasterfy-admin.js:885
 msgid "Optimized size"
 msgstr "Tamaño optimizado"
 
-#: admin/js/fasterfy-admin.js:879
-#: admin/js/fasterfy-admin.js:991
+#: admin/js/fasterfy-admin.js:886
+#: admin/js/fasterfy-admin.js:998
 msgid "Savings"
 msgstr "Ahorro"
 
-#: admin/js/fasterfy-admin.js:880
+#: admin/js/fasterfy-admin.js:887
 msgid "Renamed to"
 msgstr "Renombrado a"
 
-#: admin/js/fasterfy-admin.js:881
+#: admin/js/fasterfy-admin.js:888
 msgid "Optimized on"
 msgstr "Optimizado el"
 
-#: admin/js/fasterfy-admin.js:882
+#: admin/js/fasterfy-admin.js:889
 msgid "Backup"
 msgstr "Respaldo"
 
-#: admin/js/fasterfy-admin.js:882
+#: admin/js/fasterfy-admin.js:889
 msgid "Yes"
 msgstr "Sí"
 
-#: admin/js/fasterfy-admin.js:882
+#: admin/js/fasterfy-admin.js:889
 msgid "No"
 msgstr "No"
 
-#: admin/js/fasterfy-admin.js:885
+#: admin/js/fasterfy-admin.js:892
 msgid "empty"
 msgstr "vacío"
 
-#: admin/js/fasterfy-admin.js:891
+#: admin/js/fasterfy-admin.js:898
 msgid "Open in WordPress"
 msgstr "Abrir en WordPress"
 
-#: admin/js/fasterfy-admin.js:897
+#: admin/js/fasterfy-admin.js:904
 msgid "Previous (←)"
 msgstr "Anterior (←)"
 
-#: admin/js/fasterfy-admin.js:898
+#: admin/js/fasterfy-admin.js:905
 msgid "Next (→)"
 msgstr "Siguiente (→)"
 
-#: admin/js/fasterfy-admin.js:901
+#: admin/js/fasterfy-admin.js:908
 msgid "Close (Esc)"
 msgstr "Cerrar (Esc)"
 
 #. translators: %s: image ID
-#: admin/js/fasterfy-admin.js:906
+#: admin/js/fasterfy-admin.js:913
 #, js-format
 msgid "Image #%s"
 msgstr "Imagen #%s"
 
-#: admin/js/fasterfy-admin.js:908
+#: admin/js/fasterfy-admin.js:915
 msgid "Texts (SEO)"
 msgstr "Textos (SEO)"
 
-#: admin/js/fasterfy-admin.js:909
+#: admin/js/fasterfy-admin.js:916
 msgid "Alternative text (alt)"
 msgstr "Texto alternativo (alt)"
 
-#: admin/js/fasterfy-admin.js:910
+#: admin/js/fasterfy-admin.js:917
 msgid "Title"
 msgstr "Título"
 
-#: admin/js/fasterfy-admin.js:911
+#: admin/js/fasterfy-admin.js:918
 msgid "Caption"
 msgstr "Leyenda"
 
-#: admin/js/fasterfy-admin.js:912
+#: admin/js/fasterfy-admin.js:919
 msgid "Description"
 msgstr "Descripción"
 
-#: admin/js/fasterfy-admin.js:923
+#: admin/js/fasterfy-admin.js:930
 msgid "blocked"
 msgstr "bloqueado"
 
-#: admin/js/fasterfy-admin.js:935
-#: admin/js/fasterfy-admin.js:978
+#: admin/js/fasterfy-admin.js:942
+#: admin/js/fasterfy-admin.js:985
 msgid "Click to select"
 msgstr "Clic para seleccionar"
 
-#: admin/js/fasterfy-admin.js:944
-#: admin/js/fasterfy-admin.js:982
+#: admin/js/fasterfy-admin.js:951
+#: admin/js/fasterfy-admin.js:989
 msgid "no alt text"
 msgstr "sin alt text"
 
-#: admin/js/fasterfy-admin.js:945
+#: admin/js/fasterfy-admin.js:952
 msgid "Saved"
 msgstr "Ahorro"
 
-#: admin/js/fasterfy-admin.js:955
-#: admin/js/fasterfy-admin.js:1522
+#: admin/js/fasterfy-admin.js:962
+#: admin/js/fasterfy-admin.js:1489
 msgid "Loading…"
 msgstr "Cargando…"
 
-#: admin/js/fasterfy-admin.js:959
+#: admin/js/fasterfy-admin.js:966
 msgid "No images in this view."
 msgstr "No hay activos en esta vista."
 
-#: admin/js/fasterfy-admin.js:991
+#: admin/js/fasterfy-admin.js:998
 msgid "Alt text (SEO)"
 msgstr "Texto alternativo (SEO)"
 
 #. translators: 1: current page, 2: total pages
-#: admin/js/fasterfy-admin.js:999
+#: admin/js/fasterfy-admin.js:1006
 #, js-format
 msgid "Page %1$s of %2$s"
 msgstr "Página %1$s de %2$s"
 
-#: admin/js/fasterfy-admin.js:1008
+#: admin/js/fasterfy-admin.js:1015
 msgid "How FasterFy affects your site weight and Core Web Vitals (estimate)."
 msgstr "Impacto de FasterFy en el peso de tu sitio y en los Core Web Vitals (estimación)."
 
-#: admin/js/fasterfy-admin.js:1009
+#: admin/js/fasterfy-admin.js:1016
 msgid "Calculating…"
 msgstr "Calculando…"
 
-#: admin/js/fasterfy-admin.js:1033
+#: admin/js/fasterfy-admin.js:1040
 msgid "Running total"
 msgstr "Total acumulado"
 
 #. translators: %s: percentage
-#: admin/js/fasterfy-admin.js:1034
+#: admin/js/fasterfy-admin.js:1041
 #, js-format
 msgid "%s%% of your library"
 msgstr "%s%% de la biblioteca"
 
-#: admin/js/fasterfy-admin.js:1035
+#: admin/js/fasterfy-admin.js:1042
 msgid "Loading time saved (est.)"
 msgstr "Carga salvada (est.)"
 
-#: admin/js/fasterfy-admin.js:1035
+#: admin/js/fasterfy-admin.js:1042
 msgid "On a ~1.5 Mbps mobile connection"
 msgstr "Conexión móvil ~1.5 Mbps"
 
-#: admin/js/fasterfy-admin.js:1036
+#: admin/js/fasterfy-admin.js:1043
 msgid "Average savings per image"
 msgstr "Ahorro medio/imagen"
 
-#: admin/js/fasterfy-admin.js:1036
+#: admin/js/fasterfy-admin.js:1043
 msgid "Per optimized image"
 msgstr "Por activo optimizado"
 
-#: admin/js/fasterfy-admin.js:1040
+#: admin/js/fasterfy-admin.js:1047
 msgid "Optimization progress"
 msgstr "Progreso de optimización"
 
-#: admin/js/fasterfy-admin.js:1040
+#: admin/js/fasterfy-admin.js:1047
 msgid "How much of your library FasterFy has already processed."
 msgstr "Cuánto de tu biblioteca ya pasó por FasterFy."
 
-#: admin/js/fasterfy-admin.js:1044
+#: admin/js/fasterfy-admin.js:1051
 msgid "Total"
 msgstr "Total"
 
-#: admin/js/fasterfy-admin.js:1048
+#: admin/js/fasterfy-admin.js:1055
 msgid "What is in your library"
 msgstr "Composición de la biblioteca"
 
-#: admin/js/fasterfy-admin.js:1048
+#: admin/js/fasterfy-admin.js:1055
 msgid "Number of images by file type."
 msgstr "Número de activos por tipo de archivo."
 
-#: admin/js/fasterfy-admin.js:1053
+#: admin/js/fasterfy-admin.js:1060
 msgid "Before and after"
 msgstr "Comparativa antes / después"
 
-#: admin/js/fasterfy-admin.js:1053
+#: admin/js/fasterfy-admin.js:1060
 msgid "Relative weight of your images before and after optimizing."
 msgstr "Peso relativo de tus imágenes antes y después de optimizar."
 
-#: admin/js/fasterfy-admin.js:1054
+#: admin/js/fasterfy-admin.js:1061
 msgid "Before: relative image weight"
 msgstr "Antes: peso relativo de imágenes"
 
-#: admin/js/fasterfy-admin.js:1056
+#: admin/js/fasterfy-admin.js:1063
 msgid "After FasterFy"
 msgstr "Después de FasterFy"
 
-#: admin/js/fasterfy-admin.js:1059
+#: admin/js/fasterfy-admin.js:1066
 msgid "less to download"
 msgstr "menos que transferir"
 
-#: admin/js/fasterfy-admin.js:1060
+#: admin/js/fasterfy-admin.js:1067
 msgid "loading time saved"
 msgstr "tiempo de carga salvado"
 
-#: admin/js/fasterfy-admin.js:1061
+#: admin/js/fasterfy-admin.js:1068
 msgid "estimated LCP improvement"
 msgstr "mejora estimada de LCP"
 
-#: admin/js/fasterfy-admin.js:1063
+#: admin/js/fasterfy-admin.js:1070
 msgid "* Estimates based on the bytes saved. To measure your real Core Web Vitals, use Google PageSpeed Insights."
 msgstr "* Estimaciones a partir del volumen de bytes optimizados. Para medir los Core Web Vitals reales, usa Google PageSpeed Insights."
 
-#: admin/js/fasterfy-admin.js:1080
+#: admin/js/fasterfy-admin.js:1087
 msgid "optimized"
 msgstr "optimizado"
 
-#: admin/js/fasterfy-admin.js:1088
+#: admin/js/fasterfy-admin.js:1095
 msgid "No images yet."
 msgstr "Sin activos todavía."
 
-#: admin/js/fasterfy-admin.js:1116
+#: admin/js/fasterfy-admin.js:1122
 msgid "FasterFy sends the image to the AI provider you choose to write the text. Results may contain mistakes, so review them: they do not replace human judgment. FasterFy does not keep or reuse your images; how the provider uses them depends on its own terms. Remember to mention your AI provider in your privacy policy."
 msgstr "FasterFy envía la imagen al proveedor de IA que configures para generar el texto. Los resultados pueden contener errores y conviene revisarlos; no sustituyen el criterio humano. FasterFy no guarda ni reutiliza tus imágenes; el uso que haga el proveedor depende de sus condiciones. Recuerda declarar tu proveedor de IA en tu política de privacidad."
 
-#: admin/js/fasterfy-admin.js:1119
+#: admin/js/fasterfy-admin.js:1125
 msgid "Vision model"
 msgstr "Modelo multimodal"
 
-#: admin/js/fasterfy-admin.js:1121
+#: admin/js/fasterfy-admin.js:1127
 msgid "The service that \"sees\" your images and writes the texts."
 msgstr "El servicio que \"ve\" tus imágenes y redacta los textos."
 
-#: admin/js/fasterfy-admin.js:1122
+#: admin/js/fasterfy-admin.js:1128
 msgid "On"
 msgstr "Activo"
 
-#: admin/js/fasterfy-admin.js:1122
+#: admin/js/fasterfy-admin.js:1128
 msgid "Off"
 msgstr "Inactivo"
 
-#: admin/js/fasterfy-admin.js:1126
+#: admin/js/fasterfy-admin.js:1132
 msgid "Turn on text generation"
 msgstr "Activar generación de textos"
 
-#: admin/js/fasterfy-admin.js:1126
+#: admin/js/fasterfy-admin.js:1132
 msgid "Analyzes the image and writes alt text, titles and descriptions automatically."
 msgstr "Analiza la imagen y genera texto alternativo, títulos y descripciones automáticamente."
 
-#: admin/js/fasterfy-admin.js:1129
+#: admin/js/fasterfy-admin.js:1135
 msgid "AI service address"
 msgstr "Dirección del servicio de IA"
 
-#: admin/js/fasterfy-admin.js:1129
+#: admin/js/fasterfy-admin.js:1135
 msgid "Address of the AI service that writes the texts. E.g. https://api.openai.com/v1. It also works with Google Gemini, OpenRouter, Groq and other OpenAI-compatible services."
 msgstr "Dirección del servicio de IA que redacta los textos. Ej.: https://api.openai.com/v1. También funciona con Google Gemini, OpenRouter, Groq y otros servicios compatibles con OpenAI."
 
-#: admin/js/fasterfy-admin.js:1130
+#: admin/js/fasterfy-admin.js:1136
 msgid "API key (saved ✓)"
 msgstr "API Key (configurada ✓)"
 
-#: admin/js/fasterfy-admin.js:1130
+#: admin/js/fasterfy-admin.js:1136
 msgid "API key"
 msgstr "API Key"
 
-#: admin/js/fasterfy-admin.js:1130
+#: admin/js/fasterfy-admin.js:1136
 msgid "(leave empty to keep it)"
 msgstr "(deja vacío para conservar)"
 
-#: admin/js/fasterfy-admin.js:1130
+#: admin/js/fasterfy-admin.js:1136
 msgid "Your private key from the provider. It is stored encrypted and never shown. Leave it empty to keep the current one."
 msgstr "Tu clave privada del proveedor. Se guarda cifrada y nunca se muestra. Déjala vacía para conservar la actual."
 
-#: admin/js/fasterfy-admin.js:1131
+#: admin/js/fasterfy-admin.js:1137
 msgid "Model"
 msgstr "Modelo"
 
-#: admin/js/fasterfy-admin.js:1131
+#: admin/js/fasterfy-admin.js:1137
 msgid "Name of the model that \"sees\" the image. E.g. gpt-4o-mini (OpenAI) or gemini-2.5-flash (Google)."
 msgstr "Nombre del modelo que \"ve\" la imagen. Ej.: gpt-4o-mini (OpenAI) o gemini-2.5-flash (Google)."
 
-#: admin/js/fasterfy-admin.js:1132
+#: admin/js/fasterfy-admin.js:1138
 msgid "Text language"
 msgstr "Idioma de los textos"
 
-#: admin/js/fasterfy-admin.js:1132
+#: admin/js/fasterfy-admin.js:1138
 msgid "Language the texts are written in. Codes: en (English), es (Spanish), fr (French), etc."
 msgstr "Idioma en el que se generan los textos. Códigos: es (español), en (inglés), fr (francés), etc."
 
-#: admin/js/fasterfy-admin.js:1133
-msgid "Temperature (avoids made-up details)"
-msgstr "Temperatura (anti-alucinación)"
-
-#: admin/js/fasterfy-admin.js:1133
-msgid "Low values give more literal and reliable texts. 0.2–0.4 is recommended."
-msgstr "Valores bajos generan textos más literales y fiables. 0.2–0.4 es lo recomendado."
-
-#: admin/js/fasterfy-admin.js:1134
+#: admin/js/fasterfy-admin.js:1140
 msgid "Maximum alt text length"
 msgstr "Longitud máxima del Alt Text"
 
-#: admin/js/fasterfy-admin.js:1134
+#: admin/js/fasterfy-admin.js:1140
 msgid "Maximum number of characters in the alt text."
 msgstr "Número máximo de caracteres del texto alternativo."
 
-#: admin/js/fasterfy-admin.js:1140
+#: admin/js/fasterfy-admin.js:1146
 msgid "What gets written"
 msgstr "Qué se genera"
 
-#: admin/js/fasterfy-admin.js:1142
+#: admin/js/fasterfy-admin.js:1148
 msgid "Choose which fields the AI fills in for each image."
 msgstr "Elige qué campos rellena la IA en cada imagen."
 
-#: admin/js/fasterfy-admin.js:1145
+#: admin/js/fasterfy-admin.js:1151
 msgid "Write alt text"
 msgstr "Generar Alt Text"
 
-#: admin/js/fasterfy-admin.js:1145
+#: admin/js/fasterfy-admin.js:1151
 msgid "Adds the alt text to the image in WordPress."
 msgstr "Inyecta el texto alternativo de forma nativa en WordPress."
 
-#: admin/js/fasterfy-admin.js:1146
+#: admin/js/fasterfy-admin.js:1152
 msgid "Write title and caption"
 msgstr "Generar título y leyenda"
 
-#: admin/js/fasterfy-admin.js:1146
+#: admin/js/fasterfy-admin.js:1152
 msgid "Fills in the title and caption based on what the image shows."
 msgstr "Rellena el título y la leyenda del adjunto a partir de lo que muestra la imagen."
 
-#: admin/js/fasterfy-admin.js:1147
+#: admin/js/fasterfy-admin.js:1153
 msgid "Title with hyphens (SEO)"
 msgstr "Título con guiones (SEO)"
 
-#: admin/js/fasterfy-admin.js:1147
+#: admin/js/fasterfy-admin.js:1153
 msgid "Joins the words of the title with hyphens. E.g. Portrait-of-a-young-man."
 msgstr "Separa las palabras del título con guiones. Ej.: Retrato-de-hombre-joven."
 
-#: admin/js/fasterfy-admin.js:1148
+#: admin/js/fasterfy-admin.js:1154
 msgid "Write description"
 msgstr "Generar descripción"
 
-#: admin/js/fasterfy-admin.js:1148
+#: admin/js/fasterfy-admin.js:1154
 msgid "Fills in the Description field of the image."
 msgstr "Rellena el campo Descripción del adjunto."
 
-#: admin/js/fasterfy-admin.js:1149
-msgid "Rename files for SEO"
-msgstr "Renombrado semántico SEO"
-
-#: admin/js/fasterfy-admin.js:1149
-msgid "Renames the file using keywords and updates its links in the database."
-msgstr "Renombra el archivo con palabras clave y actualiza las referencias en la base de datos."
-
-#: admin/js/fasterfy-admin.js:1155
-msgid "Content moderation"
-msgstr "Moderación de contenido"
-
-#: admin/js/fasterfy-admin.js:1158
-msgid "Checks each image before sending it to the AI model and protects your account from sensitive content."
-msgstr "Evalúa cada imagen antes de enviarla al modelo generativo y protege tu cuenta de contenido sensible."
-
 #: admin/js/fasterfy-admin.js:1161
-msgid "NSFW moderation on"
-msgstr "Moderación NSFW activa"
-
-#: admin/js/fasterfy-admin.js:1161
-msgid "Checks each image before the AI sees it."
-msgstr "Evalúa cada activo antes de la IA generativa."
-
-#: admin/js/fasterfy-admin.js:1162
-msgid "Block AI on sensitive content"
-msgstr "Bloquear IA en contenido sensible"
-
-#: admin/js/fasterfy-admin.js:1162
-msgid "Optimizes the image but skips writing its texts."
-msgstr "Optimiza técnicamente la imagen pero omite la generación de textos."
-
-#: admin/js/fasterfy-admin.js:1163
-msgid "Blocking threshold"
-msgstr "Umbral de bloqueo"
-
-#: admin/js/fasterfy-admin.js:1163
-msgid "The lower the value, the stricter the filter."
-msgstr "Cuanto más bajo, más estricto es el filtro."
-
-#: admin/js/fasterfy-admin.js:1164
-msgid "Fallback alt text"
-msgstr "Texto alternativo de respaldo"
-
-#: admin/js/fasterfy-admin.js:1164
-msgid "Generic text given to images marked as sensitive."
-msgstr "Texto genérico que se asigna a las imágenes marcadas como sensibles."
-
-#: admin/js/fasterfy-admin.js:1169
 msgid "Writes alt text, titles and descriptions automatically from the image."
 msgstr "Generación automática de texto alternativo, títulos y descripciones a partir de la imagen."
 
-#: admin/js/fasterfy-admin.js:1170
-#: admin/js/fasterfy-admin.js:2071
-#: admin/js/fasterfy-admin.js:2073
+#: admin/js/fasterfy-admin.js:1162
+#: admin/js/fasterfy-admin.js:2018
+#: admin/js/fasterfy-admin.js:2020
 msgid "Test connection"
 msgstr "Probar conexión"
 
-#: admin/js/fasterfy-admin.js:1172
+#: admin/js/fasterfy-admin.js:1164
 msgid "Texts are written when you process the library or upload new images."
 msgstr "Los textos se generan al procesar la biblioteca o al subir imágenes nuevas."
 
-#: admin/js/fasterfy-admin.js:1172
-msgid "Switch to Pro in the account menu to adjust temperature, file renaming and moderation."
-msgstr "Cambia a Pro desde el menú de cuenta para ajustar temperatura, renombrado semántico y moderación."
+#: admin/js/fasterfy-admin.js:1164
+msgid "Texts are written for the images you choose in the Library."
+msgstr "Los textos se escriben en las imágenes que elijas en la Biblioteca."
 
-#: admin/js/fasterfy-admin.js:1199
+#: admin/js/fasterfy-admin.js:1189
 msgid "Conversion and compression"
 msgstr "Conversión y compresión"
 
-#: admin/js/fasterfy-admin.js:1201
+#: admin/js/fasterfy-admin.js:1191
 msgid "Choose which format your images are converted to and at what quality."
 msgstr "Define a qué formato se convierten tus imágenes y con cuánta calidad."
 
-#: admin/js/fasterfy-admin.js:1204
+#: admin/js/fasterfy-admin.js:1194
 msgid "Target format (JPG/PNG)"
 msgstr "Formato objetivo (JPG/PNG)"
 
-#: admin/js/fasterfy-admin.js:1204
+#: admin/js/fasterfy-admin.js:1194
 msgid "Automatic (best available)"
 msgstr "Automático (mejor disponible)"
 
-#: admin/js/fasterfy-admin.js:1204
+#: admin/js/fasterfy-admin.js:1194
 msgid "Modern format your JPG and PNG files are converted to. AVIF compresses more than WebP; \"Automatic\" picks the best one your server supports."
 msgstr "Formato moderno al que se convierten tus JPG y PNG. AVIF comprime más que WebP; \"Automático\" elige el mejor que soporte tu servidor."
 
-#: admin/js/fasterfy-admin.js:1205
+#: admin/js/fasterfy-admin.js:1195
 msgid "PNG strategy"
 msgstr "Estrategia PNG"
 
-#: admin/js/fasterfy-admin.js:1205
+#: admin/js/fasterfy-admin.js:1195
 msgid "Lossy (quantization)"
 msgstr "Con pérdida (cuantización)"
 
-#: admin/js/fasterfy-admin.js:1205
+#: admin/js/fasterfy-admin.js:1195
 msgid "Lossless"
 msgstr "Sin pérdida"
 
-#: admin/js/fasterfy-admin.js:1205
+#: admin/js/fasterfy-admin.js:1195
 msgid "How to compress PNG files that are not converted: \"lossy\" reduces the number of colors (lighter); \"lossless\" keeps them all."
 msgstr "Cómo comprimir los PNG que no se conviertan: \"con pérdida\" reduce el número de colores (más ligero); \"sin pérdida\" los conserva todos."
 
-#: admin/js/fasterfy-admin.js:1206
+#: admin/js/fasterfy-admin.js:1196
 msgid "WebP quality"
 msgstr "Calidad WebP"
 
-#: admin/js/fasterfy-admin.js:1206
+#: admin/js/fasterfy-admin.js:1196
 msgid "Lower value = lighter files. 75–82 is a good balance."
 msgstr "Menor valor = archivos más ligeros. 75–82 es un buen equilibrio."
 
-#: admin/js/fasterfy-admin.js:1207
+#: admin/js/fasterfy-admin.js:1197
 msgid "AVIF quality"
 msgstr "Calidad AVIF"
 
-#: admin/js/fasterfy-admin.js:1207
+#: admin/js/fasterfy-admin.js:1197
 msgid "Lower value = much lighter files. For maximum savings, 30–40. Only raise it if you notice visible loss."
 msgstr "Menor valor = archivos mucho más ligeros. Para máximo ahorro, 30–40. Sube el valor solo si notas pérdida visible."
 
-#: admin/js/fasterfy-admin.js:1208
+#: admin/js/fasterfy-admin.js:1198
 msgid "PNG colors (lossy)"
 msgstr "Colores PNG (con pérdida)"
 
-#: admin/js/fasterfy-admin.js:1208
+#: admin/js/fasterfy-admin.js:1198
 msgid "Maximum number of colors when compressing a PNG. Fewer colors = lighter file."
 msgstr "Número máximo de colores al cuantizar un PNG. Menos colores = archivo más ligero."
 
-#: admin/js/fasterfy-admin.js:1209
+#: admin/js/fasterfy-admin.js:1199
 msgid "Maximum width in pixels"
 msgstr "Ancho máximo en píxeles"
 
-#: admin/js/fasterfy-admin.js:1209
+#: admin/js/fasterfy-admin.js:1199
 msgid "Shrinks images wider than this value. Ideal for huge phone photos. 0 = do not resize."
 msgstr "Reduce las imágenes más anchas que este valor. Ideal para fotos enormes de móvil. 0 = no redimensionar."
 
-#: admin/js/fasterfy-admin.js:1212
+#: admin/js/fasterfy-admin.js:1202
 msgid "Convert PNG to WebP/AVIF if it saves more"
 msgstr "Convertir PNG a WebP/AVIF si ahorra más"
 
-#: admin/js/fasterfy-admin.js:1212
+#: admin/js/fasterfy-admin.js:1202
 msgid "Recommended: uses the target format you chose (both keep transparency). If it saves nothing, the PNG is compressed instead."
 msgstr "Recomendado: usa el formato objetivo elegido (ambos conservan transparencia). Si no ahorra, comprime el PNG."
 
-#: admin/js/fasterfy-admin.js:1213
+#: admin/js/fasterfy-admin.js:1203
 msgid "Sanitize SVG"
 msgstr "Sanitizar SVG"
 
-#: admin/js/fasterfy-admin.js:1213
+#: admin/js/fasterfy-admin.js:1203
 msgid "Removes scripts and design metadata from SVG files."
 msgstr "Elimina scripts y metadatos de diseño de los archivos SVG."
 
-#: admin/js/fasterfy-admin.js:1214
+#: admin/js/fasterfy-admin.js:1204
 msgid "Remove EXIF metadata"
 msgstr "Eliminar metadatos EXIF"
 
-#: admin/js/fasterfy-admin.js:1214
+#: admin/js/fasterfy-admin.js:1204
 msgid "Removes embedded data such as camera model, GPS location and date. Makes files lighter and protects privacy."
 msgstr "Quita datos incrustados como modelo de cámara, ubicación GPS y fecha. Reduce el peso y protege la privacidad."
 
-#: admin/js/fasterfy-admin.js:1220
+#: admin/js/fasterfy-admin.js:1210
 msgid "Automation"
 msgstr "Automatización"
 
-#: admin/js/fasterfy-admin.js:1222
+#: admin/js/fasterfy-admin.js:1212
 msgid "What should happen automatically when you upload a new image."
 msgstr "Qué debe pasar automáticamente cuando subes una imagen nueva."
 
-#: admin/js/fasterfy-admin.js:1225
+#: admin/js/fasterfy-admin.js:1215
 msgid "Optimize on upload"
 msgstr "Optimizar al subir"
 
-#: admin/js/fasterfy-admin.js:1225
+#: admin/js/fasterfy-admin.js:1215
 msgid "Compresses and converts every new image you upload to the library."
 msgstr "Comprime y convierte automáticamente cada imagen nueva que subas a la biblioteca."
 
-#: admin/js/fasterfy-admin.js:1226
-msgid "Write SEO texts on upload"
-msgstr "Generar textos SEO al subir"
+#: admin/js/fasterfy-admin.js:1224
+msgid "Pace"
+msgstr "Ritmo"
 
 #: admin/js/fasterfy-admin.js:1226
-msgid "Writes the alt text, title and description of every new image. Uses requests from your text provider."
-msgstr "Genera el texto alternativo, título y descripción de cada imagen nueva. Consume peticiones de tu proveedor de textos."
-
-#: admin/js/fasterfy-admin.js:1233
-msgid "Concurrency and pace"
-msgstr "Concurrencia y ritmo"
-
-#: admin/js/fasterfy-admin.js:1236
 msgid "Adjust the pace if your AI provider limits requests."
 msgstr "Ajusta el ritmo si tu proveedor de IA limita las peticiones."
 
-#: admin/js/fasterfy-admin.js:1239
+#: admin/js/fasterfy-admin.js:1229
 msgid "Batch size"
 msgstr "Tamaño de lote"
 
-#: admin/js/fasterfy-admin.js:1239
+#: admin/js/fasterfy-admin.js:1229
 msgid "How many images are processed at a time. If your text provider limits you (free plan), lower this to 1–2."
 msgstr "Cuántas imágenes se procesan por tanda. Si tu proveedor de textos te limita (plan gratuito), baja este número a 1–2."
 
-#: admin/js/fasterfy-admin.js:1240
-msgid "Maximum concurrency"
-msgstr "Concurrencia máxima"
-
-#: admin/js/fasterfy-admin.js:1240
-msgid "Maximum simultaneous requests. Keep it low (1–3) on free plans to avoid being blocked."
-msgstr "Peticiones simultáneas máximas. Mantenlo bajo (1–3) con planes gratuitos para evitar bloqueos."
-
-#: admin/js/fasterfy-admin.js:1241
+#: admin/js/fasterfy-admin.js:1230
 msgid "Pause between batches (seconds)"
-msgstr "Enfriamiento entre lotes (segundos)"
+msgstr "Pausa entre lotes (segundos)"
 
-#: admin/js/fasterfy-admin.js:1241
+#: admin/js/fasterfy-admin.js:1230
 msgid "Seconds to wait between batches. Raise it if your text provider limits you often."
 msgstr "Segundos de pausa entre tandas. Súbelo si tu proveedor de textos te limita a menudo."
 
-#: admin/js/fasterfy-admin.js:1246
-msgid "Exclusions"
-msgstr "Exclusiones"
-
-#: admin/js/fasterfy-admin.js:1249
-msgid "Content FasterFy must leave untouched."
-msgstr "Contenido que FasterFy debe dejar intacto."
-
-#: admin/js/fasterfy-admin.js:1252
-msgid "Excluded folders (one per line)"
-msgstr "Directorios excluidos (uno por línea)"
-
-#: admin/js/fasterfy-admin.js:1252
-msgid "Folders inside /uploads you do not want to touch, one per line. E.g. 2023/12."
-msgstr "Carpetas dentro de /uploads que no quieres tocar, una por línea. Ej.: 2023/12."
-
-#: admin/js/fasterfy-admin.js:1253
-msgid "Excluded IDs (separated by commas)"
-msgstr "IDs excluidos (separados por coma)"
-
-#: admin/js/fasterfy-admin.js:1253
-msgid "IDs of specific images to exclude. The ID is shown in the details of each image (#123)."
-msgstr "IDs de imágenes concretas que quieres excluir. El ID aparece en la ficha de detalle de cada imagen (#123)."
-
-#: admin/js/fasterfy-admin.js:1260
+#: admin/js/fasterfy-admin.js:1238
 msgid "Advanced"
 msgstr "Avanzado"
 
-#: admin/js/fasterfy-admin.js:1262
+#: admin/js/fasterfy-admin.js:1240
 msgid "Activity log, queue engine and uninstall."
 msgstr "Registro de actividad, motor de colas y desinstalación."
 
-#: admin/js/fasterfy-admin.js:1265
+#: admin/js/fasterfy-admin.js:1243
 msgid "Log level"
 msgstr "Nivel de registro"
 
-#: admin/js/fasterfy-admin.js:1265
+#: admin/js/fasterfy-admin.js:1243
 msgid "Debug (everything)"
 msgstr "Debug (todo)"
 
-#: admin/js/fasterfy-admin.js:1265
+#: admin/js/fasterfy-admin.js:1243
 msgid "Info (normal)"
 msgstr "Info (normal)"
 
-#: admin/js/fasterfy-admin.js:1265
+#: admin/js/fasterfy-admin.js:1243
 msgid "Warning (warnings)"
 msgstr "Warning (avisos)"
 
-#: admin/js/fasterfy-admin.js:1265
+#: admin/js/fasterfy-admin.js:1243
 msgid "Error (failures only)"
 msgstr "Error (solo fallos)"
 
-#: admin/js/fasterfy-admin.js:1265
+#: admin/js/fasterfy-admin.js:1243
 msgid "How much detail is kept in the Logs tab. \"Info\" is the usual choice; \"Debug\" is for troubleshooting; \"Error\" keeps failures only."
 msgstr "Cuánto detalle se guarda en la pestaña Registros. \"Info\" es lo normal; \"Debug\" para diagnosticar; \"Error\" solo fallos."
 
-#: admin/js/fasterfy-admin.js:1266
+#: admin/js/fasterfy-admin.js:1244
 msgid "Prefer Action Scheduler"
 msgstr "Preferir Action Scheduler"
 
-#: admin/js/fasterfy-admin.js:1266
+#: admin/js/fasterfy-admin.js:1244
 msgid "If you have WooCommerce or Action Scheduler installed, use that queue engine (more reliable in the background)."
 msgstr "Si tienes WooCommerce o Action Scheduler instalado, usa ese motor de colas (más robusto en segundo plano)."
 
-#: admin/js/fasterfy-admin.js:1267
+#: admin/js/fasterfy-admin.js:1245
 msgid "Delete data on uninstall"
 msgstr "Borrar datos al desinstalar"
 
-#: admin/js/fasterfy-admin.js:1267
+#: admin/js/fasterfy-admin.js:1245
 msgid "Deleting the plugin also deletes its settings and logs. Leave this off if you might reinstall it."
 msgstr "Al eliminar el plugin se borran también sus ajustes y registros. Déjalo desactivado si podrías reinstalarlo."
 
-#: admin/js/fasterfy-admin.js:1273
+#: admin/js/fasterfy-admin.js:1251
 msgid "Settings backup"
 msgstr "Copia de seguridad"
 
-#: admin/js/fasterfy-admin.js:1275
+#: admin/js/fasterfy-admin.js:1253
 msgid "Save your settings to a file or restore them on another site."
 msgstr "Guarda tus ajustes en un archivo o restáuralos en otro sitio."
 
-#: admin/js/fasterfy-admin.js:1278
+#: admin/js/fasterfy-admin.js:1256
 msgid "Export"
 msgstr "Exportar"
 
-#: admin/js/fasterfy-admin.js:1279
+#: admin/js/fasterfy-admin.js:1257
 msgid "Import"
 msgstr "Importar"
 
-#: admin/js/fasterfy-admin.js:1281
+#: admin/js/fasterfy-admin.js:1259
 msgid "For security, the API key is not included in the file."
 msgstr "La API Key no se incluye en el archivo por seguridad."
 
-#: admin/js/fasterfy-admin.js:1285
+#: admin/js/fasterfy-admin.js:1263
 msgid "Set up optimization, automation and your plan."
 msgstr "Configura el pipeline de optimización, la automatización y tu plan."
 
-#: admin/js/fasterfy-admin.js:1287
+#: admin/js/fasterfy-admin.js:1265
 msgid "Changes apply from the next run."
 msgstr "Los cambios se aplican al próximo procesamiento."
 
-#: admin/js/fasterfy-admin.js:1287
-msgid "Switch to Pro in the account menu to see the advanced options."
-msgstr "Cambia a Pro desde el menú de cuenta para ver las opciones avanzadas."
+#: admin/js/fasterfy-admin.js:1265
+msgid "Switch to the Advanced interface in the account menu to see more options."
+msgstr "Cambia a la interfaz avanzada en el menú de la cuenta para ver más opciones."
 
-#: admin/js/fasterfy-admin.js:1295
-#: admin/js/fasterfy-admin.js:1316
+#: admin/js/fasterfy-admin.js:1273
+#: admin/js/fasterfy-admin.js:1291
 msgid "Your plan"
 msgstr "Tu plan"
 
-#: admin/js/fasterfy-admin.js:1295
-#: admin/js/fasterfy-admin.js:1318
-msgid "Subscription, interface mode and AI credits."
-msgstr "Suscripción, modo de interfaz y créditos de IA."
+#: admin/js/fasterfy-admin.js:1273
+#: admin/js/fasterfy-admin.js:1293
+msgid "Your FasterFy edition and interface."
+msgstr "Tu edición de FasterFy y la interfaz."
 
-#: admin/js/fasterfy-admin.js:1299
-#: admin/js/fasterfy-admin.js:1343
+#: admin/js/fasterfy-admin.js:1277
+#: admin/js/fasterfy-admin.js:1318
 msgid "Storage"
 msgstr "Almacenamiento"
 
-#: admin/js/fasterfy-admin.js:1299
+#: admin/js/fasterfy-admin.js:1277
 msgid "Space saved and size of the backups."
 msgstr "Espacio ahorrado y peso de las copias de seguridad."
 
-#: admin/js/fasterfy-admin.js:1323
+#: admin/js/fasterfy-admin.js:1294
+msgid "FREE"
+msgstr "GRATIS"
+
+#: admin/js/fasterfy-admin.js:1298
+msgid "Edition"
+msgstr "Edición"
+
+#: admin/js/fasterfy-admin.js:1299
 msgid "Plan"
 msgstr "Plan"
 
-#: admin/js/fasterfy-admin.js:1324
-msgid "Interface"
-msgstr "Modo de interfaz"
+#: admin/js/fasterfy-admin.js:1303
+msgid "FasterFy Pro writes the texts of your whole library and of every new image, renames files for SEO, checks for sensitive content and lets you exclude folders."
+msgstr "FasterFy Pro escribe los textos de toda tu biblioteca y de cada imagen nueva, renombra los archivos para SEO, detecta contenido sensible y te deja excluir carpetas."
 
-#: admin/js/fasterfy-admin.js:1325
-msgid "AI credits used"
-msgstr "Créditos de IA usados"
+#: admin/js/fasterfy-admin.js:1304
+msgid "There is no monthly limit in FasterFy: your AI provider bills the texts you write with your own key."
+msgstr "FasterFy no tiene límite mensual: tu proveedor de IA te cobra los textos que escribas con tu propia clave."
 
-#. translators: %s: percentage
-#: admin/js/fasterfy-admin.js:1329
-#, js-format
-msgid "%s%% of your monthly quota used."
-msgstr "%s%% de tu cuota mensual consumida."
+#: admin/js/fasterfy-admin.js:1307
+msgid "Manage license"
+msgstr "Gestionar licencia"
 
-#: admin/js/fasterfy-admin.js:1330
-msgid "No monthly limit set: your AI provider controls the credits."
-msgstr "Sin límite mensual configurado: los créditos los controla tu proveedor de IA."
+#: admin/js/fasterfy-admin.js:1307
+msgid "Get FasterFy Pro"
+msgstr "Obtener FasterFy Pro"
 
-#: admin/js/fasterfy-admin.js:1333
-msgid "Switch to Lite"
-msgstr "Cambiar a Lite"
+#: admin/js/fasterfy-admin.js:1308
+msgid "Use the Simple interface"
+msgstr "Usar la interfaz simple"
 
-#: admin/js/fasterfy-admin.js:1333
-msgid "Switch to Pro"
-msgstr "Cambiar a Pro"
+#: admin/js/fasterfy-admin.js:1308
+#: admin/js/fasterfy-admin.js:1458
+msgid "Use the Advanced interface"
+msgstr "Usar la interfaz avanzada"
 
-#: admin/js/fasterfy-admin.js:1334
+#: admin/js/fasterfy-admin.js:1309
 msgid "See help"
 msgstr "Ver ayuda"
 
-#: admin/js/fasterfy-admin.js:1345
+#: admin/js/fasterfy-admin.js:1320
 msgid "Space saved on your server and size of the backups that let you restore."
 msgstr "Espacio ahorrado en tu servidor y peso de las copias de seguridad que permiten revertir."
 
-#: admin/js/fasterfy-admin.js:1349
+#: admin/js/fasterfy-admin.js:1324
 msgid "saved by optimizing"
 msgstr "ahorrado al optimizar"
 
-#: admin/js/fasterfy-admin.js:1350
+#: admin/js/fasterfy-admin.js:1325
 msgid "used by backups"
 msgstr "ocupan los respaldos"
 
-#: admin/js/fasterfy-admin.js:1351
+#: admin/js/fasterfy-admin.js:1326
 msgid "less weight on disk"
 msgstr "menos peso en disco"
 
-#: admin/js/fasterfy-admin.js:1351
+#: admin/js/fasterfy-admin.js:1326
 msgid "more weight on disk"
 msgstr "más peso en disco"
 
 #. translators: 1: optimized images, 2: total images
-#: admin/js/fasterfy-admin.js:1354
+#: admin/js/fasterfy-admin.js:1329
 #, js-format
 msgid "%1$s of %2$s"
 msgstr "%1$s de %2$s"
 
-#: admin/js/fasterfy-admin.js:1355
+#: admin/js/fasterfy-admin.js:1330
 msgid "Backups"
 msgstr "Copias de seguridad"
 
-#: admin/js/fasterfy-admin.js:1355
+#: admin/js/fasterfy-admin.js:1330
 msgid "Always on"
 msgstr "Siempre activas"
 
-#: admin/js/fasterfy-admin.js:1360
+#: admin/js/fasterfy-admin.js:1335
 msgid "Backups are what make it possible to restore any image."
 msgstr "Los respaldos son lo que hace posible revertir cualquier imagen."
 
-#: admin/js/fasterfy-admin.js:1396
+#: admin/js/fasterfy-admin.js:1364
 msgid "What exactly does FasterFy do with my images?"
 msgstr "¿Qué hace exactamente FasterFy con mis imágenes?"
 
-#: admin/js/fasterfy-admin.js:1397
+#: admin/js/fasterfy-admin.js:1365
 msgid "It converts your JPG and PNG files to modern formats (<b>WebP</b> or <b>AVIF</b>), compresses the PNG files that are not worth converting and cleans up SVG files. It can also write the SEO texts with AI."
 msgstr "Convierte tus JPG y PNG a formatos modernos (<b>WebP</b> o <b>AVIF</b>), comprime los PNG que no conviene convertir y sanea los SVG. Opcionalmente genera los textos SEO con IA."
 
-#: admin/js/fasterfy-admin.js:1398
+#: admin/js/fasterfy-admin.js:1366
 msgid "Before touching any file it saves a copy of the original, so you can always go back."
 msgstr "Antes de tocar cualquier archivo guarda una copia del original, así que siempre puedes volver atrás."
 
-#: admin/js/fasterfy-admin.js:1399
+#: admin/js/fasterfy-admin.js:1367
 msgid "Can my images lose quality?"
 msgstr "¿Se puede perder calidad en las imágenes?"
 
-#: admin/js/fasterfy-admin.js:1400
+#: admin/js/fasterfy-admin.js:1368
 msgid "With the default values the compression cannot be noticed. You can control it in <b>Settings → Conversion and compression</b>: lower quality values give lighter files."
 msgstr "La compresión es visualmente imperceptible con los valores por defecto. Puedes controlarla en <b>Ajustes → Conversión y compresión</b>: valores más bajos de calidad dan archivos más ligeros."
 
-#: admin/js/fasterfy-admin.js:1401
+#: admin/js/fasterfy-admin.js:1369
 msgid "If you do not like a result, use <b>Restore</b> in the image details to get the original back."
 msgstr "Si un resultado no te gusta, usa <b>Revertir</b> en la ficha de la imagen para recuperar el original."
 
-#: admin/js/fasterfy-admin.js:1402
+#: admin/js/fasterfy-admin.js:1370
 msgid "What happens if I close the tab while it is optimizing?"
 msgstr "¿Qué pasa si cierro la pestaña mientras optimiza?"
 
-#: admin/js/fasterfy-admin.js:1403
+#: admin/js/fasterfy-admin.js:1371
 msgid "Nothing: the work happens on the server and moves forward in batches in the background. You can close the tab, go to another part of WordPress or turn off your computer."
 msgstr "Nada: el procesamiento vive en el servidor y avanza por lotes en segundo plano. Puedes cerrar la pestaña, navegar a otra parte de WordPress o apagar el ordenador."
 
-#: admin/js/fasterfy-admin.js:1404
+#: admin/js/fasterfy-admin.js:1372
 msgid "When you come back to the panel you will see the updated progress in <b>Overview</b>."
 msgstr "Al volver al panel verás el progreso actualizado en <b>Resumen</b>."
 
-#: admin/js/fasterfy-admin.js:1405
+#: admin/js/fasterfy-admin.js:1373
 msgid "How do I restore one image or the whole library?"
 msgstr "¿Cómo revierto una imagen o toda la biblioteca?"
 
-#: admin/js/fasterfy-admin.js:1406
+#: admin/js/fasterfy-admin.js:1374
 msgid "For one image: open it in <b>Library</b> and click <b>Restore</b>. For all of them: use <b>Restore all</b> in the bulk actions."
 msgstr "Para una sola imagen: ábrela en <b>Biblioteca</b> y pulsa <b>Revertir</b>. Para todas: usa <b>Revertir todo</b> en las acciones masivas."
 
-#: admin/js/fasterfy-admin.js:1407
+#: admin/js/fasterfy-admin.js:1375
 msgid "FasterFy always saves the original before changing an image."
 msgstr "FasterFy guarda siempre el original antes de cambiar una imagen."
 
-#: admin/js/fasterfy-admin.js:1408
+#: admin/js/fasterfy-admin.js:1376
 msgid "Do I need an API key for the SEO texts?"
 msgstr "¿Necesito una API Key para los textos SEO?"
 
-#: admin/js/fasterfy-admin.js:1409
+#: admin/js/fasterfy-admin.js:1377
 msgid "Yes. Texts are written by an AI provider with vision (OpenAI, Google Gemini, OpenRouter, Groq or another compatible one). Paste your key in <b>SEO &amp; Texts</b> and click <b>Test connection</b>."
 msgstr "Sí. La generación de textos usa un proveedor de IA multimodal (OpenAI, Google Gemini, OpenRouter, Groq u otro compatible). Pega tu clave en <b>SEO &amp; Textos</b> y pulsa <b>Probar conexión</b>."
 
-#: admin/js/fasterfy-admin.js:1410
+#: admin/js/fasterfy-admin.js:1378
 msgid "The key is stored <b>encrypted</b> in your database. It is never shown again and is not included when you export the settings."
 msgstr "La clave se guarda <b>cifrada</b> en tu base de datos y nunca se muestra de vuelta ni se incluye al exportar la configuración."
 
-#: admin/js/fasterfy-admin.js:1411
+#: admin/js/fasterfy-admin.js:1379
 msgid "Why does it pause or say it has \"slowed down\"?"
 msgstr "¿Por qué el proceso se pausa o dice \"ritmo ajustado\"?"
 
-#: admin/js/fasterfy-admin.js:1412
+#: admin/js/fasterfy-admin.js:1380
 msgid "Your AI provider is limiting requests (common on free plans). FasterFy detects it, waits as long as the provider asks and continues on its own."
 msgstr "Tu proveedor de IA está aplicando un límite de peticiones (habitual en planes gratuitos). FasterFy lo detecta, espera lo que pide el proveedor y continúa solo."
 
-#: admin/js/fasterfy-admin.js:1413
-msgid "To see it less often, in Pro mode lower the <b>batch size</b> to 1–2 and raise the <b>pause between batches</b>."
-msgstr "Para reducirlo, en modo Pro baja el <b>tamaño de lote</b> a 1–2 y sube el <b>enfriamiento entre lotes</b>."
+#: admin/js/fasterfy-admin.js:1381
+msgid "To see it less often, in the Advanced interface lower the <b>batch size</b> to 1–2 and raise the <b>pause between batches</b>."
+msgstr "Para que ocurra menos, en la interfaz avanzada baja el <b>tamaño de lote</b> a 1–2 y sube la <b>pausa entre lotes</b>."
 
-#: admin/js/fasterfy-admin.js:1414
-msgid "What is the difference between Lite mode and Pro mode?"
-msgstr "¿Cuál es la diferencia entre el modo Lite y el modo Pro?"
+#: admin/js/fasterfy-admin.js:1382
+msgid "What is the difference between the Simple and Advanced interfaces?"
+msgstr "¿Cuál es la diferencia entre la interfaz simple y la avanzada?"
 
-#: admin/js/fasterfy-admin.js:1415
-msgid "<b>Lite</b> hides everything technical: one button optimizes the whole library. <b>Pro</b> adds separate actions, quality and concurrency settings, exclusions, content moderation and the Logs tab."
-msgstr "<b>Lite</b> esconde todo lo técnico: un botón optimiza la biblioteca completa. <b>Pro</b> añade acciones separadas, ajustes de calidad y concurrencia, exclusiones, moderación de contenido y la pestaña de Registros."
+#: admin/js/fasterfy-admin.js:1383
+msgid "<b>Simple</b> hides everything technical: one button optimizes the whole library. <b>Advanced</b> adds separate actions, more quality and pace settings, and the Logs tab."
+msgstr "La <b>simple</b> oculta todo lo técnico: un botón optimiza toda la biblioteca. La <b>avanzada</b> añade acciones separadas, más ajustes de calidad y ritmo, y la pestaña Registros."
 
-#: admin/js/fasterfy-admin.js:1416
+#: admin/js/fasterfy-admin.js:1384
 msgid "You can switch in the <b>account</b> menu, at the top right. It does not affect your images, only what you see."
 msgstr "Se cambia desde el menú de <b>cuenta</b>, arriba a la derecha. No afecta a tus imágenes, solo a lo que ves."
 
-#: admin/js/fasterfy-admin.js:1417
+#: admin/js/fasterfy-admin.js:1385
 msgid "Does FasterFy work with my theme and my other plugins?"
 msgstr "¿FasterFy funciona con mi tema y mis otros plugins?"
 
-#: admin/js/fasterfy-admin.js:1418
+#: admin/js/fasterfy-admin.js:1386
 msgid "Yes. It works on the WordPress media library and updates the links in the database, so your theme and page builders keep finding the images."
 msgstr "Sí. Trabaja sobre la biblioteca de medios nativa de WordPress y actualiza las referencias en la base de datos, así que tu tema y tus constructores siguen encontrando las imágenes."
 
-#: admin/js/fasterfy-admin.js:1419
-msgid "If another plugin already optimizes a specific folder, exclude that folder in <b>Settings → Exclusions</b>."
-msgstr "Si otro plugin ya optimiza una carpeta concreta, excluye ese directorio en <b>Ajustes → Exclusiones</b>."
-
-#: admin/js/fasterfy-admin.js:1420
+#: admin/js/fasterfy-admin.js:1387
 msgid "Are my images sent to an external service?"
 msgstr "¿Se envían mis imágenes a algún servicio externo?"
 
-#: admin/js/fasterfy-admin.js:1421
+#: admin/js/fasterfy-admin.js:1388
 msgid "Only if you turn on text generation: the image is then sent to the AI provider you set up, so it can describe it. The optimization itself happens entirely on your server."
 msgstr "Solo si activas la generación de textos: en ese caso la imagen se envía al proveedor de IA que tú configures, para que la describa. La optimización técnica ocurre íntegramente en tu servidor."
 
-#: admin/js/fasterfy-admin.js:1422
+#: admin/js/fasterfy-admin.js:1389
 msgid "Remember to mention your AI provider in your privacy policy."
 msgstr "Recuerda declarar tu proveedor de IA en tu política de privacidad."
 
-#: admin/js/fasterfy-admin.js:1426
+#: admin/js/fasterfy-admin.js:1393
 msgid "Changes to the panel do not show up"
 msgstr "Los cambios del panel no aparecen"
 
-#: admin/js/fasterfy-admin.js:1427
+#: admin/js/fasterfy-admin.js:1394
 msgid "It is almost always your browser cache or a cache plugin. Force a reload (<code>Ctrl+Shift+R</code> or <code>Cmd+Shift+R</code>) and clear the cache of your performance plugin."
 msgstr "Es casi siempre la caché del navegador o de un plugin de caché. Recarga forzando la actualización (<code>Ctrl+Shift+R</code> o <code>Cmd+Shift+R</code>) y vacía la caché de tu plugin de rendimiento."
 
-#: admin/js/fasterfy-admin.js:1428
+#: admin/js/fasterfy-admin.js:1395
 msgid "AVIF or WebP show as not available"
 msgstr "AVIF o WebP aparecen como no disponibles"
 
-#: admin/js/fasterfy-admin.js:1429
+#: admin/js/fasterfy-admin.js:1396
 msgid "Your server does not support that format in Imagick/GD. Check it in <b>Overview → Server capabilities</b>."
 msgstr "Tu servidor no tiene soporte para ese formato en Imagick/GD. Míralo en <b>Resumen → Capacidades del servidor</b>."
 
-#: admin/js/fasterfy-admin.js:1430
+#: admin/js/fasterfy-admin.js:1397
 msgid "To fix it, set the target format to <b>Automatic</b> so FasterFy uses the best one available, or ask your hosting to update Imagick."
 msgstr "Solución: pon el formato objetivo en <b>Automático</b> para que FasterFy use el mejor disponible, o pide a tu hosting que actualice Imagick."
 
-#: admin/js/fasterfy-admin.js:1431
+#: admin/js/fasterfy-admin.js:1398
 msgid "Processing is very slow"
 msgstr "El procesamiento va muy lento"
 
-#: admin/js/fasterfy-admin.js:1432
+#: admin/js/fasterfy-admin.js:1399
 msgid "It is usually the AI provider's limit, not the optimization. Try running only <b>Optimize</b> (without texts) to check."
 msgstr "Suele ser el límite del proveedor de IA, no la optimización. Prueba a lanzar solo <b>Optimizar</b> (sin textos) para comprobarlo."
 
-#: admin/js/fasterfy-admin.js:1433
+#: admin/js/fasterfy-admin.js:1400
 msgid "If you have WooCommerce or Action Scheduler, turn on <b>Prefer Action Scheduler</b> in Settings: it is a more reliable queue engine."
 msgstr "Si tienes WooCommerce o Action Scheduler, activa <b>Preferir Action Scheduler</b> en Ajustes: es un motor de colas más robusto."
 
-#: admin/js/fasterfy-admin.js:1434
+#: admin/js/fasterfy-admin.js:1401
 msgid "Some images end up with an error"
 msgstr "Algunas imágenes quedan en estado de error"
 
-#: admin/js/fasterfy-admin.js:1435
-msgid "Open <b>Logs</b> (Pro mode) to see the exact reason for each failure. Typical causes are damaged files, write permissions in <code>/uploads</code> or not enough PHP memory."
-msgstr "Abre <b>Registros</b> (modo Pro) para ver el motivo exacto de cada fallo. Las causas típicas son archivos corruptos, permisos de escritura en <code>/uploads</code> o falta de memoria PHP."
+#: admin/js/fasterfy-admin.js:1402
+msgid "Open <b>Logs</b> (Advanced interface) to see the exact reason for each failure. Typical causes are damaged files, write permissions in <code>/uploads</code> or not enough PHP memory."
+msgstr "Abre <b>Registros</b> (interfaz avanzada) para ver el motivo exacto de cada fallo. Las causas típicas son archivos dañados, permisos de escritura en <code>/uploads</code> o falta de memoria de PHP."
 
-#: admin/js/fasterfy-admin.js:1436
-msgid "For SEO texts that failed, use <b>Retry failed</b> in the bulk actions."
-msgstr "Para los textos SEO fallidos usa <b>Reintentar fallidas</b> en las acciones masivas."
+#: admin/js/fasterfy-admin.js:1403
+msgid "If a SEO text failed, open the image in <b>Library</b> and click <b>Write SEO text</b> again."
+msgstr "Si falló un texto SEO, abre la imagen en <b>Biblioteca</b> y haz clic otra vez en <b>@@</b>."
 
-#: admin/js/fasterfy-admin.js:1443
+#: admin/js/fasterfy-admin.js:1410
 msgid "Get the most out of FasterFy, find answers and fix problems."
 msgstr "Cómo sacarle partido a FasterFy, resolver dudas y diagnosticar problemas."
 
-#: admin/js/fasterfy-admin.js:1447
+#: admin/js/fasterfy-admin.js:1414
 msgid "Getting started"
 msgstr "Primeros pasos"
 
-#: admin/js/fasterfy-admin.js:1449
+#: admin/js/fasterfy-admin.js:1416
 msgid "Four steps to an optimized library."
 msgstr "Cuatro pasos para dejar tu biblioteca optimizada."
 
-#: admin/js/fasterfy-admin.js:1452
+#: admin/js/fasterfy-admin.js:1419
 msgid "Check the capabilities"
 msgstr "Revisa las capacidades"
 
-#: admin/js/fasterfy-admin.js:1452
+#: admin/js/fasterfy-admin.js:1419
 msgid "In <b>Overview</b>, check that your server supports WebP or AVIF."
 msgstr "En <b>Resumen</b> comprueba que tu servidor soporte WebP o AVIF."
 
-#: admin/js/fasterfy-admin.js:1453
+#: admin/js/fasterfy-admin.js:1420
 msgid "Choose the format"
 msgstr "Elige el formato"
 
-#: admin/js/fasterfy-admin.js:1453
+#: admin/js/fasterfy-admin.js:1420
 msgid "In <b>Settings</b>, leave the target format on <b>Automatic</b> if you are not sure."
 msgstr "En <b>Ajustes</b> deja el formato objetivo en <b>Automático</b> si tienes dudas."
 
-#: admin/js/fasterfy-admin.js:1454
+#: admin/js/fasterfy-admin.js:1421
 msgid "Connect the AI (optional)"
 msgstr "Conecta la IA (opcional)"
 
-#: admin/js/fasterfy-admin.js:1454
+#: admin/js/fasterfy-admin.js:1421
 msgid "In <b>SEO &amp; Texts</b>, paste your API key and click <b>Test connection</b>."
 msgstr "En <b>SEO &amp; Textos</b> pega tu API Key y pulsa <b>Probar conexión</b>."
 
-#: admin/js/fasterfy-admin.js:1455
+#: admin/js/fasterfy-admin.js:1422
 msgid "Start optimizing"
 msgstr "Lanza la optimización"
 
-#: admin/js/fasterfy-admin.js:1455
+#: admin/js/fasterfy-admin.js:1422
 msgid "Click <b>Optimize all</b>. You can close the tab: it continues in the background."
 msgstr "Pulsa <b>Optimizar todo</b>. Puedes cerrar la pestaña: sigue en segundo plano."
 
-#: admin/js/fasterfy-admin.js:1458
+#: admin/js/fasterfy-admin.js:1425
 msgid "Go to the overview"
 msgstr "Ir al resumen"
 
-#: admin/js/fasterfy-admin.js:1459
+#: admin/js/fasterfy-admin.js:1426
 msgid "Open settings"
 msgstr "Abrir ajustes"
 
-#: admin/js/fasterfy-admin.js:1464
+#: admin/js/fasterfy-admin.js:1431
 msgid "Frequently asked questions"
 msgstr "Preguntas frecuentes"
 
-#: admin/js/fasterfy-admin.js:1466
+#: admin/js/fasterfy-admin.js:1433
 msgid "The most common questions about optimization, backups and AI."
 msgstr "Las dudas más habituales sobre la optimización, los respaldos y la IA."
 
-#: admin/js/fasterfy-admin.js:1472
+#: admin/js/fasterfy-admin.js:1439
 msgid "Troubleshooting"
 msgstr "Solución de problemas"
 
-#: admin/js/fasterfy-admin.js:1474
+#: admin/js/fasterfy-admin.js:1441
 msgid "What to do when something does not go as expected."
 msgstr "Qué hacer cuando algo no sale como esperabas."
 
-#: admin/js/fasterfy-admin.js:1480
+#: admin/js/fasterfy-admin.js:1447
 msgid "Resources and support"
 msgstr "Recursos y soporte"
 
-#: admin/js/fasterfy-admin.js:1482
+#: admin/js/fasterfy-admin.js:1449
 msgid "Documentation, system status and contact."
 msgstr "Documentación, estado del sistema y contacto."
 
-#: admin/js/fasterfy-admin.js:1486
+#: admin/js/fasterfy-admin.js:1453
 msgid "Website"
 msgstr "Sitio web"
 
-#: admin/js/fasterfy-admin.js:1486
+#: admin/js/fasterfy-admin.js:1453
 msgid "Documentation and news"
 msgstr "Documentación y novedades"
 
-#: admin/js/fasterfy-admin.js:1488
+#: admin/js/fasterfy-admin.js:1455
 msgid "See your impact"
 msgstr "Ver tu impacto"
 
-#: admin/js/fasterfy-admin.js:1488
+#: admin/js/fasterfy-admin.js:1455
 msgid "Savings and Core Web Vitals"
 msgstr "Ahorro y Core Web Vitals"
 
-#: admin/js/fasterfy-admin.js:1490
+#: admin/js/fasterfy-admin.js:1457
 msgid "Record of errors and processes"
 msgstr "Trazas de errores y procesos"
 
-#: admin/js/fasterfy-admin.js:1491
-msgid "Turn on Pro mode"
-msgstr "Activar modo Pro"
-
-#: admin/js/fasterfy-admin.js:1491
+#: admin/js/fasterfy-admin.js:1458
 msgid "Logs and advanced settings"
 msgstr "Registros y ajustes avanzados"
 
-#: admin/js/fasterfy-admin.js:1493
+#: admin/js/fasterfy-admin.js:1460
 msgid "Export settings"
 msgstr "Exportar configuración"
 
-#: admin/js/fasterfy-admin.js:1493
+#: admin/js/fasterfy-admin.js:1460
 msgid "Useful before asking for support"
 msgstr "Útil antes de pedir soporte"
 
 #. translators: 1: plugin version, 2: queue engine name
-#: admin/js/fasterfy-admin.js:1495
+#: admin/js/fasterfy-admin.js:1462
 #, js-format
 msgid "Installed version: <b>%1$s</b> · Queue engine: <b>%2$s</b>"
 msgstr "Versión instalada: <b>%1$s</b> · Motor de cola: <b>%2$s</b>"
 
-#: admin/js/fasterfy-admin.js:1506
+#: admin/js/fasterfy-admin.js:1473
 msgid "A record of processing, AI and errors."
 msgstr "Trazabilidad del procesamiento, la IA y los errores."
 
-#: admin/js/fasterfy-admin.js:1507
+#: admin/js/fasterfy-admin.js:1474
 msgid "Clear logs"
 msgstr "Limpiar registros"
 
-#: admin/js/fasterfy-admin.js:1509
+#: admin/js/fasterfy-admin.js:1476
 msgid "Recent activity"
 msgstr "Actividad reciente"
 
-#: admin/js/fasterfy-admin.js:1511
+#: admin/js/fasterfy-admin.js:1478
 msgid "Newest first. You can change the level of detail in Settings → Advanced."
 msgstr "Lo más nuevo primero. El nivel de detalle se ajusta en Ajustes → Avanzado."
 
-#: admin/js/fasterfy-admin.js:1526
+#: admin/js/fasterfy-admin.js:1493
 msgid "No logs yet."
 msgstr "No hay registros todavía."
 
-#: admin/js/fasterfy-admin.js:1542
+#: admin/js/fasterfy-admin.js:1509
 msgid "Date (UTC)"
 msgstr "Fecha (UTC)"
 
-#: admin/js/fasterfy-admin.js:1542
+#: admin/js/fasterfy-admin.js:1509
 msgid "Level"
 msgstr "Nivel"
 
-#: admin/js/fasterfy-admin.js:1542
+#: admin/js/fasterfy-admin.js:1509
 msgid "Context"
 msgstr "Contexto"
 
-#: admin/js/fasterfy-admin.js:1542
+#: admin/js/fasterfy-admin.js:1509
 msgid "Message"
 msgstr "Mensaje"
 
-#: admin/js/fasterfy-admin.js:1630
+#: admin/js/fasterfy-admin.js:1597
 msgid "Settings saved."
 msgstr "Ajustes guardados correctamente."
 
 #. translators: %s: error message
-#: admin/js/fasterfy-admin.js:1631
+#: admin/js/fasterfy-admin.js:1598
 #, js-format
 msgid "Could not save: %s"
 msgstr "Error al guardar: %s"
 
-#: admin/js/fasterfy-admin.js:1649
+#: admin/js/fasterfy-admin.js:1616
 msgid "Settings exported."
 msgstr "Configuración exportada."
 
 #. translators: %s: error message
-#: admin/js/fasterfy-admin.js:1651
+#: admin/js/fasterfy-admin.js:1618
 #, js-format
 msgid "Could not export: %s"
 msgstr "No se pudo exportar: %s"
 
-#: admin/js/fasterfy-admin.js:1663
+#: admin/js/fasterfy-admin.js:1630
 msgid "The file is not valid JSON."
 msgstr "El archivo no es un JSON válido."
 
-#: admin/js/fasterfy-admin.js:1667
+#: admin/js/fasterfy-admin.js:1634
 msgid "The file does not contain valid settings."
 msgstr "El archivo no contiene una configuración válida."
 
-#: admin/js/fasterfy-admin.js:1670
+#: admin/js/fasterfy-admin.js:1637
 msgid "Import these settings? Your current settings will be replaced. The API key is kept."
 msgstr "¿Importar esta configuración? Se sobrescribirán tus ajustes actuales. La API Key se conserva."
 
-#: admin/js/fasterfy-admin.js:1677
+#: admin/js/fasterfy-admin.js:1644
 msgid "Settings imported and applied."
 msgstr "Configuración importada y aplicada."
 
 #. translators: %s: error message
-#: admin/js/fasterfy-admin.js:1679
+#: admin/js/fasterfy-admin.js:1646
 #, js-format
 msgid "Could not import: %s"
 msgstr "Error al importar: %s"
 
-#: admin/js/fasterfy-admin.js:1768
+#: admin/js/fasterfy-admin.js:1735
 msgid "Slowed down to your AI provider's limit. It continues on its own…"
 msgstr "Ritmo ajustado al límite del proveedor de IA. El proceso continúa solo…"
 
-#: admin/js/fasterfy-admin.js:1779
+#: admin/js/fasterfy-admin.js:1746
 msgid "Processing completed"
 msgstr "Procesamiento completado"
 
 #. translators: %s: error message
-#: admin/js/fasterfy-admin.js:1789
+#: admin/js/fasterfy-admin.js:1755
 #, js-format
 msgid "Processing stopped after repeated errors: %s"
 msgstr "Procesamiento detenido por errores repetidos: %s"
 
 #. translators: %d: number of images
-#: admin/js/fasterfy-admin.js:1813
+#: admin/js/fasterfy-admin.js:1779
 #, js-format
 msgid "%d failed; you can try it again"
 msgid_plural "%d failed; you can try them again"
 msgstr[0] "%d ha fallado; puedes volver a intentarlo"
 msgstr[1] "%d han fallado; puedes volver a intentarlo"
 
-#: admin/js/fasterfy-admin.js:1937
+#: admin/js/fasterfy-admin.js:1903
 msgid "Restore the WHOLE library to the original images? This undoes the optimization of every image that has a backup."
 msgstr "¿Revertir TODA la biblioteca a las imágenes originales? Esto deshace la optimización en todas las que tengan respaldo."
 
-#: admin/js/fasterfy-admin.js:1948
+#: admin/js/fasterfy-admin.js:1909
 msgid "Queue paused."
 msgstr "Cola pausada."
 
-#: admin/js/fasterfy-admin.js:1951
+#: admin/js/fasterfy-admin.js:1912
 msgid "Queue resumed."
 msgstr "Cola reanudada."
 
-#: admin/js/fasterfy-admin.js:1954
+#: admin/js/fasterfy-admin.js:1915
 msgid "Queue stopped."
 msgstr "Cola detenida."
 
-#: admin/js/fasterfy-admin.js:1975
+#: admin/js/fasterfy-admin.js:1936
 msgid "Image optimized"
 msgstr "Imagen optimizada"
 
-#: admin/js/fasterfy-admin.js:1978
+#: admin/js/fasterfy-admin.js:1939
 msgid "SEO text written"
 msgstr "Texto SEO generado"
 
-#: admin/js/fasterfy-admin.js:1981
+#: admin/js/fasterfy-admin.js:1942
 msgid "Original restored"
 msgstr "Revertido al original"
 
-#: admin/js/fasterfy-admin.js:2036
+#: admin/js/fasterfy-admin.js:1997
 msgid "Images optimized"
 msgstr "Imágenes optimizadas"
 
-#: admin/js/fasterfy-admin.js:2040
+#: admin/js/fasterfy-admin.js:2001
 msgid "Texts written"
 msgstr "Textos generados"
 
-#: admin/js/fasterfy-admin.js:2043
+#: admin/js/fasterfy-admin.js:2004
 msgid "Images restored"
 msgstr "Imágenes revertidas"
 
-#: admin/js/fasterfy-admin.js:2052
+#: admin/js/fasterfy-admin.js:2013
 msgid "Logs cleared."
 msgstr "Registros limpiados."
 
+#: admin/js/fasterfy-admin.js:2016
+msgid "Testing…"
+msgstr "Probando…"
+
+#: admin/js/fasterfy-pro.js:28
+msgid "Write texts for all"
+msgstr "Generar textos en todo"
+
+#: admin/js/fasterfy-pro.js:29
+msgid "Retry the images whose SEO text failed"
+msgstr "Reintentar las imágenes cuyo texto SEO falló"
+
+#: admin/js/fasterfy-pro.js:29
+msgid "Retry failed"
+msgstr "Reintentar fallidas"
+
+#: admin/js/fasterfy-pro.js:37
+msgid "No images with failed texts."
+msgstr "No hay imágenes con IA en error."
+
 #. translators: %d: number of images
-#: admin/js/fasterfy-admin.js:2058
+#: admin/js/fasterfy-pro.js:40
 #, js-format
 msgid "%d image queued again. Retrying…"
 msgid_plural "%d images queued again. Retrying…"
 msgstr[0] "%d imagen en cola de nuevo. Reintentando…"
 msgstr[1] "%d imágenes en cola de nuevo. Reintentando…"
 
-#: admin/js/fasterfy-admin.js:2064
-msgid "No images with failed texts."
-msgstr "No hay imágenes con IA en error."
+#: admin/js/fasterfy-pro.js:47
+msgid "Write SEO texts on upload"
+msgstr "Generar textos SEO al subir"
 
-#: admin/js/fasterfy-admin.js:2069
-msgid "Testing…"
-msgstr "Probando…"
+#: admin/js/fasterfy-pro.js:47
+msgid "Writes the alt text, title and description of every new image. Uses requests from your text provider."
+msgstr "Genera el texto alternativo, título y descripción de cada imagen nueva. Consume peticiones de tu proveedor de textos."
+
+#: admin/js/fasterfy-pro.js:54
+msgid "Temperature (avoids made-up details)"
+msgstr "Temperatura (anti-alucinación)"
+
+#: admin/js/fasterfy-pro.js:54
+msgid "Low values give more literal and reliable texts. 0.2–0.4 is recommended."
+msgstr "Valores bajos generan textos más literales y fiables. 0.2–0.4 es lo recomendado."
+
+#: admin/js/fasterfy-pro.js:58
+msgid "Rename files for SEO"
+msgstr "Renombrado semántico SEO"
+
+#: admin/js/fasterfy-pro.js:58
+msgid "Renames the file using keywords and updates its links in the database."
+msgstr "Renombra el archivo con palabras clave y actualiza las referencias en la base de datos."
+
+#: admin/js/fasterfy-pro.js:64
+msgid "Content moderation"
+msgstr "Moderación de contenido"
+
+#: admin/js/fasterfy-pro.js:67
+msgid "Checks each image before sending it to the AI model and protects your account from sensitive content."
+msgstr "Evalúa cada imagen antes de enviarla al modelo generativo y protege tu cuenta de contenido sensible."
+
+#: admin/js/fasterfy-pro.js:70
+msgid "NSFW moderation on"
+msgstr "Moderación NSFW activa"
+
+#: admin/js/fasterfy-pro.js:70
+msgid "Checks each image before the AI sees it."
+msgstr "Evalúa cada activo antes de la IA generativa."
+
+#: admin/js/fasterfy-pro.js:71
+msgid "Block AI on sensitive content"
+msgstr "Bloquear IA en contenido sensible"
+
+#: admin/js/fasterfy-pro.js:71
+msgid "Optimizes the image but skips writing its texts."
+msgstr "Optimiza técnicamente la imagen pero omite la generación de textos."
+
+#: admin/js/fasterfy-pro.js:72
+msgid "Blocking threshold"
+msgstr "Umbral de bloqueo"
+
+#: admin/js/fasterfy-pro.js:72
+msgid "The lower the value, the stricter the filter."
+msgstr "Cuanto más bajo, más estricto es el filtro."
+
+#: admin/js/fasterfy-pro.js:73
+msgid "Fallback alt text"
+msgstr "Texto alternativo de respaldo"
+
+#: admin/js/fasterfy-pro.js:73
+msgid "Generic text given to images marked as sensitive."
+msgstr "Texto genérico que se asigna a las imágenes marcadas como sensibles."
+
+#: admin/js/fasterfy-pro.js:83
+msgid "Exclusions"
+msgstr "Exclusiones"
+
+#: admin/js/fasterfy-pro.js:86
+msgid "Content FasterFy must leave untouched."
+msgstr "Contenido que FasterFy debe dejar intacto."
+
+#: admin/js/fasterfy-pro.js:89
+msgid "Excluded folders (one per line)"
+msgstr "Directorios excluidos (uno por línea)"
+
+#: admin/js/fasterfy-pro.js:89
+msgid "Folders inside /uploads you do not want to touch, one per line. E.g. 2023/12."
+msgstr "Carpetas dentro de /uploads que no quieres tocar, una por línea. Ej.: 2023/12."
+
+#: admin/js/fasterfy-pro.js:90
+msgid "Excluded IDs (separated by commas)"
+msgstr "IDs excluidos (separados por coma)"
+
+#: admin/js/fasterfy-pro.js:90
+msgid "IDs of specific images to exclude. The ID is shown in the details of each image (#123)."
+msgstr "IDs de imágenes concretas que quieres excluir. El ID aparece en la ficha de detalle de cada imagen (#123)."
+
+#: admin/js/fasterfy-pro.js:97
+msgid "Can I keep FasterFy away from some images?"
+msgstr "¿Puedo dejar algunas imágenes fuera de FasterFy?"
+
+#: admin/js/fasterfy-pro.js:98
+msgid "Yes. List the folders or image IDs in <b>Settings → Exclusions</b>. It is useful when another plugin already optimizes a specific folder."
+msgstr "Sí. Indica las carpetas o los ID de las imágenes en <b>Ajustes → Exclusiones</b>. Es útil cuando otro plugin ya optimiza una carpeta concreta."

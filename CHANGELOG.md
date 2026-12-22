@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.3.0
+* Cambiado: FasterFy se divide en una versión gratuita y una Pro. La gratuita optimiza y revierte toda la biblioteca y escribe textos con IA en las imágenes que elijas. La Pro añade textos en toda la biblioteca y al subir, renombrado para SEO, moderación, exclusiones y temperatura. El código Pro no está en el archivo de la versión gratuita.
+* Cambiado: los modos "Lite" y "Pro" del panel pasan a llamarse interfaz "Simple" y "Avanzada", para no confundirlos con la versión de pago.
+* Nuevo: conexión con Freemius para licencias, pagos y actualizaciones de la Pro, a falta de los datos del producto. Sin ellos, el plugin no contacta con Freemius.
+* Nuevo: si las dos versiones están activas a la vez, solo trabaja una y se avisa.
+* Eliminado: los créditos de IA (cada cliente usa su propia clave) y el ajuste "Concurrencia máxima", que no hacía nada.
+
 ## 1.2.0
 * Nuevo: inglés como idioma base y traducción completa al español, que se usa en todos los países de habla hispana.
 * Nuevo: en los sitios nuevos, los textos de las imágenes se generan en el idioma del sitio.

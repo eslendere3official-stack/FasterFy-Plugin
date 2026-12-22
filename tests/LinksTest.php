@@ -82,6 +82,7 @@ final class LinksTest extends TestCase {
 		$this->assertFileExists( wp_get_original_image_path( $id ) );
 	}
 
+	/** @group pro */
 	public function test_similar_names_are_not_touched(): void {
 		$table = $this->image( 'mesa.jpg' );
 		$red   = $this->image( 'mesa-roja.jpg' );

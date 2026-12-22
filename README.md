@@ -17,7 +17,7 @@ FasterFy is a **native WordPress plugin** that combines advanced image processin
 - 🤖 **AI-Generated Metadata**: Alt text, SEO-friendly titles, descriptions, and semantic renaming
 - ♻️ **Non-Destructive**: Automatic backups with one-click rollback
 - ⚡ **Batch Processing**: Browser-driven queues (works on any hosting, no WP-Cron dependency)
-- 🎨 **Modern UI**: SPA admin panel with Lite/Pro modes, performance dashboard, and visual analytics
+- 🎨 **Modern UI**: SPA admin panel with Simple and Advanced interfaces, performance dashboard, and visual analytics
 
 Built for **WordPress site owners**, **agencies**, and **performance enthusiasts** who want to optimize media libraries at scale without sacrificing quality or control.
 
@@ -56,7 +56,7 @@ Built for **WordPress site owners**, **agencies**, and **performance enthusiasts
 - **Performance Dashboard**: Real-time KPIs, animated donut charts, before/after comparisons
 - **Multiple Views**: List, grid, and detailed image views
 - **Bulk Actions**: Optimize, AI process, or revert multiple images at once
-- **Lite/Pro Modes**: Simplified interface for basic users, advanced options for pros
+- **Simple/Advanced interface**: one button for basic users, every setting for the rest
 - **Search & Filters**: Find images by name, status, format, or date
 - **Visual Identity**: Modern design with #1F1F1F / #33EE33 color scheme
 
@@ -141,7 +141,7 @@ git clone https://github.com/EslenderE3/FasterFy-Plugin.git fasterfy
 - Non-destructive backup and rollback system
 - Performance dashboard with KPIs and charts
 - Bulk actions for multiple images
-- Lite/Pro mode differentiation
+- Simple/Advanced interface
 - Legal compliance kit (Terms, Privacy, AI Disclosure) in EN + ES
 - Concurrency lock and time budget safeguards
 
@@ -149,7 +149,7 @@ git clone https://github.com/EslenderE3/FasterFy-Plugin.git fasterfy
 - [ ] **Internationalization**: English as base language + Spanish translation + `.pot` generation
 - [ ] **License Management**: Choose and integrate payment platform (Freemius, Lemon Squeezy, or Paddle)
 - [ ] **License System**: Activation, deactivation, and automatic updates
-- [ ] **WordPress.org Submission**: Prepare Lite version for public directory
+- [ ] **WordPress.org Submission**: Publish the free version (`dist/fasterfy.zip`)
 - [ ] **Legal Review**: Finalize Terms, Privacy Policy, and DPAs with attorney
 
 ### 🟡 Medium Priority (Product)
@@ -177,7 +177,7 @@ See **[docs/RESUMEN-EJECUTIVO.md](docs/RESUMEN-EJECUTIVO.md)** for detailed road
 FasterFy is being developed as a **SaaS subscription product** for the global market:
 
 - 🎯 **Target Markets**: United States (primary) and Latin America (secondary)
-- 💰 **Revenue Model**: Free Lite version on WordPress.org + paid Pro version with advanced features
+- 💰 **Revenue Model**: Free version on WordPress.org + paid Pro version with advanced features
 - 🌍 **Multilingual**: English (base) + Spanish (secondary) with full i18n support
 - 🔐 **Licensing**: Platform TBD (Freemius recommended for WordPress ecosystem)
 

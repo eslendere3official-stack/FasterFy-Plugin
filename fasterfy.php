@@ -3,7 +3,7 @@
  * Plugin Name:       FasterFy — Pro Media Optimizer
  * Plugin URI:        https://fasterfy.app
  * Description:       Converts your images to WebP/AVIF, compresses PNG, sanitizes SVG and writes alt text with AI. Works in bulk, in the background, and every original can be restored.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            FasterFy
@@ -12,6 +12,8 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       fasterfy
  * Domain Path:       /languages
+ *
+ * @fs_premium_only /includes/Pro/, /admin/js/fasterfy-pro.js
  *
  * @package FasterFy
  */
@@ -25,16 +27,41 @@ defined( 'ABSPATH' ) || exit;
 
 /*
 |--------------------------------------------------------------------------
+| Versión gratuita y Pro instaladas a la vez
+|--------------------------------------------------------------------------
+| Solo trabaja la primera que se carga. Freemius desactiva la gratuita al
+| activar la Pro; si no está configurado, se avisa.
+*/
+if ( defined( 'FASTERFY_VERSION' ) ) {
+	if ( function_exists( 'fasterfy_fs' ) && fasterfy_fs() ) {
+		fasterfy_fs()->set_basename( is_dir( __DIR__ . '/includes/Pro' ), __FILE__ );
+	} else {
+		add_action(
+			'admin_notices',
+			static function (): void {
+				printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html__( 'Two copies of FasterFy are active. Deactivate the one you do not want to use.', 'fasterfy' ) );
+			}
+		);
+	}
+	return;
+}
+
+/*
+|--------------------------------------------------------------------------
 | Constantes del plugin
 |--------------------------------------------------------------------------
 */
-define( 'FASTERFY_VERSION', '1.2.0' );
+define( 'FASTERFY_VERSION', '1.3.0' );
 define( 'FASTERFY_FILE', __FILE__ );
 define( 'FASTERFY_BASENAME', plugin_basename( __FILE__ ) );
 define( 'FASTERFY_PATH', plugin_dir_path( __FILE__ ) );
 define( 'FASTERFY_URL', plugin_dir_url( __FILE__ ) );
 define( 'FASTERFY_INCLUDES', FASTERFY_PATH . 'includes/' );
 define( 'FASTERFY_MIN_PHP', '8.0' );
+
+// Producto de Freemius: ID y clave pública (pk_…). La clave secreta nunca va aquí.
+define( 'FASTERFY_FREEMIUS_ID', '' );
+define( 'FASTERFY_FREEMIUS_PUBLIC_KEY', '' );
 
 /*
 |--------------------------------------------------------------------------
@@ -95,11 +122,18 @@ if ( version_compare( PHP_VERSION, FASTERFY_MIN_PHP, '<' ) ) {
 
 /*
 |--------------------------------------------------------------------------
-| Hooks de ciclo de vida
+| Licencias y ciclo de vida
 |--------------------------------------------------------------------------
 */
+require_once FASTERFY_INCLUDES . 'freemius.php';
+
 register_activation_hook( __FILE__, [ Activator::class, 'activate' ] );
 register_deactivation_hook( __FILE__, [ Deactivator::class, 'deactivate' ] );
+if ( fasterfy_fs() ) {
+	fasterfy_fs()->add_action( 'after_uninstall', [ Uninstaller::class, 'run' ] );
+} else {
+	register_uninstall_hook( __FILE__, [ Uninstaller::class, 'run' ] );
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -113,12 +147,3 @@ add_action(
 	},
 	5
 );
-
-/**
- * Acceso global rápido a la instancia del núcleo.
- *
- * @return Core
- */
-function fasterfy(): Core {
-	return Core::instance();
-}

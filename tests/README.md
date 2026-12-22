@@ -9,6 +9,14 @@ mysql -e "CREATE DATABASE fasterfy_tests"
 vendor/bin/phpunit
 ```
 
+Eso prueba la versión Pro. La gratuita se prueba igual, sobre **una copia** del
+repositorio a la que se le quita el código Pro:
+
+```bash
+rm -r includes/Pro admin/js/fasterfy-pro.js
+vendor/bin/phpunit --exclude-group pro
+```
+
 Variables opcionales: `WP_CORE_DIR`, `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`,
 `WP_TESTS_DB_PASSWORD`, `WP_TESTS_DB_HOST`.
 
