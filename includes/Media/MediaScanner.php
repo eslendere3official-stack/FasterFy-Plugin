@@ -15,8 +15,6 @@ declare( strict_types=1 );
 
 namespace FasterFy\Media;
 
-use FasterFy\Settings;
-
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -47,22 +45,6 @@ final class MediaScanner {
 		'image/png',
 		'image/svg+xml',
 	];
-
-	/**
-	 * Ajustes.
-	 *
-	 * @var Settings
-	 */
-	private Settings $settings;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param Settings $settings Ajustes.
-	 */
-	public function __construct( Settings $settings ) {
-		$this->settings = $settings;
-	}
 
 	/**
 	 * MIME visibles.
@@ -145,7 +127,7 @@ final class MediaScanner {
 			 WHERE p.post_type = 'attachment'
 			   AND p.post_mime_type IN ({$optim_in})
 			   AND ( m.meta_value IS NULL OR m.meta_value <> 'optimized' )
-			   AND p.ID > %d {$this->exclusion_sql()}
+			   AND p.ID > %d {$this->pending_where()}
 			 ORDER BY p.ID ASC
 			 LIMIT %d",
 			$after,
@@ -173,7 +155,7 @@ final class MediaScanner {
 				 WHERE p.post_type = 'attachment'
 				   AND p.post_mime_type IN ({$optim_in})
 				   AND ( m.meta_value IS NULL OR m.meta_value <> 'optimized' )
-				   AND p.ID > %d {$this->exclusion_sql()}",
+				   AND p.ID > %d {$this->pending_where()}",
 				$after
 			)
 		); // phpcs:ignore
@@ -205,7 +187,7 @@ final class MediaScanner {
 			   AND p.post_mime_type IN ({$display_in})
 			   AND ( s.meta_value IS NULL OR s.meta_value NOT IN ( 'done', 'blocked' ) )
 			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )
-			   AND p.ID > %d {$this->exclusion_sql()}
+			   AND p.ID > %d {$this->pending_where()}
 			 ORDER BY p.ID ASC
 			 LIMIT %d",
 			$max_attempts,
@@ -238,7 +220,7 @@ final class MediaScanner {
 			   AND p.post_mime_type IN ({$display_in})
 			   AND ( s.meta_value IS NULL OR s.meta_value NOT IN ( 'done', 'blocked' ) )
 			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )
-			   AND p.ID > %d {$this->exclusion_sql()}",
+			   AND p.ID > %d {$this->pending_where()}",
 			$max_attempts,
 			$after
 		);
@@ -323,7 +305,7 @@ final class MediaScanner {
 			     ( ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
 			       AND ( aia.meta_value IS NULL OR CAST( aia.meta_value AS UNSIGNED ) < %d ) )
 			   )
-			   AND p.ID > %d {$this->exclusion_sql()}
+			   AND p.ID > %d {$this->pending_where()}
 			 ORDER BY p.ID ASC
 			 LIMIT %d",
 			$max_attempts,
@@ -362,7 +344,7 @@ final class MediaScanner {
 			     ( ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
 			       AND ( aia.meta_value IS NULL OR CAST( aia.meta_value AS UNSIGNED ) < %d ) )
 			   )
-			   AND p.ID > %d {$this->exclusion_sql()}",
+			   AND p.ID > %d {$this->pending_where()}",
 			$max_attempts,
 			$after
 		);
@@ -411,41 +393,18 @@ final class MediaScanner {
 	}
 
 	/**
-	 * Exclusiones del usuario como condición SQL. Filtrarlas después de aplicar
-	 * el LIMIT dejaba lotes vacíos y la cola terminaba antes de tiempo.
+	 * Condiciones extra para elegir las imágenes pendientes.
 	 *
 	 * @return string
 	 */
-	private function exclusion_sql(): string {
-		global $wpdb;
-		$exclusions = (array) $this->settings->get( 'exclusions', [] );
-		$sql        = '';
-
-		$ids = array_filter( array_map( 'absint', (array) ( $exclusions['attachment_ids'] ?? [] ) ) );
-		if ( $ids ) {
-			$sql .= ' AND p.ID NOT IN (' . implode( ',', $ids ) . ')';
-		}
-		$mimes = array_filter( array_map( 'strval', (array) ( $exclusions['mime_types'] ?? [] ) ) );
-		if ( $mimes ) {
-			$sql .= ' AND p.post_mime_type NOT IN (' . $this->in_clause( $mimes ) . ')';
-		}
-		foreach ( $this->excluded_dirs() as $dir ) {
-			$sql .= $wpdb->prepare(
-				" AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} f WHERE f.post_id = p.ID AND f.meta_key = '_wp_attached_file' AND f.meta_value LIKE %s )",
-				$wpdb->esc_like( $dir ) . '%'
-			);
-		}
-		return $sql;
-	}
-
-	/**
-	 * Directorios excluidos, con barra final ("2020/1" no debe excluir "2020/10").
-	 *
-	 * @return string[]
-	 */
-	private function excluded_dirs(): array {
-		$dirs = array_map( static fn( $dir ): string => trim( (string) $dir, "/ \t" ), (array) $this->settings->get( 'exclusions.directories', [] ) );
-		return array_map( 'trailingslashit', array_filter( $dirs ) );
+	private function pending_where(): string {
+		/**
+		 * Añade condiciones SQL a las consultas de imágenes pendientes. La tabla de
+		 * adjuntos usa el alias «p» y el texto debe empezar por « AND ».
+		 *
+		 * @param string $sql Condiciones.
+		 */
+		return (string) apply_filters( 'fasterfy_pending_where', '' );
 	}
 
 	/**
@@ -455,31 +414,17 @@ final class MediaScanner {
 	 * @return bool
 	 */
 	public function is_excluded( int $attachment_id ): bool {
-		$exclusions = (array) $this->settings->get( 'exclusions', [] );
-
-		$ids = array_map( 'intval', (array) ( $exclusions['attachment_ids'] ?? [] ) );
-		if ( in_array( $attachment_id, $ids, true ) ) {
-			return true;
-		}
-
-		$mime          = (string) get_post_mime_type( $attachment_id );
-		$excluded_mime = (array) ( $exclusions['mime_types'] ?? [] );
-		if ( in_array( $mime, $excluded_mime, true ) ) {
-			return true;
-		}
 		// 'image/jpg' es una variante válida de jpeg.
-		if ( 'image/jpg' !== $mime && ! in_array( $mime, self::DISPLAY_MIMES, true ) ) {
-			return true;
-		}
+		$mime     = (string) get_post_mime_type( $attachment_id );
+		$excluded = 'image/jpg' !== $mime && ! in_array( $mime, self::DISPLAY_MIMES, true );
 
-		$relative = ltrim( (string) get_post_meta( $attachment_id, '_wp_attached_file', true ), '/' );
-		foreach ( $this->excluded_dirs() as $dir ) {
-			if ( str_starts_with( $relative, $dir ) ) {
-				return true;
-			}
-		}
-
-		return false;
+		/**
+		 * Permite dejar una imagen fuera del procesamiento.
+		 *
+		 * @param bool $excluded      Si la imagen se excluye.
+		 * @param int  $attachment_id ID.
+		 */
+		return (bool) apply_filters( 'fasterfy_is_excluded', $excluded, $attachment_id );
 	}
 
 	/**

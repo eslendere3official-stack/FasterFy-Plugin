@@ -78,6 +78,9 @@ final class Core {
 		$this->load_textdomain();
 		$this->register_services();
 		$this->register_hooks();
+		if ( License::is_pro() ) {
+			Pro\Pro::boot( $this );
+		}
 
 		add_action( Upgrader::REPAIR_HOOK, [ Upgrader::class, 'repair_links' ] );
 		add_action( 'admin_init', [ Upgrader::class, 'maybe_upgrade' ] );
@@ -146,7 +149,7 @@ final class Core {
 		$this->services['processor'] = new ProcessorFactory( $settings, $logger );
 		$this->services['backup']    = new BackupManager( $settings, $logger );
 		$this->services['ai']        = new AIManager( $settings, $logger );
-		$this->services['scanner']   = new MediaScanner( $settings );
+		$this->services['scanner']   = new MediaScanner();
 		$this->services['queue']     = new QueueManager(
 			$settings,
 			$logger,

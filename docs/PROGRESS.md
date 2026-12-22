@@ -1,7 +1,7 @@
 # FasterFy — Reporte de avance (resumen ejecutivo)
 
 > Página única de seguimiento del proyecto. Se actualiza en cada hito.
-> Última actualización: v1.2.0.
+> Última actualización: v1.3.0.
 
 ## Dónde se registra todo (control del proyecto)
 - **`docs/PROGRESS.md`** (este archivo) — reporte general.
@@ -47,6 +47,7 @@
 | 1.0.30 | 2026-07-24 | Sistema de diseño (escala tipográfica y de espaciado), shell en grid, fix responsive/móvil y Registros, bento grid en Ajustes, cuenta en el appbar, nueva pestaña Ayuda |
 | 1.1.0 | 2026-12-22 | Enlaces correctos al optimizar/renombrar/revertir, respaldo obligatorio, cola que siempre termina, SVG con DOCTYPE, reversión de textos y pruebas automáticas |
 | 1.2.0 | 2026-12-22 | Inglés como idioma base y español completo, ficha para WordPress.org en inglés, compatibilidad con enlaces permanentes simples y script para crear el archivo instalable |
+| 1.3.0 | 2026-12-22 | Versión gratuita y versión Pro desde el mismo código (ver `docs/PUBLICAR.md`), interfaz Simple/Avanzada, sin créditos de IA y conexión con Freemius a falta de los datos del producto |
 
 ## Estado funcional (qué funciona)
 - ✅ Conversión JPG → WebP/AVIF y compresión PNG **real** (PNG_ALL_FILTERS; probado en producción).
@@ -97,8 +98,9 @@
 **Comercialización (pre-lanzamiento):**
 - [x] **Internacionalización**: inglés base + español (es_ES) + `fasterfy.pot` (v1.2.0).
 - [x] Elegir plataforma de cobro: **Freemius** (2026-12-22).
-- [ ] Integrar licencias + entrega de actualizaciones en el plugin.
-- [ ] Publicar Lite en WordPress.org; vender Pro.
+- [x] Separar la versión gratuita de la Pro (v1.3.0).
+- [ ] Rellenar los datos del producto de Freemius y probar una compra (`docs/PUBLICAR.md`).
+- [ ] Publicar la versión gratuita en WordPress.org; vender la Pro.
 - [ ] Publicar Términos/Privacidad (revisados por abogado) + DPAs + cookies.
 
 ## Auditoría de seguridad (v1.0.29)
@@ -107,4 +109,4 @@ desde la v1.2.0.
 Detalle completo y política de reporte en **`SECURITY.md`**.
 
 ## Próximo paso sugerido
-Integrar Freemius (licencias, pagos y actualizaciones de la versión de pago).
+Conectar el producto de Freemius y probar una compra completa.

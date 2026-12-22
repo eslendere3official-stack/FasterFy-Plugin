@@ -11,29 +11,32 @@ use FasterFy\Core;
 
 class TranslationTest extends TestCase {
 
-	/** Ruta de la traducción del panel (JavaScript). */
-	private function script_file(): string {
-		return FASTERFY_PATH . 'languages/fasterfy-es_ES-' . md5( 'admin/js/fasterfy-admin.js' ) . '.json';
+	/** Ruta de la traducción de un script del panel. */
+	private function script_file( string $script = 'admin/js/fasterfy-admin.js' ): string {
+		return FASTERFY_PATH . 'languages/fasterfy-es_ES-' . md5( $script ) . '.json';
 	}
 
 	/** Todo texto del panel tiene su versión en español. */
 	public function test_every_panel_text_is_translated(): void {
-		$source = (string) file_get_contents( FASTERFY_PATH . 'admin/js/fasterfy-admin.js' );
-		$json   = json_decode( (string) file_get_contents( $this->script_file() ), true );
-		$texts  = $json['locale_data']['messages'];
+		$count = 0;
+		foreach ( glob( FASTERFY_PATH . 'admin/js/*.js' ) as $path ) {
+			$json  = json_decode( (string) file_get_contents( $this->script_file( 'admin/js/' . basename( $path ) ) ), true );
+			$texts = $json['locale_data']['messages'];
 
-		preg_match_all( "/\b_[_n]\( '((?:[^'\\\\]|\\\\.)*)'/", $source, $found );
-		$this->assertGreaterThan( 300, count( $found[1] ) );
+			preg_match_all( "/\b_[_n]\( '((?:[^'\\\\]|\\\\.)*)'/", (string) file_get_contents( $path ), $found );
+			$count += count( $found[1] );
 
-		foreach ( array_unique( $found[1] ) as $text ) {
-			$text = stripslashes( $text );
-			$this->assertNotEmpty( $texts[ $text ][0] ?? '', "Sin traducir al español: $text" );
-			$this->assertSame(
-				preg_match_all( '/%(\d+\$)?[sd]/', $text ),
-				preg_match_all( '/%(\d+\$)?[sd]/', $texts[ $text ][0] ),
-				"La traducción cambia los marcadores: $text"
-			);
+			foreach ( array_unique( $found[1] ) as $text ) {
+				$text = stripslashes( $text );
+				$this->assertNotEmpty( $texts[ $text ][0] ?? '', "Sin traducir al español: $text" );
+				$this->assertSame(
+					preg_match_all( '/%(\d+\$)?[sd]/', $text ),
+					preg_match_all( '/%(\d+\$)?[sd]/', $texts[ $text ][0] ),
+					"La traducción cambia los marcadores: $text"
+				);
+			}
 		}
+		$this->assertGreaterThan( 300, $count );
 	}
 
 	/** Todo texto de PHP tiene su versión en español. */

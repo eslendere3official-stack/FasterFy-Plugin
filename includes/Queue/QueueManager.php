@@ -17,6 +17,7 @@ use FasterFy\Logger;
 use FasterFy\Media\BackupManager;
 use FasterFy\Media\MediaScanner;
 use FasterFy\Processors\ProcessorFactory;
+use FasterFy\Queue\Contracts\QueueJob;
 use FasterFy\Settings;
 use FasterFy\Support\Lock;
 
@@ -63,6 +64,13 @@ final class QueueManager implements Bootable {
 	 * @var string
 	 */
 	private string $last_error = '';
+
+	/**
+	 * Trabajos masivos añadidos, por modo.
+	 *
+	 * @var array<string, QueueJob>
+	 */
+	private array $jobs = [];
 
 	/**
 	 * Constructor.
@@ -166,7 +174,7 @@ final class QueueManager implements Bootable {
 	 */
 	public function get_state(): array {
 		$default = [
-			'status'      => 'idle', // idle|running|paused|completed|exhausted.
+			'status'      => 'idle', // idle|running|paused|completed.
 			'mode'        => 'optimize', // optimize|ai|both.
 			'total'       => 0,
 			'processed'   => 0,
@@ -219,6 +227,27 @@ final class QueueManager implements Bootable {
 		return 'running' === $this->get_state()['status'];
 	}
 
+	/**
+	 * Añade un trabajo masivo a la cola.
+	 *
+	 * @param string   $mode Nombre del trabajo.
+	 * @param QueueJob $job  Trabajo.
+	 * @return void
+	 */
+	public function add_job( string $mode, QueueJob $job ): void {
+		$this->jobs[ $mode ] = $job;
+	}
+
+	/**
+	 * Indica si la cola sabe hacer un trabajo.
+	 *
+	 * @param string $mode Nombre del trabajo.
+	 * @return bool
+	 */
+	public function has_mode( string $mode ): bool {
+		return in_array( $mode, [ 'optimize', 'rollback' ], true ) || isset( $this->jobs[ $mode ] );
+	}
+
 	/* ----------------------------------------------------------------
 	 * Control de la cola
 	 * ---------------------------------------------------------------- */
@@ -230,12 +259,15 @@ final class QueueManager implements Bootable {
 	 * @return array<string, mixed> Estado.
 	 */
 	public function start( array $args = [] ): array {
-		$mode      = in_array( $args['mode'] ?? 'optimize', [ 'optimize', 'ai', 'both', 'rollback' ], true ) ? $args['mode'] : 'optimize';
+		$mode      = (string) ( $args['mode'] ?? 'optimize' );
 		$overrides = (array) ( $args['overrides'] ?? [] );
 
 		// Sin IA no hay textos que generar.
 		if ( 'both' === $mode && ! $this->ai->is_enabled() ) {
 			$mode = 'optimize';
+		}
+		if ( ! $this->has_mode( $mode ) ) {
+			return $this->get_state();
 		}
 
 		$total = $this->count_for_mode( $mode );
@@ -421,11 +453,8 @@ final class QueueManager implements Bootable {
 	 * @return int[]
 	 */
 	private function pending_for_mode( string $mode, int $limit, int $after ): array {
-		if ( 'ai' === $mode ) {
-			return $this->scanner->ai_pending_ids( $limit, $after );
-		}
-		if ( 'both' === $mode ) {
-			return $this->scanner->both_pending_ids( $limit, $after );
+		if ( isset( $this->jobs[ $mode ] ) ) {
+			return $this->jobs[ $mode ]->pending_ids( $limit, $after );
 		}
 		if ( 'rollback' === $mode ) {
 			return $this->scanner->rollback_pending_ids( $limit, $after );
@@ -441,11 +470,8 @@ final class QueueManager implements Bootable {
 	 * @return int
 	 */
 	private function count_for_mode( string $mode, int $after = 0 ): int {
-		if ( 'ai' === $mode ) {
-			return $this->scanner->count_ai_pending( $after );
-		}
-		if ( 'both' === $mode ) {
-			return $this->scanner->count_both_pending( $after );
+		if ( isset( $this->jobs[ $mode ] ) ) {
+			return $this->jobs[ $mode ]->count( $after );
 		}
 		if ( 'rollback' === $mode ) {
 			return $this->scanner->count_rollback_pending( $after );
@@ -467,9 +493,9 @@ final class QueueManager implements Bootable {
 			return $state;
 		}
 
-		if ( $this->is_quota_exhausted() ) {
-			$this->logger->warning( __( 'Queue paused: you have run out of credits.', 'fasterfy' ), 'quota' );
-			return $this->set_state( [ 'status' => 'exhausted' ] );
+		if ( ! $this->has_mode( (string) $state['mode'] ) ) {
+			// Por ejemplo, la licencia Pro caducó con la cola en marcha.
+			return $this->set_state( [ 'status' => 'paused', 'notice' => __( 'This action is no longer available.', 'fasterfy' ) ] );
 		}
 
 		if ( 'ai' === $state['mode'] && ! $this->ai->is_enabled() ) {
@@ -718,21 +744,24 @@ final class QueueManager implements Bootable {
 	}
 
 	/**
-	 * Genera los textos con IA de un adjunto (y lo renombra, si está activado).
+	 * Genera los textos con IA de un adjunto.
 	 *
 	 * @param int $attachment_id ID.
 	 * @return array<string, mixed> Resultado de la IA más 'outcome'.
 	 */
 	private function describe( int $attachment_id ): array {
-		// El renombrado cambia el archivo, así que también exige respaldo.
-		if ( (bool) $this->settings->get( 'ai.semantic_rename', false ) && ! $this->backup->backup( $attachment_id ) ) {
+		/**
+		 * Indica si escribir los textos cambia también el archivo, lo que exige respaldo.
+		 *
+		 * @param bool $changes Si el archivo va a cambiar.
+		 */
+		if ( apply_filters( 'fasterfy_texts_change_file', false ) && ! $this->backup->backup( $attachment_id ) ) {
 			$this->last_error = __( 'The backup could not be created; the image has not been changed.', 'fasterfy' );
 			return [ 'outcome' => 'fail', 'success' => false, 'message' => $this->last_error ];
 		}
 
 		$result = $this->ai->process_attachment( $attachment_id );
 		if ( ! empty( $result['success'] ) ) {
-			$this->consume_credit();
 			$result['outcome'] = 'success';
 		} elseif ( ! empty( $result['retryable'] ) ) {
 			// Fallo transitorio: el adjunto queda pendiente sin gastar intento.
@@ -763,40 +792,5 @@ final class QueueManager implements Bootable {
 		} finally {
 			Lock::release( $name, $lock );
 		}
-	}
-
-	/* ----------------------------------------------------------------
-	 * Cuotas / créditos
-	 * ---------------------------------------------------------------- */
-
-	/**
-	 * Indica si la cuota mensual está agotada.
-	 *
-	 * @return bool
-	 */
-	public function is_quota_exhausted(): bool {
-		$monthly = (int) $this->settings->get( 'quota.monthly_credits', 0 );
-		if ( $monthly <= 0 ) {
-			return false; // 0 = ilimitado / autohospedado.
-		}
-		if ( ! $this->settings->get( 'quota.pause_on_exhausted', true ) ) {
-			return false;
-		}
-		$used = (int) $this->settings->get( 'quota.used_credits', 0 );
-		return $used >= $monthly;
-	}
-
-	/**
-	 * Consume un crédito de la cuota mensual.
-	 *
-	 * @return void
-	 */
-	private function consume_credit(): void {
-		$monthly = (int) $this->settings->get( 'quota.monthly_credits', 0 );
-		if ( $monthly <= 0 ) {
-			return;
-		}
-		$used = (int) $this->settings->get( 'quota.used_credits', 0 ) + 1;
-		$this->settings->update( [ 'quota' => [ 'used_credits' => $used ] ] );
 	}
 }

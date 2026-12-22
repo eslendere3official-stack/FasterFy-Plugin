@@ -15,6 +15,7 @@ final class QueueTest extends TestCase {
 		return $ids;
 	}
 
+	/** @group pro */
 	public function test_excluded_images_do_not_stop_the_queue(): void {
 		$ids = $this->small_images( 5 );
 		$this->ff->settings()->update( [ 'exclusions' => [ 'attachment_ids' => array_slice( $ids, 0, 3 ) ], 'throttling' => [ 'batch_size' => 2 ] ] );
@@ -24,6 +25,7 @@ final class QueueTest extends TestCase {
 		$this->assertSame( 'image/jpeg', get_post_mime_type( $ids[0] ) );
 	}
 
+	/** @group pro */
 	public function test_excluded_folder_only_matches_that_folder(): void {
 		$id  = $this->image( 'carpeta.jpg', 400, 300 );
 		$dir = dirname( get_post_meta( $id, '_wp_attached_file', true ) );
@@ -61,6 +63,7 @@ final class QueueTest extends TestCase {
 		$this->assertSame( [ 'completed', 1, 1 ], [ $state['status'], $state['succeeded'], $state['failed'] ] );
 	}
 
+	/** @group pro */
 	public function test_rate_limited_image_is_retried_not_lost(): void {
 		$this->small_images( 2 );
 		$this->fake_ai( VisionResult::fail( '429', true, 7 ), self::described() );
@@ -70,6 +73,7 @@ final class QueueTest extends TestCase {
 		$this->assertSame( [ 'completed', 2 ], [ $state['status'], $state['succeeded'] ] );
 	}
 
+	/** @group pro */
 	public function test_sustained_rate_limit_pauses(): void {
 		$this->small_images( 1 );
 		$this->fake_ai( VisionResult::fail( '429', true, 7 ) );

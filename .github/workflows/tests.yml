@@ -38,7 +38,7 @@ jobs:
       - name: Sintaxis
         run: |
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
-          node --check admin/js/fasterfy-admin.js
+          for f in admin/js/*.js; do node --check "$f"; done
       - name: Instalar WordPress y dependencias
         run: |
           if [ "${{ matrix.wp }}" = latest ]; then url=https://wordpress.org/latest.tar.gz; else url=https://wordpress.org/wordpress-${{ matrix.wp }}.tar.gz; fi
@@ -46,7 +46,12 @@ jobs:
           # Las utilidades de prueba deben ser de la misma versión que WordPress.
           if [ "${{ matrix.wp }}" != latest ]; then composer require --dev --no-update "wp-phpunit/wp-phpunit:${{ matrix.wp }}.*"; fi
           composer update --no-interaction --no-progress
-      - run: vendor/bin/phpunit
+      - name: Pruebas de la versión Pro
+        run: vendor/bin/phpunit
+      - name: Pruebas de la versión gratuita
+        run: |
+          rm -r includes/Pro admin/js/fasterfy-pro.js
+          vendor/bin/phpunit --exclude-group pro
 
   wordpress-org:
     name: Requisitos de WordPress.org
@@ -65,4 +70,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: fasterfy
-          path: dist/fasterfy.zip
+          path: dist/*.zip

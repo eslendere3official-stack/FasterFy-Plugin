@@ -10,8 +10,9 @@
 
 declare( strict_types=1 );
 
-namespace FasterFy\AI;
+namespace FasterFy\Pro;
 
+use FasterFy\Contracts\Bootable;
 use FasterFy\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -19,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Evalúa la seguridad del contenido visual.
  */
-final class Moderation {
+final class Moderation implements Bootable {
 
 	/**
 	 * Ajustes.
@@ -38,48 +39,28 @@ final class Moderation {
 	}
 
 	/**
+	 * {@inheritDoc}
+	 */
+	public function register_hooks(): void {
+		// Prioridad tardía: respeta el veredicto de otro servicio, si lo hay.
+		add_filter( 'fasterfy_moderation_verdict', [ $this, 'evaluate' ], 100, 2 );
+	}
+
+	/**
 	 * Determina si una imagen es segura para enviarse al modelo generativo.
 	 *
-	 * @param string $image_path Ruta de la imagen.
-	 * @return array{safe: bool, score: float, categories: array<string, float>, message: string}
+	 * @param array|null $verdict    Veredicto de otro servicio, o null.
+	 * @param string     $image_path Ruta de la imagen.
+	 * @return array|null Veredicto, o null si no se pudo comprobar.
 	 */
-	public function evaluate( string $image_path ): array {
-		$default = [
-			'safe'       => true,
-			'score'      => 0.0,
-			'categories' => [],
-			'message'    => '',
-		];
-
-		if ( ! $this->settings->get( 'moderation.enabled', true ) ) {
-			return $default;
+	public function evaluate( $verdict, $image_path ) {
+		if ( is_array( $verdict )
+			|| ! $this->settings->get( 'moderation.enabled', true )
+			|| ! $this->settings->get( 'moderation.block_generative', true )
+			|| ! $this->settings->has_api_key() ) {
+			return $verdict;
 		}
-
-		/**
-		 * Permite sustituir la moderación por un servicio externo
-		 * (p.ej. Google Cloud Vision SafeSearch). Si el filtro devuelve
-		 * un array con 'safe', se respeta su veredicto.
-		 *
-		 * @param array|null $verdict    Veredicto externo o null.
-		 * @param string     $image_path Ruta de la imagen.
-		 */
-		$external = apply_filters( 'fasterfy_moderation_verdict', null, $image_path );
-		if ( is_array( $external ) && isset( $external['safe'] ) ) {
-			return wp_parse_args( $external, $default );
-		}
-
-		// Moderación nativa vía endpoint OpenAI-compatible (omni-moderation).
-		if ( $this->settings->has_api_key() ) {
-			$verdict = $this->evaluate_openai( $image_path );
-			if ( null !== $verdict ) {
-				return $verdict;
-			}
-		}
-
-		// Sin servicio de moderación disponible: por seguridad, se considera segura
-		// pero se registra que no hubo verificación.
-		$default['message'] = __( 'Moderation not checked (no service available).', 'fasterfy' );
-		return $default;
+		return $this->evaluate_openai( (string) $image_path );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: webp, avif, image optimization, alt text, performance
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,8 +22,19 @@ FasterFy makes the images you already have, and the ones you upload from now on,
 * **Your whole library**: processes old images in batches, in the background. You can pause, resume or stop at any time.
 * **Links stay in place**: thumbnails, posts, custom fields, widgets and page builder data are updated to the new file.
 * **Restore in one click**: one image or the whole library.
-* **Alt text with AI (optional)**: writes alt text, titles, captions and descriptions with the AI provider you choose, using your own API key.
-* **Simple or detailed**: Lite mode shows one button; Pro mode shows every setting. Both are included.
+* **Alt text with AI (optional)**: writes alt text, titles, captions and descriptions for the images you select, with the AI provider you choose and your own API key.
+* **Simple or Advanced interface**: one button, or every setting.
+
+There are no quotas, credits or limits on the number of images.
+
+**FasterFy Pro**
+
+A separate paid version adds:
+
+* AI texts for the whole library in one go, and for every new image you upload.
+* File names written for SEO, with their links updated across your site.
+* A check for sensitive content before an image is sent to the AI.
+* Folders and images that FasterFy must leave untouched.
 
 Available in English and Spanish.
 
@@ -72,23 +83,30 @@ FasterFy does not contact any external service unless you turn on text generatio
 When you do, FasterFy sends to the AI service address you set up in the **SEO & Texts** tab:
 
 * a reduced copy of each image you ask it to describe, to write its texts,
-* the same copy to the moderation service of that provider, if moderation is on,
 * the categories or tags related to the image, as context, and the language you chose,
 * your API key, to identify your account with the provider.
 
-This happens when you click an action that writes texts, when the queue processes your library with texts, and when you upload an image if you turned on "Write SEO texts on upload". The "Test connection" button only sends your API key.
+This happens only when you click an action that writes texts. The "Test connection" button only sends your API key.
 
 The default address is OpenAI (`https://api.openai.com/v1`): [terms of use](https://openai.com/policies/terms-of-use/), [privacy policy](https://openai.com/policies/privacy-policy/). If you enter the address of another provider, its own terms and privacy policy apply.
 
 == Developer Hooks ==
 
 * `fasterfy_ai_provider` (filter): register your own AI provider.
-* `fasterfy_moderation_verdict` (filter): use another moderation service.
+* `fasterfy_moderation_verdict` (filter): check an image before it is sent to the AI.
+* `fasterfy_texts_applied` (action): runs after the texts of an image are written.
+* `fasterfy_upload_mode` (filter): change what happens to a new image.
+* `fasterfy_is_excluded` and `fasterfy_pending_where` (filters): leave images out.
 * `fasterfy_own_hosts` (filter): other domains your images are served from, such as a CDN.
 * `fasterfy_files_replaced` (action): runs after the links of an image are updated.
 * `fasterfy_booted` (action): runs when the plugin has loaded.
 
 == Changelog ==
+
+= 1.3.0 =
+* Changed: FasterFy now has a free version and a Pro version. Optimizing and restoring the whole library is free, and so are the AI texts for the images you select.
+* Changed: the interface modes are now called Simple and Advanced.
+* Removed: AI credits and the "Maximum concurrency" setting, which had no effect.
 
 = 1.2.0 =
 * New: FasterFy is now in English, with a full Spanish translation for every Spanish-speaking country.

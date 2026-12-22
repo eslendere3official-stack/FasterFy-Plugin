@@ -115,13 +115,11 @@ final class RestController implements Bootable {
 	public function get_summary(): WP_REST_Response {
 		$summary = $this->core->scanner()->summary();
 		$state   = $this->core->queue()->get_state();
-		$quota   = (array) $this->core->settings()->get( 'quota', [] );
 
 		return $this->ok(
 			[
 				'library'      => $summary,
 				'queue'        => $state,
-				'quota'        => $quota,
 				'ai_enabled'   => $this->core->ai()->is_enabled(),
 				'backups_size' => $this->core->backup()->total_backup_size(),
 			]
@@ -318,7 +316,10 @@ final class RestController implements Bootable {
 	}
 
 	public function queue_start( WP_REST_Request $request ): WP_REST_Response {
-		$mode  = (string) ( $request->get_param( 'mode' ) ?: 'both' );
+		$mode = (string) ( $request->get_param( 'mode' ) ?: 'optimize' );
+		if ( ! $this->core->queue()->has_mode( $mode ) ) {
+			return $this->error( __( 'This action is not available.', 'fasterfy' ), 400 );
+		}
 		$state = $this->core->queue()->start( [ 'mode' => $mode ] );
 		// Lanza el procesamiento en segundo plano (continúa aunque se cierre la pestaña).
 		$this->core->worker()->dispatch();

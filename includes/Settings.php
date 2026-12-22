@@ -52,8 +52,6 @@ final class Settings {
 				'png_to_webp'        => true,
 				// Número de colores objetivo para la cuantización PNG (lossy).
 				'png_max_colors'     => 256,
-				// Calidad JPEG de respaldo si no se puede convertir.
-				'jpeg_quality'       => 82,
 				// Sanitizar SVG (eliminar metadatos y scripts peligrosos).
 				'sanitize_svg'       => true,
 				// Redimensionar imágenes que excedan este ancho máximo (0 = desactivado).
@@ -65,8 +63,6 @@ final class Settings {
 			// Inteligencia Artificial multimodal.
 			'ai'          => [
 				'enabled'           => false,
-				// Protocolo del proveedor: por ahora solo compatible con OpenAI.
-				'provider'          => 'openai',
 				// Endpoint base de la API (compatible con OpenAI).
 				'api_base'          => 'https://api.openai.com/v1',
 				// API Key cifrada en reposo (ver Settings::set_api_key()).
@@ -107,25 +103,11 @@ final class Settings {
 			'throttling'  => [
 				// Imágenes por lote en el procesamiento de cola.
 				'batch_size'           => 10,
-				// Peticiones concurrentes máximas hacia la nube por usuario.
-				'max_concurrency'      => 10,
 				// Segundos de espera entre lotes (enfriamiento).
 				'cooldown_seconds'     => 5,
 			],
 
-			// Cuotas / créditos por suscripción.
-			'quota'       => [
-				// Plan: 'starter', 'growth', 'agency'.
-				'plan'                 => 'starter',
-				// Créditos mensuales de assets (0 = ilimitado / autohospedado).
-				'monthly_credits'      => 0,
-				// Créditos usados en el ciclo actual.
-				'used_credits'         => 0,
-				// Pausar la cola al agotar créditos.
-				'pause_on_exhausted'   => true,
-			],
-
-			// Reglas de exclusión (modo Pro).
+			// Reglas de exclusión (Pro).
 			'exclusions'  => [
 				// IDs de adjuntos excluidos.
 				'attachment_ids'       => [],
@@ -279,7 +261,6 @@ final class Settings {
 		$c['png_to_webp']        = (bool) ( $c['png_to_webp'] ?? true );
 		$c['webp_quality']       = self::clamp_int( $c['webp_quality'], 1, 100, 80 );
 		$c['avif_quality']       = self::clamp_int( $c['avif_quality'], 1, 100, 30 );
-		$c['jpeg_quality']       = self::clamp_int( $c['jpeg_quality'], 1, 100, 82 );
 		$c['png_max_colors']     = self::clamp_int( $c['png_max_colors'], 2, 256, 256 );
 		$c['max_width']          = self::clamp_int( $c['max_width'], 0, 12000, 2560 );
 		$c['sanitize_svg']       = (bool) $c['sanitize_svg'];
@@ -289,7 +270,6 @@ final class Settings {
 		// IA.
 		$a                   = $settings['ai'];
 		$a['enabled']        = (bool) $a['enabled'];
-		$a['provider']       = 'openai';
 		$a['api_base']       = esc_url_raw( (string) $a['api_base'] );
 		$a['vision_model']   = sanitize_text_field( (string) $a['vision_model'] );
 		$a['temperature']    = max( 0.0, min( 2.0, (float) $a['temperature'] ) );
@@ -314,17 +294,11 @@ final class Settings {
 		// Throttling.
 		$t                       = $settings['throttling'];
 		$t['batch_size']         = self::clamp_int( $t['batch_size'], 1, 100, 10 );
-		$t['max_concurrency']    = self::clamp_int( $t['max_concurrency'], 1, 50, 10 );
 		$t['cooldown_seconds']   = self::clamp_int( $t['cooldown_seconds'], 0, 300, 5 );
 		$settings['throttling']  = $t;
 
-		// Cuota.
-		$q                       = $settings['quota'];
-		$q['plan']               = in_array( $q['plan'], [ 'starter', 'growth', 'agency' ], true ) ? $q['plan'] : 'starter';
-		$q['monthly_credits']    = self::clamp_int( $q['monthly_credits'], 0, PHP_INT_MAX, 0 );
-		$q['used_credits']       = self::clamp_int( $q['used_credits'], 0, PHP_INT_MAX, 0 );
-		$q['pause_on_exhausted'] = (bool) $q['pause_on_exhausted'];
-		$settings['quota']       = $q;
+		// Restos de versiones anteriores a la 1.3.0.
+		unset( $settings['quota'], $settings['ai']['provider'], $settings['conversion']['jpeg_quality'], $settings['conversion']['keep_original'], $settings['throttling']['max_concurrency'] );
 
 		// Exclusiones.
 		$e                          = $settings['exclusions'];

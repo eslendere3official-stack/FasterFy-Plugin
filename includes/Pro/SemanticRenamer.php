@@ -10,16 +10,66 @@
 
 declare( strict_types=1 );
 
-namespace FasterFy\Processors;
+namespace FasterFy\Pro;
 
+use FasterFy\AI\VisionResult;
+use FasterFy\Contracts\Bootable;
 use FasterFy\Media\AttachmentFiles;
+use FasterFy\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
  * Renombra un adjunto a partir de un slug semántico.
  */
-final class SemanticRenamer {
+final class SemanticRenamer implements Bootable {
+
+	/**
+	 * Ajustes.
+	 *
+	 * @var Settings
+	 */
+	private Settings $settings;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Settings $settings Ajustes.
+	 */
+	public function __construct( Settings $settings ) {
+		$this->settings = $settings;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 */
+	public function register_hooks(): void {
+		add_filter( 'fasterfy_texts_change_file', [ $this, 'is_enabled' ] );
+		add_action( 'fasterfy_texts_applied', [ $this, 'on_texts' ], 10, 2 );
+	}
+
+	/**
+	 * Indica si el renombrado está activado.
+	 *
+	 * @return bool
+	 */
+	public function is_enabled(): bool {
+		return (bool) $this->settings->get( 'ai.semantic_rename', false );
+	}
+
+	/**
+	 * Renombra la imagen con las palabras clave que devolvió la IA.
+	 *
+	 * @param int          $attachment_id ID.
+	 * @param VisionResult $result        Resultado del análisis.
+	 * @return void
+	 */
+	public function on_texts( int $attachment_id, VisionResult $result ): void {
+		$keywords = '' !== $result->keywords ? $result->keywords : $result->alt;
+		if ( $this->is_enabled() && '' !== $keywords ) {
+			self::rename( $attachment_id, $keywords );
+		}
+	}
 
 	/**
 	 * Renombra el archivo principal del adjunto y sus miniaturas.

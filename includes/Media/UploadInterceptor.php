@@ -71,10 +71,13 @@ final class UploadInterceptor implements Bootable {
 	public function on_new_attachment( int $attachment_id ): void {
 		$settings = $this->core->settings();
 
-		$optimize = (bool) $settings->get( 'automation.optimize_on_upload', true );
-		$ai       = (bool) $settings->get( 'automation.ai_on_upload', false ) && $this->core->ai()->is_enabled();
-
-		if ( ! $optimize && ! $ai ) {
+		/**
+		 * Cambia lo que se hace con una imagen recién subida.
+		 *
+		 * @param string $mode 'optimize', 'ai', 'both' o vacío para no hacer nada.
+		 */
+		$mode = (string) apply_filters( 'fasterfy_upload_mode', $settings->get( 'automation.optimize_on_upload', true ) ? 'optimize' : '' );
+		if ( '' === $mode ) {
 			return;
 		}
 
@@ -85,8 +88,6 @@ final class UploadInterceptor implements Bootable {
 		if ( $this->core->scanner()->is_excluded( $attachment_id ) ) {
 			return;
 		}
-
-		$mode = $optimize && $ai ? 'both' : ( $optimize ? 'optimize' : 'ai' );
 
 		// Procesamiento asíncrono para no penalizar la subida.
 		$this->core->queue()->schedule_single( $attachment_id, $mode );
