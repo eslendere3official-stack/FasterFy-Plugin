@@ -18,7 +18,7 @@ $csrf = csrf_token();
 // Stamp the moment the form was served (used by the time-trap on submit).
 $_SESSION[ FORM_RENDERED_KEY ] = time();
 
-$asset_v = '1.3.0'; // Bump to bust cache on deploy.
+$asset_v = '1.4.0'; // Bump to bust cache on deploy.
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -159,9 +159,7 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 							</span>
 						</label>
 
-						<p class="form-note" id="form-note" data-i18n="form.note">
-							Founding members lock in our lowest price, forever — before we open to everyone.
-						</p>
+						<p class="form-note" id="form-note" data-i18n="form.note">Founding members get a special launch price, before we open to everyone.</p>
 
 						<!-- Success / error live region (populated by JS) -->
 						<div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
@@ -169,7 +167,7 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 
 					<p class="hero__scarcity">
 						<span class="dot" aria-hidden="true"></span>
-						<span data-i18n="hero.scarcity">Founding access is limited — the earlier you join, the better your launch price.</span>
+						<span data-i18n="hero.scarcity">Founding pricing ends when we launch — join before then.</span>
 					</p>
 
 					<ul class="hero__trust" aria-label="Why teams trust FasterFy">
@@ -180,9 +178,9 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 				</div>
 
 				<!-- Hero dashboard showcase: results card + floating accent widgets -->
-				<div class="showcase" aria-label="Optimization results preview">
+				<div class="showcase" aria-label="Example of the results panel">
 					<div class="float-card float-card--a">
-						<span class="float-card__label" data-i18n="float.saved">Saved this week</span>
+						<span class="float-card__label" data-i18n="float.saved">Time saved (example)</span>
 						<span class="float-card__value"><em>12.4</em> h</span>
 						<div class="spark" aria-hidden="true">
 							<i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:100%"></i>
@@ -193,11 +191,11 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 						<div class="result-card__head">
 							<img src="assets/img/fasterfy-mark.svg" width="30" height="30" alt="" aria-hidden="true">
 							<span>FasterFy</span>
-							<span class="pill" data-i18n="hero.card.live">Live</span>
+							<span class="pill" data-i18n="hero.card.live">Example</span>
 						</div>
 						<div class="stat">
 							<span class="stat__value" data-count="73">73%</span>
-							<span class="stat__label" data-i18n="hero.card.stat1">Average weight reduction</span>
+							<span class="stat__label" data-i18n="hero.card.stat1">Weight reduction</span>
 						</div>
 						<div class="bar"><span style="width:73%"></span></div>
 						<div class="result-card__grid">
@@ -217,14 +215,6 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 								<strong>0</strong>
 								<span data-i18n="hero.card.stat5">Originals lost</span>
 							</div>
-						</div>
-					</div>
-
-					<div class="float-card float-card--b">
-						<span class="float-card__label" data-i18n="float.joined">Joined the waitlist</span>
-						<span class="float-card__value" data-count="1248">1,248</span>
-						<div class="float-card__avatars" aria-hidden="true">
-							<span>A</span><span>M</span><span>J</span><span>+</span>
 						</div>
 					</div>
 				</div>
@@ -328,22 +318,22 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 		</section>
 
 		<!-- ============================ ROI BAND ============================ -->
-		<section class="roi" aria-label="Impact in numbers">
+		<section class="roi" aria-label="What you gain">
 			<div class="container roi__grid">
 				<div class="roi__item">
-					<span class="roi__arrow" aria-hidden="true">↑ 73%</span>
-					<strong data-count="73">73%</strong>
-					<span data-i18n="roi.1">Lighter images on average</span>
+					<span class="roi__arrow" aria-hidden="true">↓</span>
+					<strong data-i18n="roi.1v">Lighter</strong>
+					<span data-i18n="roi.1">Images, converted to WebP or AVIF</span>
 				</div>
 				<div class="roi__item">
 					<span class="roi__arrow" aria-hidden="true">↑</span>
 					<strong data-i18n="roi.2v">Hours</strong>
-					<span data-i18n="roi.2">Saved every week vs. manual work</span>
+					<span data-i18n="roi.2">Of manual work you no longer do</span>
 				</div>
 				<div class="roi__item">
-					<span class="roi__arrow" aria-hidden="true">↑ 100%</span>
-					<strong>100%</strong>
-					<span data-i18n="roi.3">Alt text coverage for SEO</span>
+					<span class="roi__arrow" aria-hidden="true">✓</span>
+					<strong data-i18n="roi.3v">All</strong>
+					<span data-i18n="roi.3">Your images can get their own alt text</span>
 				</div>
 				<div class="roi__item">
 					<span class="roi__arrow" aria-hidden="true">✓</span>
@@ -368,7 +358,7 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 					</details>
 					<details>
 						<summary data-i18n="faq.2.q">Do I need AI to use it?</summary>
-						<p data-i18n="faq.2.a">No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI alt text and SEO are optional add-ons.</p>
+						<p data-i18n="faq.2.a">No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI texts are optional and use your own API key from a provider such as OpenAI or Google, which bills you directly.</p>
 					</details>
 					<details>
 						<summary data-i18n="faq.3.q">Will it work on my host?</summary>
@@ -380,7 +370,7 @@ $asset_v = '1.3.0'; // Bump to bust cache on deploy.
 					</details>
 					<details>
 						<summary data-i18n="faq.5.q">Is my data safe?</summary>
-						<p data-i18n="faq.5.a">API keys are encrypted at rest, SVGs are sanitized, and sensitive images are never sent to AI when moderation is on.</p>
+						<p data-i18n="faq.5.a">API keys are encrypted at rest and SVGs are sanitized. FasterFy Pro can also check images for sensitive content before they reach the AI.</p>
 					</details>
 				</div>
 			</div>

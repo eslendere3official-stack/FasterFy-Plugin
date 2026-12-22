@@ -42,8 +42,8 @@
 - ⬜ Incident response plan (contain → assess → notify ≤72h GDPR → document → fix).
 
 ## Foundation 5 — Payments & marketing (your website)
-- ➖ Use Stripe / Paddle / Lemon Squeezy; never store card numbers (avoids PCI scope).
-- ⬜ Enable Stripe Tax or use a Merchant of Record (Paddle/Lemon Squeezy) for global tax.
+- ➖ Freemius processes payments; never store card numbers (avoids PCI scope).
+- ➖ Sales tax and VAT → Freemius, as Merchant of Record, where it operates.
 - ⬜ Visible refund policy.
 - ⬜ Email/marketing: opt-in + working unsubscribe + sender identity (CAN-SPAM/GDPR).
 
@@ -54,5 +54,4 @@
 - ⬜ List the AI subprocessor + sign its DPA.
 
 ## Tools (reference)
-Terms/Privacy: Termly, iubenda, GetTerms · Cookies: Cookiebot, Osano · Payments: Stripe,
-Paddle, Lemon Squeezy · US LLC: Firstbase, doola, Stripe Atlas · USD bank: Mercury, Wise.
+Terms/Privacy: Termly, iubenda, GetTerms · Cookies: Cookiebot, Osano · Payments: Freemius · US LLC: Firstbase, doola, Stripe Atlas · USD bank: Mercury, Wise.

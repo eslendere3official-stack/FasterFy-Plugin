@@ -20,10 +20,11 @@ Eres responsable de la actividad de tu cuenta y de mantener tu contraseña segur
 tener al menos [18] años.
 
 ## 4. Planes, Pagos y Renovación
-Los planes de pago se cobran de forma [mensual/anual] y se renuevan automáticamente hasta
+Los planes de pago se cobran de forma anual y se renuevan automáticamente hasta
 que canceles. Los precios pueden cambiar con aviso previo. Los impuestos aplicables
-dependen de tu jurisdicción. [Si es por créditos: "Los planes incluyen un cupo mensual de
-créditos de procesamiento; el uso adicional puede requerir un plan superior."]
+dependen de tu jurisdicción. Los pagos los procesa Freemius, nuestro revendedor y Merchant of
+Record. Cada plan cubre un número de sitios. Las funciones de IA usan tu propia clave de
+API; tu proveedor de IA te cobra aparte.
 
 ## 5. Cancelaciones y Reembolsos
 Puedes cancelar cuando quieras desde tu panel. [Política de reembolso, ej.: "Reembolsamos

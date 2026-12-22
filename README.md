@@ -146,9 +146,9 @@ git clone https://github.com/EslenderE3/FasterFy-Plugin.git fasterfy
 - Concurrency lock and time budget safeguards
 
 ### 🔴 High Priority (Pre-Launch)
-- [ ] **Internationalization**: English as base language + Spanish translation + `.pot` generation
-- [ ] **License Management**: Choose and integrate payment platform (Freemius, Lemon Squeezy, or Paddle)
-- [ ] **License System**: Activation, deactivation, and automatic updates
+- [x] **Internationalization**: English as base language + Spanish translation (v1.2.0)
+- [x] **Free and Pro builds** from one codebase (v1.3.0)
+- [ ] **Licenses and payments**: connect Freemius (`docs/PUBLICAR.md`)
 - [ ] **WordPress.org Submission**: Publish the free version (`dist/fasterfy.zip`)
 - [ ] **Legal Review**: Finalize Terms, Privacy Policy, and DPAs with attorney
 
@@ -174,12 +174,13 @@ See **[docs/RESUMEN-EJECUTIVO.md](docs/RESUMEN-EJECUTIVO.md)** for detailed road
 
 ## 💼 Business Model
 
-FasterFy is being developed as a **SaaS subscription product** for the global market:
+FasterFy has a free version and a paid Pro version, sold as a yearly subscription:
 
 - 🎯 **Target Markets**: United States (primary) and Latin America (secondary)
-- 💰 **Revenue Model**: Free version on WordPress.org + paid Pro version with advanced features
+- 💰 **Pricing (USD per year)**: Free on WordPress.org · Pro $49 (1 site) or $99 (5 sites) · Agency $199 (25 sites)
+- 🤖 **AI**: each customer uses their own API key; there are no credits
 - 🌍 **Multilingual**: English (base) + Spanish (secondary) with full i18n support
-- 🔐 **Licensing**: Platform TBD (Freemius recommended for WordPress ecosystem)
+- 🔐 **Licensing and payments**: Freemius
 
 See **[docs/ESTRATEGIA-COMERCIAL.md](docs/ESTRATEGIA-COMERCIAL.md)** for the full commercial strategy (pricing, competitor analysis, go-to-market plan) and **[CONTEXT.md](CONTEXT.md#modelo-de-negocio-y-hoja-de-ruta-comercial-importante)** for the architectural summary.
 

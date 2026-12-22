@@ -12,7 +12,7 @@ Plugin nativo de WordPress (PHP 8+) para optimización de medios:
 - **Procesamiento en segundo plano real**: worker loopback + watchdog por WP-Cron +
   reanudar al volver a la pestaña + aceleración del navegador (todos coordinados por un lock).
 - **Arquitectura no destructiva**: respaldo + rollback de cada imagen.
-- Panel SPA propio (sin framework de build) con modos **Lite** y **Pro**.
+- Panel SPA propio (sin framework de build) con interfaz **Simple** y **Avanzada**.
 
 ## Versión actual
 **1.2.0** (ver `readme.txt` → Changelog para el historial completo).
@@ -64,7 +64,8 @@ Eslogan de marca: **"Pro Media Optimizer"**.
   hasta 3 por imagen) y `both` (procesa lo que necesite optimización O texto).
 - **Acciones masivas unificadas**: selección múltiple en galería permite optimizar/IA/revertir
   en 1 clic; el navegador conduce los lotes (`/queue/run` → `run_batch`).
-- **Lite vs Pro**: Lite simplifica menú/acciones; Pro expone opciones avanzadas.
+- **Simple vs Avanzada**: es una preferencia de interfaz, no un plan. Simple reduce menú y acciones; Avanzada expone más opciones.
+- **Gratuita vs Pro**: son los planes. El código de Pro vive en `includes/Pro/` y no va en la versión gratuita (ver `docs/PUBLICAR.md`).
 - **No destructivo**: se respalda el original antes de optimizar; rollback con 1 clic.
 - **Identidad visual**: paleta #1F1F1F (negro) / #33EE33 (verde neón), logo FasterFy aplicado.
 - **Panel a pantalla completa** (100vh sin doble scroll) con vistas lista/cuadrícula/detalle.
@@ -112,9 +113,11 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 
 **Comercialización (pre-lanzamiento) — PRIORITARIO:**
 - [x] **Internacionalización (i18n)**: inglés como idioma base + español (`es_ES`) + `fasterfy.pot` (v1.2.0).
-- [ ] Elegir plataforma de cobro (Freemius vs Lemon Squeezy/Paddle) → panel del dueño.
-- [ ] Integrar licencias + entrega de actualizaciones en el plugin.
-- [ ] Publicar Lite en WordPress.org; vender Pro.
+- [x] Plataforma de cobro: **Freemius**.
+- [x] Separar la versión gratuita y la Pro (v1.3.0).
+- [x] Precios: Pro $49 (1 sitio) y $99 (5 sitios), Agency $199 (25 sitios), al año.
+- [ ] Conectar Freemius: faltan el ID del producto y la clave pública (`docs/PUBLICAR.md`).
+- [ ] Publicar la versión gratuita en WordPress.org; vender Pro.
 - [ ] Publicar Términos/Privacidad (revisados por abogado) + DPAs + cookies.
 
 ## Comprobaciones antes de subir cambios
@@ -135,8 +138,8 @@ Objetivo del dueño: vender FasterFy como **producto por suscripción (SaaS)**.
 - **Mercados objetivo**: LATAM y, sobre todo, **Estados Unidos**.
 - **Idioma**: debe ser **multilenguaje**, con **inglés como idioma base/por defecto** y
   español como segunda traducción. Hecho en la v1.2.0.
-- **Modelo**: suscripción basada en consumo (créditos de assets / uso de IA), alineado
-  con la arquitectura cloud original. Lite gratis + Pro de pago.
+- **Modelo**: versión gratuita + Pro por suscripción anual, según funciones y número de
+  sitios. Sin créditos: cada cliente usa su propia clave de IA y paga a su proveedor.
 
 ### Implicaciones técnicas a respetar de aquí en adelante
 - Escribir **nuevas cadenas en inglés** y envolverlas en i18n:
@@ -144,13 +147,10 @@ Objetivo del dueño: vender FasterFy como **producto por suscripción (SaaS)**.
   - JS: `__()`, `_n()` y `sprintf()` de `wp.i18n`, siempre con el dominio `'fasterfy'`.
 - Al cambiar textos: `bin/i18n.sh`, traducir lo nuevo en `languages/fasterfy-es_ES.po` y repetir `bin/i18n.sh`.
   `tests/TranslationTest.php` falla si falta alguna traducción. Las demás variantes del español usan `es_ES`.
-- Mantener la separación Lite/Pro como base del paywall (free en WordPress.org, Pro de pago).
+- Mantener el código de Pro fuera de la versión gratuita. WordPress.org no permite cuotas ni funciones bloqueadas.
 
-### Stack de licencias/cobros sugerido (a decidir)
-- **Freemius** (llave en mano: licencias, pagos, suscripciones, actualizaciones, analítica) — más simple.
-- **Easy Digital Downloads + Software Licensing + Recurring** (autoalojado, más control).
-- **Lemon Squeezy / Paddle** como *Merchant of Record* (gestionan impuestos/VAT de EE.UU. y global).
-- Entrega de actualizaciones Pro vía servidor propio o el de la plataforma elegida.
+### Licencias y cobros
+**Freemius**: licencias, pagos, suscripciones, impuestos y entrega de actualizaciones de Pro.
 
 
 ## Legal y cumplimiento (carpeta `legal/`)
@@ -161,11 +161,11 @@ Kit inicial de cumplimiento para SaaS (NO es asesoría legal; revisar con abogad
 
 Distinción clave de responsabilidades:
 - Plugin autoalojado → el CLIENTE es responsable de datos; el vendedor debe divulgar IA y qué datos salen.
-- Web de venta → Términos, Privacidad, cookies, pagos (Stripe/Paddle/Lemon Squeezy), impuestos (Merchant of Record).
+- Web de venta → Términos, Privacidad, cookies, pagos e impuestos sobre las ventas (Freemius, Merchant of Record).
 - SaaS en la nube (futuro, API key en servidor propio) → obligaciones completas de responsable de datos.
 
 Pendientes legales (tu tarea, fuera del código): estructura legal/fiscal, publicar Términos/Privacidad,
-banner de cookies, DPAs de subprocesadores (proveedor de IA, hosting, pagos), procesador de pagos + impuestos.
+banner de cookies, DPAs de subprocesadores (proveedor de IA, hosting, pagos).
 
 
 ## Resiliencia y escalabilidad
@@ -186,10 +186,9 @@ API key cifrada, sin secretos en JS, etc.).
 Existen hasta 3 paneles distintos:
 1. **Panel del plugin** (en WordPress) → lo usa el CLIENTE en su sitio. YA construido.
 2. **Panel de negocio** (licencias, cobros, ventas, entrega de actualizaciones) → es el
-   panel del DUEÑO y lo aporta la plataforma elegida (NO se programa). Recomendado:
-   **Freemius** (todo en uno para plugins WP); alternativa MoR: Lemon Squeezy / Paddle.
+   panel del DUEÑO y lo aporta **Freemius** (NO se programa).
 3. **Panel SaaS en la nube** (cuentas, créditos, uso por cliente, logs) → solo si se
-   centraliza la IA en servidor propio; habría que construirlo. Fase futura.
+   centralizara la IA en servidor propio. No está previsto: cada cliente usa su clave.
 
 Hoy (plugin autoalojado): el dueño NO accede al WordPress de los clientes (mejor para
 privacidad y responsabilidad legal). El "centro de mando" del dueño = dashboard de la

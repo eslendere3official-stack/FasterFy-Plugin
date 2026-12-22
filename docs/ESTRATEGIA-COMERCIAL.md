@@ -6,7 +6,7 @@
 > de la memoria del chat. Complementa a `CONTEXT.md` (arquitectura + negocio
 > a alto nivel) y a `landing/` (implementación de la landing de pre-lanzamiento).
 >
-> Última actualización: 1 de julio de 2026.
+> Última actualización: 22 de diciembre de 2026.
 
 ---
 
@@ -18,10 +18,11 @@ metadatos SEO/accesibilidad vía IA multimodal** (alt text, títulos,
 descripciones, renombrado semántico), todo con **arquitectura no destructiva**
 (respaldo + rollback en 1 clic).
 
-Estrategia recomendada: **freemium SaaS por suscripción**, publicado en
-WordPress.org (versión Lite gratuita para distribución/SEO) con upgrade a
-**Pro** y **Agency** de pago, facturado por créditos de IA + funciones
-avanzadas. Mercado primario: **Estados Unidos**. Mercado secundario: **LATAM**.
+Estrategia decidida: **versión gratuita en WordPress.org** y **FasterFy Pro por
+suscripción anual**, vendida con Freemius. Pro cobra por funciones y número de
+sitios. No hay créditos de IA: cada cliente conecta la clave de su propio
+proveedor y le paga a él. Mercado primario: **Estados Unidos**. Mercado
+secundario: **LATAM**.
 
 ---
 
@@ -60,8 +61,17 @@ sin ningún tipo de optimización de imagen.
 FasterFy vende **ambas cosas en un solo plugin, con rollback no destructivo**
 como diferenciador de confianza (ningún competidor lo ofrece con la misma
 fuerza). Comprar por separado un optimizador (~$10/mes) + una herramienta de
-alt text (~$15/mes) costaría **~$25/mes**; FasterFy puede posicionar su plan
-Pro como un bundle con mejor precio y una sola herramienta que administrar.
+alt text (~$15/mes) costaría **~$25/mes**. FasterFy Pro cuesta $49 al año por
+sitio, más lo que el cliente consuma en su proveedor de IA.
+
+### 2d. Revisión del 22 de diciembre de 2026
+- **Media File Renamer Pro** (renombrado de archivos): $39, $49 y $59 al año
+  para 1, 5 y 20 sitios. Es la referencia más cercana al modelo de FasterFy.
+  ([meowapps.com](https://meowapps.com/products/media-file-renamer-pro/))
+- **Imagify**: Growth a $5.99/mes ($4.99 con pago anual) e Infinite a $11.99/mes
+  ($9.99 con pago anual). ([imagify.io/pricing](https://imagify.io/pricing/))
+- **AltText.ai**: de $5 a $229 al mes, por créditos.
+  ([alttext.ai/pricing](https://alttext.ai/pricing))
 
 ---
 
@@ -84,109 +94,86 @@ Pro como un bundle con mejor precio y una sola herramienta que administrar.
 
 | Segmento | Necesidad principal | Plan objetivo |
 |---|---|---|
-| **Blogs/creadores individuales** | Optimizar sin saber de tecnología | Lite (gratis) → upsell ocasional |
-| **PyMEs / e-commerce (WooCommerce)** | Velocidad de sitio + SEO de producto | Pro |
+| **Blogs/creadores individuales** | Optimizar sin saber de tecnología | Gratuita |
+| **PyMEs / e-commerce (WooCommerce)** | Velocidad de sitio + SEO de producto | Pro (1 o 5 sitios) |
 | **Agencias / freelancers** | Gestionar decenas de sitios de clientes | Agency |
 | **Sitios con foco en accesibilidad/cumplimiento (EE.UU.)** | Alt text WCAG/ADA a escala | Pro / Agency |
 
 ---
 
-## 5. Modelo de precios recomendado
+## 5. Precios (decididos el 22 de diciembre de 2026)
 
-Base: **suscripción mensual/anual + créditos de IA** (Lite gratis financia la
-distribución vía WordPress.org; Pro/Agency financian el negocio). Estos
-precios ya están reflejados como *placeholder* en `landing/index.php`; esta
-sección los confirma y los justifica con el análisis de mercado de la sección 2.
-
-| Plan | Precio mensual | Precio anual (equiv./mes) | Créditos IA/mes | Para quién |
-|---|---|---|---|---|
-| **Lite** | $0 | $0 | 100 | Sitios personales, prueba del producto |
-| **Pro** | $19/mes | $15/mes (facturado anual, -20%) | 5,000 | Sitios profesionales / PyMEs |
-| **Agency** | $59/mes | $47/mes (facturado anual, -20%) | 25,000 | Agencias multi-sitio |
-
-**Crédito de IA = 1 imagen procesada por el modelo de visión** (genera alt
-text + título + descripción + renombrado semántico en una sola pasada).
-
-### Empaquetado de funciones por plan
-
-| Función | Lite | Pro | Agency |
+| Plan | Precio al año (USD) | Sitios | Para quién |
 |---|---|---|---|
-| Conversión WebP/AVIF + compresión PNG | ✅ | ✅ | ✅ |
-| Sanitización SVG | ✅ | ✅ | ✅ |
-| Rollback no destructivo | ✅ | ✅ | ✅ |
-| Alt text / título / descripción con IA | Limitado (100 créditos) | ✅ (5,000 créditos) | ✅ (25,000 créditos) |
-| Renombrado semántico automático | ❌ | ✅ | ✅ |
-| Acciones masivas (selección múltiple) | Básico (todo o nada) | ✅ completo | ✅ completo |
-| Moderación NSFW + controles avanzados (temperatura, exclusiones) | ❌ | ✅ | ✅ |
-| Gestión multi-sitio | ❌ | ❌ | ✅ |
-| Soporte | Comunidad (foro WP.org) | Email prioritario | Prioritario + onboarding |
-| Reglas de exclusión / throttling avanzado | ❌ | Parcial | ✅ completo |
+| **Gratuita** | $0 | Sin límite | Sitios personales y para conocer el producto |
+| **Pro** | $49 | 1 | Sitios profesionales y PyMEs |
+| **Pro** | $99 | 5 | Quien lleva varios sitios |
+| **Agency** | $199 | 25 | Agencias y freelancers |
 
-### Paquetes de créditos adicionales (add-on, pago único)
-Para picos de uso sin forzar upgrade de plan (inspirado en el modelo de
-créditos de ShortPixel que "nunca caducan"):
-- 1,000 créditos extra — **$9** (pago único)
-- 5,000 créditos extra — **$35** (pago único)
+Los tres planes de pago tienen las mismas funciones; solo cambia el número de sitios.
 
-Esto evita perder ventas cuando un cliente Lite necesita procesar una
-biblioteca grande una sola vez, sin comprometerse a una suscripción.
+### Funciones
 
-### Oferta "Founding Member" (para la waitlist actual)
-Recomendación: **descuento del 30% de por vida** (mientras la suscripción
-permanezca activa sin cancelar), NO un "lifetime deal" de pago único. Esto
-protege el ingreso recurrente (MRR) y sigue siendo un incentivo fuerte para
-convertir a la lista de espera en clientes el día del lanzamiento.
-- Pro fundador: ~$13.30/mes en vez de $19.
-- Agency fundador: ~$41.30/mes en vez de $59.
+| Función | Gratuita | Pro y Agency |
+|---|---|---|
+| Conversión WebP/AVIF y compresión PNG en toda la biblioteca y al subir | ✅ | ✅ |
+| Sanitización SVG | ✅ | ✅ |
+| Rollback no destructivo | ✅ | ✅ |
+| Textos con IA en las imágenes que se elijan | ✅ | ✅ |
+| Textos con IA en toda la biblioteca y al subir | ❌ | ✅ |
+| Renombrado semántico | ❌ | ✅ |
+| Moderación, exclusiones y temperatura | ❌ | ✅ |
 
-### Consideración de precios por región (LATAM)
-EE.UU. es el mercado primario y define el precio de lista en USD. Para LATAM
-(mercado secundario) se puede evaluar más adelante un descuento por poder de
-compra (PPP) vía cupones regionales — **no es prioritario para el lanzamiento**,
-queda en el backlog de la sección 9.
+WordPress.org no permite cuotas ni funciones bloqueadas en la versión gratuita
+(directriz 5), así que el código de Pro no va dentro de ella. Ver `docs/PUBLICAR.md`.
+
+### Oferta de fundador (pendiente de decidir)
+La landing promete un precio especial de lanzamiento a la lista de espera. Falta
+decidir de cuánto es y si se mantiene en las renovaciones. Hay que fijarlo antes
+de escribirle a la lista.
+
+### Precios por región (LATAM)
+El precio de lista es en USD. Un descuento por poder de compra se puede evaluar
+más adelante; no es prioritario para el lanzamiento.
 
 ---
 
-## 6. Unit economics (a validar con datos reales antes del lanzamiento)
+## 6. Costos
 
-⚠️ Estos son supuestos de planeación, no cifras confirmadas. Deben validarse
-con el proveedor de IA final elegido (hoy en pruebas: Gemini 2.5 Flash vía
-endpoint compatible con OpenAI) antes de fijar precios en la plataforma de
-cobro:
+- **IA**: $0 para FasterFy. Cada cliente usa su propia clave (decidido el 22 de
+  diciembre de 2026).
+- **Freemius**: 6.1% (3.8% de base más 2.3% por ser WordPress) + $0.50 por venta,
+  más la comisión de la pasarela de pago, sin costo mensual
+  ([freemius.com/wordpress/pricing](https://freemius.com/wordpress/pricing/)).
 
-- **Costo variable por crédito de IA**: depende del proveedor/modelo elegido
-  en producción (no todos los clientes usarán su propia API key — si FasterFy
-  centraliza la IA como parte del plan de pago, ese costo lo absorbe FasterFy).
-- **Margen objetivo sugerido**: ≥70% bruto en los planes de pago, dejando
-  margen para procesamiento, soporte, plataforma de cobro (Freemius/Lemon
-  Squeezy suelen cobrar 5–8.9% + fee fijo por transacción) e impuestos.
-- **Decisión pendiente clave**: ¿el cliente usa **su propia API key** de IA
-  (costo cero para FasterFy, como hoy) o FasterFy **centraliza y revende**
-  acceso a IA dentro de la suscripción (requiere pasar créditos por costo
-  real del proveedor)? Esta decisión cambia todo el modelo de costos y debe
-  tomarse antes de integrar la plataforma de licencias.
+| Precio | Queda tras Freemius | Queda aprox. con una pasarela del 3.5% (supuesto) |
+|---|---|---|
+| $49 | $45.51 | $43.80 |
+| $99 | $92.46 | $89.00 |
+| $199 | $186.36 | $179.40 |
+
+El soporte es el costo principal que queda por medir. Los montos no incluyen los
+impuestos sobre la renta del dueño.
 
 ---
 
 ## 7. Estrategia de salida al mercado (Go-to-Market)
 
 ### Fase 0 — Pre-lanzamiento (EN CURSO)
-- Landing de captura de waitlist ya construida (`landing/`), con precios
-  placeholder ya alineados a esta estrategia.
+- Landing de captura de waitlist ya construida (`landing/`). No muestra precios en esta fase.
 - Objetivo: acumular lista de espera + validar interés antes de invertir en
   licenciamiento.
 
-### Fase 1 — Lanzamiento Lite en WordPress.org
-- Publicar versión Lite gratuita en el directorio oficial → canal de
+### Fase 1 — Lanzamiento de la versión gratuita en WordPress.org
+- Publicar la versión gratuita en el directorio oficial → canal de
   adquisición gratuito más importante para plugins de WordPress (descubrimiento
   orgánico, reseñas, SEO del propio directorio).
 - Objetivo de esta fase: **instalaciones y reseñas**, no ingresos.
 
-### Fase 2 — Activación del paywall Pro/Agency
-- Upsell dentro del propio panel del plugin (banners no intrusivos, límite de
-  créditos visible, CTA de upgrade cuando se agotan créditos IA).
-- Integrar plataforma de licencias/cobro (ver sección 8).
-- Email a la waitlist con oferta "Founding Member".
+### Fase 2 — Venta de Pro y Agency
+- Conectar Freemius (sección 8) y publicar los planes de la sección 5.
+- Presentar Pro dentro del panel sin bloquear nada de la versión gratuita.
+- Email a la waitlist con la oferta de fundador.
 
 ### Fase 3 — Canal de agencias
 - Programa de afiliados/referidos para agencias (comisión recurrente por
@@ -208,39 +195,37 @@ cobro:
 
 ---
 
-## 8. Plataforma de licencias y cobro (decisión pendiente del dueño)
+## 8. Plataforma de licencias y cobro: Freemius (decidido)
 
-Ya documentado en `CONTEXT.md`; resumen aplicado a esta estrategia:
+Freemius maneja licencias, pagos, suscripciones y actualizaciones, y actúa como
+*Merchant of Record*: calcula, cobra y declara el impuesto a las ventas y el IVA
+en las jurisdicciones donde opera
+([freemius.com/tax-compliance](https://freemius.com/tax-compliance/)).
 
-| Opción | Ventaja | Cuándo conviene |
-|---|---|---|
-| **Freemius** | Todo en uno (licencias, pagos, actualizaciones, analítica), pensado específicamente para plugins de WordPress | Recomendado para arrancar rápido |
-| **Lemon Squeezy / Paddle** | Actúan como *Merchant of Record* (gestionan impuestos/VAT de EE.UU. y globales) | Si se prioriza simplicidad fiscal internacional |
-| **Easy Digital Downloads + Software Licensing + Recurring** | Autoalojado, máximo control, sin comisión de marketplace | Si se quiere evitar dependencia de un tercero |
+Se descartó Lemon Squeezy porque cierra el 31 de marzo de 2027
+([aviso oficial](https://www.lemonsqueezy.com/blog/2026-update)).
 
-**Recomendación**: Freemius para el lanzamiento inicial (menor fricción,
-soporte nativo del modelo Lite/Pro), reevaluar EDD si el volumen justifica
-más control a mediano plazo.
+El plugin ya está preparado. Faltan el ID del producto y la clave pública; los
+pasos están en `docs/PUBLICAR.md`.
 
 ---
 
 ## 9. Backlog comercial (pendiente, priorizado)
 
 ### 🔴 Bloqueante para vender
-1. Confirmar decisión de la sección 6 (API key del cliente vs IA centralizada).
-2. Elegir plataforma de licencias/cobro (sección 8) e integrarla en el plugin.
-3. Completar internacionalización (inglés base + es_ES) — ver `CONTEXT.md`.
-4. Revisar Términos/Privacidad con abogado antes de publicar (`legal/`).
+1. Crear el producto y los planes en Freemius y conectarlos (`docs/PUBLICAR.md`).
+2. Revisar Términos/Privacidad con abogado antes de publicar (`legal/`).
+3. Definir la oferta de fundador (sección 5).
+4. Definir la política de reembolso y cancelación.
 
 ### 🟡 Importante, no bloqueante
 5. Página de comparación vs. competidores (contenido de Fase 4).
 6. Programa de afiliados para agencias.
 7. Descuento regional LATAM (PPP) vía cupones.
-8. Definir política de reembolso/cancelación (estándar SaaS: 14–30 días).
 
 ### 🟢 Deseable
-9. Contador social ("N se unieron a la lista de espera") en la landing.
-10. Integración con CRM/email marketing con doble opt-in (ya en backlog de `landing/HANDOFF.md`).
+8. Contador social en la landing, solo con cifras reales.
+9. Integración con CRM/email marketing con doble opt-in (ya en backlog de `landing/HANDOFF.md`).
 
 ---
 
@@ -250,10 +235,8 @@ más control a mediano plazo.
   verdad de precios y estrategia comercial.
 - Enlazado desde `CONTEXT.md` (sección de modelo de negocio), `README.md`
   (sección "Business Model") y `DOCUMENTACION.md` (índice maestro).
-- Los precios ya implementados en `landing/index.php` (planes Lite/Pro/Agency)
-  coinciden con la tabla de la sección 5 — si se cambian los precios aquí,
-  **también hay que actualizar la landing** (`landing/index.php`,
-  `landing/preview.html` y los diccionarios EN/ES de `landing/assets/js/main.js`).
+- La landing no muestra precios durante el pre-lanzamiento. Cuando los muestre,
+  deben coincidir con la sección 5 y con los planes de Freemius.
 - Cualquier cambio a esta estrategia debe registrarse aquí y, si aplica, en
   `docs/PROGRESS.md` (historial) para mantener trazabilidad.
 
@@ -267,7 +250,7 @@ más control a mediano plazo.
 
 ---
 
-## Fuentes consultadas (precios de mercado, julio 2026)
+## Fuentes consultadas (julio de 2026; revisión en diciembre de 2026)
 
 - ShortPixel — planes y precios: [shortpixel.com/pricing](https://shortpixel.com/pricing) · [shortpixel.com/blog (comparativa de costos)](https://shortpixel.com/blog/cost-comparison-image-optimization/)
 - Imagify — planes y precios: [imagify.io/pricing](https://imagify.io/pricing/) · [wordpress.org/plugins/imagify](https://wordpress.org/plugins/imagify/)

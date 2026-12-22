@@ -12,7 +12,7 @@
 - Account data: name, email, password (hashed).
 - Usage data: IP address, browser, logs, pages visited.
 - Content you process: images and the metadata generated for them.
-- Payment data: handled by [Stripe/Paddle/Lemon Squeezy]; we do NOT store card numbers.
+- Payment data: handled by Freemius; we do NOT store card numbers.
 
 ## 3. How we use it
 To provide and maintain the Service, process payments, provide support, comply with
@@ -26,7 +26,7 @@ improving the Service.
 We use providers that process data on our behalf. We do not sell your data.
 - AI provider: [e.g., Google Gemini API / OpenAI] — image understanding & text generation.
 - Hosting: [provider].
-- Payments: [Stripe/Paddle/Lemon Squeezy].
+- Payments: Freemius.
 - Email: [provider].
 Maintain a current subprocessor list and sign each provider's DPA.
 

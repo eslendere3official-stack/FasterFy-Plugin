@@ -20,10 +20,11 @@ You are responsible for activity under your account and for keeping your passwor
 secure. You must be at least [18] years old.
 
 ## 4. Plans, Payments & Renewal
-Paid plans are billed [monthly/annually] and renew automatically until canceled.
+Paid plans are billed annually and renew automatically until canceled.
 Prices may change with prior notice. Applicable taxes depend on your jurisdiction.
-[If usage/credit-based: "Plans include a monthly allotment of processing credits;
-additional usage may require a higher plan."]
+Payments are processed by Freemius, our reseller and Merchant of Record. Each plan
+covers a set number of sites. AI features use your own API key; your AI provider
+bills you separately.
 
 ## 5. Cancellations & Refunds
 You can cancel anytime from your dashboard. [Refund policy, e.g.: "We refund within

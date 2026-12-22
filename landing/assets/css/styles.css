@@ -527,18 +527,6 @@ h1#hero-title .hl { color: var(--brand); }
 .float-card__value { font-family: var(--font-display); color: var(--white); font-size: 1.6rem; font-weight: 600; letter-spacing: -.01em; margin-top: 4px; }
 .float-card__value em { color: var(--brand); font-style: normal; }
 .float-card--a { top: -34px; right: -42px; }
-.float-card--b { bottom: -30px; left: -46px; }
-.float-card__avatars { display: flex; margin-top: 8px; }
-.float-card__avatars span {
-	width: 30px; height: 30px;
-	border-radius: 50%;
-	border: 2px solid var(--green-ink);
-	margin-left: -8px;
-	background: linear-gradient(135deg, var(--brand), var(--brand-700));
-	display: grid; place-items: center;
-	font-size: 12px; font-weight: 800; color: #0c160c;
-}
-.float-card__avatars span:first-child { margin-left: 0; }
 .spark { display: flex; align-items: flex-end; gap: 4px; height: 34px; margin-top: 10px; }
 .spark i { width: 8px; background: var(--brand); border-radius: 3px; opacity: .85; }
 
@@ -676,84 +664,6 @@ h1#hero-title .hl { color: var(--brand); }
 	line-height: 1;
 }
 .roi__item span { color: var(--muted); font-size: 14.5px; display: block; margin-top: 10px; }
-
-/* ---------------------------- Pricing ----------------------------- */
-.billing-toggle {
-	display: inline-flex;
-	margin-top: 28px;
-	border: 1px solid var(--line-2);
-	border-radius: var(--pill);
-	padding: 5px;
-	gap: 4px;
-}
-.billing-btn {
-	border: 0;
-	background: transparent;
-	color: var(--muted);
-	padding: 11px 22px;
-	border-radius: var(--pill);
-	font-weight: 700;
-	font-size: 14.5px;
-	transition: background .15s var(--ease), color .15s var(--ease);
-}
-.billing-btn.is-active { background: var(--brand); color: var(--ink); }
-
-.plans {
-	display: grid;
-	gap: 24px;
-	grid-template-columns: 1fr;
-	align-items: start;
-}
-.plan {
-	background: var(--card);
-	border: 1px solid var(--line);
-	border-radius: var(--radius-lg);
-	padding: 38px 32px;
-	position: relative;
-}
-.plan--featured {
-	background: linear-gradient(180deg, var(--green-ink), var(--green-ink-2));
-	border-color: var(--brand);
-	box-shadow: 0 0 0 1px var(--brand), 0 30px 70px -26px var(--brand-glow);
-}
-.plan__badge {
-	position: absolute;
-	top: -15px; left: 50%;
-	transform: translateX(-50%);
-	background: var(--brand);
-	color: var(--ink);
-	font-size: 12px;
-	font-weight: 800;
-	padding: 7px 16px;
-	border-radius: var(--pill);
-	letter-spacing: .04em;
-	white-space: nowrap;
-}
-.plan__name { font-size: 1.5rem; color: var(--white); }
-.plan__desc { color: var(--muted); font-size: 15px; margin: 10px 0 22px; min-height: 44px; }
-.plan__price { display: flex; align-items: baseline; gap: 8px; margin-bottom: 24px; }
-.plan__amount { font-family: var(--font-display); font-size: 3.2rem; font-weight: 600; color: var(--white); letter-spacing: -.03em; }
-.plan__period { color: var(--muted-2); font-size: 15px; }
-.plan__features { margin-top: 26px; display: grid; gap: 14px; }
-.plan__features li {
-	position: relative;
-	padding-left: 30px;
-	color: var(--muted);
-	font-size: 15px;
-}
-.plan__features li::before {
-	content: "✓";
-	position: absolute;
-	left: 0; top: 0;
-	color: var(--brand);
-	font-weight: 800;
-}
-.pricing__foot {
-	text-align: center;
-	color: var(--muted-2);
-	font-size: 13.5px;
-	margin-top: 34px;
-}
 
 /* ------------------------------ FAQ ------------------------------- */
 .faq { display: grid; gap: 14px; }
@@ -917,7 +827,6 @@ h1#hero-title .hl { color: var(--brand); }
 	50%      { transform: translateY(-11px); }
 }
 .float-card--a { animation: ff-float 6s ease-in-out infinite; }
-.float-card--b { animation: ff-float 7.5s ease-in-out infinite .6s; }
 
 /* Progress bar fills when scrolled into view */
 @keyframes ff-bar-fill {
@@ -940,7 +849,7 @@ h1#hero-title .hl { color: var(--brand); }
 
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
-	.float-card--a, .float-card--b { animation: none; }
+	.float-card--a { animation: none; }
 	.bar.is-filled span, .float-card--a .spark i { animation: none; }
 	.reveal-init, .stagger-init > * { opacity: 1 !important; transform: none !important; transition: none; }
 	.btn--lg:hover::after { transform: none; }
@@ -958,8 +867,6 @@ h1#hero-title .hl { color: var(--brand); }
 	.header__actions .btn--sm { display: inline-flex; }
 	.cards { grid-template-columns: repeat(3, 1fr); }
 	.steps { grid-template-columns: repeat(3, 1fr); }
-	.plans { grid-template-columns: repeat(3, 1fr); }
-	.plan--featured { transform: translateY(-16px); }
 	.float-card { display: block; }
 	.footer__inner { grid-template-columns: 1fr auto; align-items: center; }
 }

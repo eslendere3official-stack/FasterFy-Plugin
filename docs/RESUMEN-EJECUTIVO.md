@@ -1,7 +1,7 @@
 # FasterFy — Resumen Ejecutivo del Proyecto
 
 > Documento de vista rápida para entender el estado actual, arquitectura y próximos pasos del proyecto.
-> Última actualización: v1.0.17 (30 de junio de 2026).
+> Última actualización: v1.3.0 (22 de diciembre de 2026).
 
 ## 🎯 Visión del Producto
 
@@ -14,17 +14,19 @@
 
 ## 📊 Estado del Proyecto
 
-### Versión Actual: **1.0.17**
+### Versión Actual: **1.3.0**
 
 **Completado (100% funcional):**
 - ✅ Motor de conversión WebP/AVIF con compresión PNG real (PNG_ALL_FILTERS)
 - ✅ Integración IA multimodal (compatible OpenAI/Gemini/Anthropic)
-- ✅ Sistema de colas con reintentos, throttling y control de cuota
+- ✅ Sistema de colas con reintentos y throttling
 - ✅ Panel SPA con identidad visual FasterFy (#1F1F1F / #33EE33)
 - ✅ Dashboard de rendimiento: KPIs, gráficos animados, comparativas
 - ✅ Selección múltiple y acciones masivas unificadas
 - ✅ Vistas: lista, cuadrícula y detalle por imagen
-- ✅ Modos Lite/Pro diferenciados
+- ✅ Interfaz Simple/Avanzada
+- ✅ Versión gratuita y versión Pro desde el mismo código
+- ✅ Inglés como idioma base y español
 - ✅ Sistema de rollback no destructivo
 - ✅ Lock de concurrencia + presupuesto de tiempo
 - ✅ Kit legal SaaS (Términos, Privacidad, divulgación IA) en EN + ES
@@ -66,52 +68,26 @@ includes/
 
 ## 💼 Modelo de Negocio
 
-### Objetivo: SaaS por Suscripción
+### Versión gratuita + Pro por suscripción anual
 
-**Mercados objetivo:**
-- 🎯 **Estados Unidos** (principal)
-- 🌎 América Latina (secundario)
+**Mercados objetivo:** Estados Unidos (principal) y América Latina (secundario).
 
-**Modelo de ingresos:**
-- **Lite**: Gratis en WordPress.org (funciones básicas)
-- **Pro**: Suscripción de pago (funciones avanzadas, IA ilimitada, soporte prioritario)
+| Plan | Precio al año (USD) | Sitios |
+|---|---|---|
+| Gratuita (WordPress.org) | $0 | Sin límite |
+| Pro | $49 | 1 |
+| Pro | $99 | 5 |
+| Agency | $199 | 25 |
 
-### Stack Comercial (a implementar)
-
-**Plataforma de cobros** (opciones evaluadas):
-1. **Freemius** (recomendado) — llave en mano para plugins WP
-2. **Lemon Squeezy / Paddle** — Merchant of Record (gestiona impuestos globales)
-3. **EDD + Software Licensing** — autoalojado, más control
-
-**Gestión de licencias:**
-- Sistema de activación/desactivación
-- Entrega automática de actualizaciones
-- Dashboard del dueño (analítica, ventas, licencias)
-
-## 🚨 Prioridad #1: Internacionalización
-
-**Estado actual**: Todas las cadenas están en español.
-
-**Necesario para lanzamiento:**
-1. ✅ Plantillas legales ya en inglés (EN) + español (ES)
-2. ⚠️ **Migrar código a inglés como idioma base**
-3. ⚠️ Generar `languages/fasterfy.pot`
-4. ⚠️ Crear traducción `es_ES.po/.mo`
-5. ⚠️ Implementar `wp.i18n` en el JavaScript del SPA
-
-**Por qué es crítico:**
-- Mercado principal es EE.UU. (habla inglesa)
-- WordPress.org requiere inglés para aprobación
-- Base multilenguaje permite expansión futura
+Cada cliente usa su propia clave de IA; no hay créditos. Freemius maneja cobros,
+licencias y actualizaciones. Detalle en `docs/ESTRATEGIA-COMERCIAL.md`.
 
 ## 📋 Backlog Priorizado
 
 ### 🔴 Alta Prioridad (pre-lanzamiento)
-1. **Internacionalización completa** (EN base + ES)
-2. **Elegir e integrar plataforma de cobros**
-3. **Sistema de licencias en el plugin**
-4. **Publicar documentación legal final** (revisar con abogado)
-5. **Preparar Lite para WordPress.org**
+1. **Conectar Freemius** (ID del producto y clave pública)
+2. **Publicar documentación legal final** (revisar con abogado)
+3. **Enviar la versión gratuita a WordPress.org**
 
 ### 🟡 Media Prioridad (producto)
 - Informe de ahorro descargable (CSV/PDF)
@@ -135,7 +111,7 @@ includes/
 - ✅ Lock de concurrencia con auto-expiración
 - ✅ Presupuesto de tiempo por tick (~20s)
 - ✅ Reintentos automáticos (hasta 3) para IA
-- ✅ Throttling configurable + control de cuota mensual
+- ✅ Throttling configurable
 - ✅ Liberación de memoria por imagen
 - ✅ Captura de errores por ítem (no rompe el lote)
 
@@ -207,12 +183,6 @@ El proyecto es **portable** y no depende de la memoria del chat.
 
 ## 📞 Próximos Pasos Inmediatos
 
-1. **Confirmar prioridad con el dueño**: ¿i18n primero, o alguna función de producto?
-2. **Si i18n**: Crear plan de migración (PHP strings → `__()`, JS → `wp.i18n`, generar .pot)
-3. **Si producto**: Elegir función del backlog y especificar
-4. **Preparar para lanzamiento**: Elegir plataforma de cobros, integrar licencias
-
----
-
-**Estado del repositorio**: Limpio, sincronizado con `origin/main`, sin cambios pendientes.  
-**Última revisión**: 1 de julio de 2026.
+1. Crear el producto y los planes en Freemius y conectarlos (`docs/PUBLICAR.md`).
+2. Probar una compra y una licencia reales antes de publicar Pro.
+3. Definir la oferta de fundador para la lista de espera.

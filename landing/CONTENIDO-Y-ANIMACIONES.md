@@ -59,8 +59,8 @@ Narrativa: **dolor → agitación → promesa → escasez → acción**.
 | `form.email.placeholder` | you@yourcompany.com | tu@tuempresa.com |
 | `form.submit` (botón) | Reserve my spot | Reservar mi lugar |
 | `form.consent` | I agree to receive launch updates. No spam — unsubscribe anytime. | Acepto recibir novedades del lanzamiento. Sin spam — cancela cuando quieras. |
-| `form.note` | Founding members lock in our lowest price, forever — before we open to everyone. | Los miembros fundadores conservan nuestro precio más bajo, para siempre — antes de abrir a todo el mundo. |
-| `hero.scarcity` | Founding access is limited — the earlier you join, the better your launch price. | El acceso fundador es limitado — cuanto antes te unas, mejor será tu precio de lanzamiento. |
+| `form.note` | Founding members get a special launch price, before we open to everyone. | Los miembros fundadores tienen un precio especial de lanzamiento, antes de abrir a todo el mundo. |
+| `hero.scarcity` | Founding pricing ends when we launch — join before then. | El precio de fundador termina con el lanzamiento — únete antes. |
 
 ### Bullets de confianza (bajo el formulario)
 
@@ -74,16 +74,15 @@ Narrativa: **dolor → agitación → promesa → escasez → acción**.
 
 | Clave | EN | ES |
 |---|---|---|
-| `float.saved` | Saved this week | Ahorrado esta semana |
-| `float.joined` | Joined the waitlist | En la lista de espera |
-| `hero.card.live` | Live | En vivo |
-| `hero.card.stat1` | Average weight reduction | Reducción de peso promedio |
+| `float.saved` | Time saved (example) | Tiempo ahorrado (ejemplo) |
+| `hero.card.live` | Example | Ejemplo |
+| `hero.card.stat1` | Weight reduction | Reducción de peso |
 | `hero.card.stat2` | Images optimized | Imágenes optimizadas |
 | `hero.card.stat3` | + AVIF output | + salida AVIF |
 | `hero.card.stat4` | Alt text coverage | Cobertura de alt text |
 | `hero.card.stat5` | Originals lost | Originales perdidos |
 
-Valores mostrados: **73%** (reducción media), **1.248** imágenes, **WebP**, **100%** alt text, **0** originales perdidos, **12.4 h** ahorradas, **1.248** en lista.
+Valores mostrados, como ejemplo: **73%** de reducción, **1.248** imágenes, **WebP**, **100%** alt text, **0** originales perdidos, **12.4 h** ahorradas. La tarjeta dice "Example / Ejemplo" porque no son resultados medidos. No añadir cifras de clientes ni de la lista de espera hasta tenerlas.
 
 ---
 
@@ -124,7 +123,7 @@ Valores mostrados: **73%** (reducción media), **1.248** imágenes, **WebP**, **
 | Clave | EN | ES |
 |---|---|---|
 | `how.eyebrow` | How it works | Cómo funciona |
-| `how.title` | Live in minutes, not days | Operativo en minutos, no en días |
+| `how.title` | Example in minutes, not days | Operativo en minutos, no en días |
 
 | Paso | Título EN / ES | Descripción EN | Descripción ES |
 |---|---|---|---|
@@ -138,9 +137,9 @@ Valores mostrados: **73%** (reducción media), **1.248** imágenes, **WebP**, **
 
 | Clave | Valor | EN | ES |
 |---|---|---|---|
-| `roi.1` | ↑ 73% | Lighter images on average | Imágenes más livianas en promedio |
-| `roi.2` | ↑ Hours / Horas | Saved every week vs. manual work | Ahorradas cada semana vs. trabajo manual |
-| `roi.3` | ↑ 100% | Alt text coverage for SEO | Cobertura de alt text para SEO |
+| `roi.1v` / `roi.1` | ↓ Lighter / Más ligeras | Images, converted to WebP or AVIF | Imágenes, convertidas a WebP o AVIF |
+| `roi.2` | ↑ Hours / Horas | Of manual work you no longer do | De trabajo manual que ya no haces |
+| `roi.3v` / `roi.3` | ✓ All / Todas | Your images can get their own alt text | Tus imágenes pueden tener su propio alt text |
 | `roi.4` | ✓ Zero / Cero | Originals ever lost | Originales perdidos, nunca |
 
 ---
@@ -155,10 +154,10 @@ Valores mostrados: **73%** (reducción media), **1.248** imágenes, **WebP**, **
 | # | Pregunta EN / ES | Respuesta EN | Respuesta ES |
 |---|---|---|---|
 | 1 | Will it touch my original files? / ¿Toca mis archivos originales? | Never destructively. FasterFy backs up every original before any change, and you can restore any image with one click. | Nunca de forma destructiva. FasterFy respalda cada original antes de cualquier cambio y puedes restaurar cualquier imagen con un clic. |
-| 2 | Do I need AI to use it? / ¿Necesito IA para usarlo? | No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI alt text and SEO are optional add-ons. | No. La optimización técnica (WebP/AVIF, compresión, SVG) funciona por sí sola. El alt text con IA y el SEO son complementos opcionales. |
+| 2 | Do I need AI to use it? / ¿Necesito IA para usarlo? | No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI texts are optional and use your own API key from a provider such as OpenAI or Google, which bills you directly. | No. La optimización técnica (WebP/AVIF, compresión, SVG) funciona por sí sola. Los textos con IA son opcionales y usan tu propia clave de un proveedor como OpenAI o Google, que te cobra directamente. |
 | 3 | Will it work on my host? / ¿Funcionará en mi hosting? | Yes. Bulk processing runs in safe, browser-driven batches, so it works reliably even on shared hosting. | Sí. El procesamiento masivo se ejecuta en lotes seguros conducidos por el navegador, así que funciona de forma fiable incluso en hosting compartido. |
 | 4 | When does it launch? / ¿Cuándo se lanza? | We're in pre-launch. Join the waitlist and you'll be first to get access — plus founding-member pricing. | Estamos en prelanzamiento. Únete a la lista y serás de los primeros en obtener acceso — además del precio de miembro fundador. |
-| 5 | Is my data safe? / ¿Están seguros mis datos? | API keys are encrypted at rest, SVGs are sanitized, and sensitive images are never sent to AI when moderation is on. | Las claves de API se cifran en reposo, los SVG se sanitizan y las imágenes sensibles nunca se envían a la IA cuando la moderación está activa. |
+| 5 | Is my data safe? / ¿Están seguros mis datos? | API keys are encrypted at rest and SVGs are sanitized. FasterFy Pro can also check images for sensitive content before they reach the AI. | Las claves de API se cifran en reposo y los SVG se sanitizan. FasterFy Pro también puede revisar si hay contenido sensible antes de que una imagen llegue a la IA. |
 
 ---
 
@@ -181,7 +180,7 @@ Valores mostrados: **73%** (reducción media), **1.248** imágenes, **WebP**, **
 | `msg.invalidEmail` | Please enter a valid email address. | Introduce una dirección de correo válida. |
 | `msg.consent` | Please accept to continue. | Acepta para continuar. |
 | `msg.sending` | Sending… | Enviando… |
-| `msg.success` | You're on the list! Check your inbox to confirm. | ¡Estás en la lista! Revisa tu correo para confirmar. |
+| `msg.success` | You're on the list! We'll email you the moment early access opens. | ¡Estás en la lista! Te avisaremos por correo en cuanto abra el acceso anticipado. |
 | `msg.error` | Something went wrong. Please try again. | Algo salió mal. Inténtalo de nuevo. |
 | `msg.throttled` | Too many attempts. Please try again later. | Demasiados intentos. Inténtalo más tarde. |
 | Preview (banner) | Static preview — the form is simulated (no data is sent or stored). | Vista previa estática — el formulario es simulado (no se envía ni guarda ningún dato). |
@@ -219,8 +218,8 @@ Valores mostrados: **73%** (reducción media), **1.248** imágenes, **WebP**, **
 | 7 | **Reveal escalonado (stagger)** | Rejillas de Features, pasos, ROI | JS + `.stagger-init` | Los hijos aparecen en cascada, con retardos incrementales (~0.04s → 0.39s). |
 | 8 | **Conteo animado (count-up)** | Números del hero y ROI (73, 1.248, 100…) | JS `initCounters` | Cuenta desde 0 hasta el valor al entrar en viewport. **1.2s**, easing cúbico. |
 | 9 | **Barra de progreso 73%** | Tarjeta de resultados del hero | CSS `@keyframes ff-bar-fill` | La barra se rellena (`scaleX 0 → 1`) al entrar en viewport. **1.4s**. |
-| 10 | **Tarjetas flotantes** | "Saved this week" / "Joined the waitlist" | CSS `@keyframes ff-float` | Flotación vertical suave (`translateY`). **6s** y **7.5s**, desfasadas. Solo en desktop (≥920px). |
-| 11 | **Sparkline animada** | Tarjeta flotante "Saved this week" | CSS `@keyframes ff-spark` | Las barritas crecen (`scaleY`) con retardos escalonados. |
+| 10 | **Tarjeta flotante** | "Time saved (example)" | CSS `@keyframes ff-float` | Flotación vertical suave (`translateY`). **6s**. Solo en desktop (≥920px). |
+| 11 | **Sparkline animada** | Tarjeta flotante "Time saved (example)" | CSS `@keyframes ff-spark` | Las barritas crecen (`scaleY`) con retardos escalonados. |
 | 12 | **Punto pulsante** | Eyebrow "Pre-launch · Founding access" | CSS `@keyframes pulse` | Halo que late alrededor del punto lima. **2.4s** infinito. También en el bloque de escasez. |
 | 13 | **Header al hacer scroll** | Barra de navegación | JS `initHeader` | Al bajar >12px, la barra gana fondo translúcido, borde y sombra (efecto "glass"). |
 | 14 | **Subrayado de navegación** | Enlaces del menú | CSS `:hover` / `.is-active` | Línea lima que se despliega (`scaleX`) bajo el enlace. **0.28s**. |
