@@ -4,7 +4,7 @@ Tags: webp, avif, image optimization, alt text, performance
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -102,6 +102,11 @@ The default address is OpenAI (`https://api.openai.com/v1`): [terms of use](http
 * `fasterfy_booted` (action): runs when the plugin has loaded.
 
 == Changelog ==
+
+= 1.3.1 =
+* Changed: the suggested AI models are now gpt-6-luna (OpenAI) and gemini-3.8-flash (Google). OpenAI retires gpt-4o-mini on January 14, 2027, and Google no longer gives gemini-2.5-flash to new accounts.
+* Improved: FasterFy adapts the request when a model rejects a setting, so newer models work too.
+* Improved: "Test connection" now checks the chosen model and shows the provider's message if it fails.
 
 = 1.3.0 =
 * Changed: FasterFy now has a free version and a Pro version. Optimizing and restoring the whole library is free, and so are the AI texts for the images you select.

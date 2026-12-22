@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Español\n"
 "Last-Translator: FasterFy\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T20:59:36+00:00\n"
+"PO-Revision-Date: 2026-12-22T21:49:40+00:00\n"
 "POT-Creation-Date: 2026-12-22T14:18:10+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: FasterFy — Pro Media Optimizer 1.2.0\n"
@@ -112,45 +112,45 @@ msgstr "Contenido sensible: optimización técnica aplicada, IA generativa omiti
 msgid "No API key has been set."
 msgstr "No hay API Key configurada."
 
-#: includes/AI/OpenAIProvider.php:74
+#: includes/AI/OpenAIProvider.php:82
 msgid "Connected to the AI provider."
 msgstr "Conexión correcta con el proveedor de IA."
 
 #. translators: %d: HTTP status code
-#: includes/AI/OpenAIProvider.php:81
+#: includes/AI/OpenAIProvider.php:87
 #, php-format
 msgid "The provider answered with HTTP code %d."
 msgstr "El proveedor respondió con el código HTTP %d."
 
-#: includes/AI/OpenAIProvider.php:92
+#: includes/AI/OpenAIProvider.php:98
 msgid "No API key has been set for the AI analysis."
 msgstr "No hay API Key configurada para el análisis de IA."
 
-#: includes/AI/OpenAIProvider.php:95
+#: includes/AI/OpenAIProvider.php:101
 msgid "The image cannot be read for analysis."
 msgstr "La imagen no es legible para el análisis."
 
-#: includes/AI/OpenAIProvider.php:106
+#: includes/AI/OpenAIProvider.php:112
 msgid "The image could not be prepared for analysis."
 msgstr "No se pudo preparar la imagen para el análisis."
 
 #. translators: %s: provider message
-#: includes/AI/OpenAIProvider.php:187
+#: includes/AI/OpenAIProvider.php:176
 #, php-format
 msgid "Provider request limit reached (429). Retrying automatically. %s"
 msgstr "Límite de peticiones del proveedor (429). Reintentando automáticamente. %s"
 
-#: includes/AI/OpenAIProvider.php:211
+#: includes/AI/OpenAIProvider.php:200
 msgid "(answer cut short by the token limit)"
 msgstr "(respuesta truncada por límite de tokens)"
 
 #. translators: 1: hint, 2: part of the answer
-#: includes/AI/OpenAIProvider.php:217
+#: includes/AI/OpenAIProvider.php:206
 #, php-format
 msgid "The model did not return a usable description.%1$s Answer: %2$s"
 msgstr "El modelo no devolvió una descripción utilizable.%1$s Respuesta: %2$s"
 
-#: includes/AI/OpenAIProvider.php:219
+#: includes/AI/OpenAIProvider.php:208
 msgid "(empty)"
 msgstr "(vacía)"
 
@@ -306,110 +306,106 @@ msgid "The backup could not be created; the image has not been changed."
 msgstr "No se pudo crear el respaldo; la imagen no se ha modificado."
 
 #: includes/Queue/QueueManager.php:788
-#: includes/Rest/RestController.php:416
+#: includes/Rest/RestController.php:417
 msgid "This image is being processed. Try again in a few seconds."
 msgstr "La imagen se está procesando. Inténtalo en unos segundos."
 
-#: includes/Rest/RestController.php:182
-#: includes/Rest/RestController.php:273
-#: includes/Rest/RestController.php:301
-#: includes/Rest/RestController.php:375
+#: includes/Rest/RestController.php:183
+#: includes/Rest/RestController.php:274
+#: includes/Rest/RestController.php:302
+#: includes/Rest/RestController.php:376
 msgid "Invalid image."
 msgstr "Adjunto inválido."
 
-#: includes/Rest/RestController.php:321
+#: includes/Rest/RestController.php:322
 msgid "This action is not available."
 msgstr "Esta acción no está disponible."
 
-#: includes/Rest/RestController.php:418
+#: includes/Rest/RestController.php:419
 msgid "The image could not be processed."
 msgstr "No se pudo procesar la imagen."
 
-#: includes/Rest/RestController.php:484
+#: includes/Rest/RestController.php:485
 msgid "AI is turned on in the settings."
 msgstr "La IA está habilitada en la configuración."
 
-#: includes/Rest/RestController.php:485
+#: includes/Rest/RestController.php:486
 msgid "AI is turned OFF. Turn it on in SEO & Texts."
 msgstr "La IA está DESACTIVADA. Actívala en SEO & Textos."
 
-#: includes/Rest/RestController.php:494
+#: includes/Rest/RestController.php:495
 msgid "An API key is saved (encrypted)."
 msgstr "Hay una API Key configurada (cifrada)."
 
-#: includes/Rest/RestController.php:495
+#: includes/Rest/RestController.php:496
 msgid "There is NO API key. Paste yours in SEO & Texts."
 msgstr "NO hay API Key. Pega la tuya en SEO & Textos."
 
 #. translators: %s: URL
-#: includes/Rest/RestController.php:504
+#: includes/Rest/RestController.php:505
 #, php-format
 msgid "Base URL: %s"
 msgstr "URL base configurada: %s"
 
-#: includes/Rest/RestController.php:505
+#: includes/Rest/RestController.php:506
 msgid "Empty base URL (the OpenAI default will be used)."
 msgstr "URL base vacía (se usará el predeterminado de OpenAI)."
 
 #. translators: %s: model name
-#: includes/Rest/RestController.php:514
+#: includes/Rest/RestController.php:515
 #, php-format
 msgid "Vision model: %s"
 msgstr "Modelo de visión: %s"
 
-#: includes/Rest/RestController.php:515
+#: includes/Rest/RestController.php:516
 msgid "Empty model (the default will be used)."
 msgstr "Modelo vacío (usa el predeterminado)."
 
 #. translators: %s: language code
-#: includes/Rest/RestController.php:522
+#: includes/Rest/RestController.php:523
 #, php-format
 msgid "Language for the texts: %s"
 msgstr "Idioma para generación de texto: %s"
 
 #. translators: %.2f: temperature
-#: includes/Rest/RestController.php:531
+#: includes/Rest/RestController.php:532
 #, php-format
 msgid "Temperature: %.2f (good for factual descriptions)."
 msgstr "Temperatura: %.2f (óptimo para descripciones factuales)."
 
 #. translators: %.2f: temperature
-#: includes/Rest/RestController.php:532
+#: includes/Rest/RestController.php:533
 #, php-format
 msgid "Temperature: %.2f (high, it may make things up)."
 msgstr "Temperatura: %.2f (alta, puede causar alucinaciones)."
 
-#: includes/Rest/RestController.php:548
+#: includes/Rest/RestController.php:549
 msgid "\"Write alt text\" is turned on."
 msgstr "Al menos \"Generar Alt Text\" está habilitado."
 
-#: includes/Rest/RestController.php:549
+#: includes/Rest/RestController.php:550
 msgid "WARNING: \"Write alt text\" is turned off. Nothing will be written."
 msgstr "ADVERTENCIA: \"Generar Alt Text\" está deshabilitado. No se generará nada."
 
-#: includes/Rest/RestController.php:560
+#: includes/Rest/RestController.php:561
 msgid "Moderation is on (images are checked before being sent to the AI)."
 msgstr "Moderación habilitada (se revisará contenido sensible antes de enviar a IA)."
 
-#: includes/Rest/RestController.php:561
+#: includes/Rest/RestController.php:562
 msgid "Moderation is off."
 msgstr "Moderación deshabilitada."
 
-#: includes/Rest/RestController.php:569
+#: includes/Rest/RestController.php:570
 msgid "✅ The basic settings are complete. Test the connection with GET /diagnostic/ai/connection"
 msgstr "✅ Configuración básica completa. Prueba la conexión con GET /diagnostic/ai/connection"
 
-#: includes/Rest/RestController.php:570
+#: includes/Rest/RestController.php:571
 msgid "❌ The settings are incomplete. Check the errors above."
 msgstr "❌ Configuración incompleta. Revisa los errores arriba."
 
-#: includes/Rest/RestController.php:589
+#: includes/Rest/RestController.php:590
 msgid "AI is not turned on or has no API key."
 msgstr "La IA no está habilitada o no tiene API Key configurada."
-
-#: includes/Rest/RestController.php:604
-msgid "GET /models (list of available models)"
-msgstr "GET /models (lista de modelos disponibles)"
 
 #: admin/js/fasterfy-admin.js:103
 msgid "FasterFy Free"
@@ -1291,8 +1287,8 @@ msgid "AI service address"
 msgstr "Dirección del servicio de IA"
 
 #: admin/js/fasterfy-admin.js:1135
-msgid "Address of the AI service that writes the texts. E.g. https://api.openai.com/v1. It also works with Google Gemini, OpenRouter, Groq and other OpenAI-compatible services."
-msgstr "Dirección del servicio de IA que redacta los textos. Ej.: https://api.openai.com/v1. También funciona con Google Gemini, OpenRouter, Groq y otros servicios compatibles con OpenAI."
+msgid "Address of the AI service that writes the texts. OpenAI: https://api.openai.com/v1. Google Gemini: https://generativelanguage.googleapis.com/v1beta/openai. It also works with OpenRouter, Groq and other OpenAI-compatible services."
+msgstr "Dirección del servicio de IA que escribe los textos. OpenAI: https://api.openai.com/v1. Google Gemini: https://generativelanguage.googleapis.com/v1beta/openai. También funciona con OpenRouter, Groq y otros servicios compatibles con OpenAI."
 
 #: admin/js/fasterfy-admin.js:1136
 msgid "API key (saved ✓)"
@@ -1315,8 +1311,8 @@ msgid "Model"
 msgstr "Modelo"
 
 #: admin/js/fasterfy-admin.js:1137
-msgid "Name of the model that \"sees\" the image. E.g. gpt-4o-mini (OpenAI) or gemini-2.5-flash (Google)."
-msgstr "Nombre del modelo que \"ve\" la imagen. Ej.: gpt-4o-mini (OpenAI) o gemini-2.5-flash (Google)."
+msgid "Name of the model that \"sees\" the image. E.g. gpt-6-luna (OpenAI) or gemini-3.8-flash (Google)."
+msgstr "Nombre del modelo que \"ve\" la imagen. Ej.: gpt-6-luna (OpenAI) o gemini-3.8-flash (Google)."
 
 #: admin/js/fasterfy-admin.js:1138
 msgid "Text language"

@@ -18,7 +18,7 @@ $csrf = csrf_token();
 // Stamp the moment the form was served (used by the time-trap on submit).
 $_SESSION[ FORM_RENDERED_KEY ] = time();
 
-$asset_v = '1.2.0'; // Bump to bust cache on deploy.
+$asset_v = '1.4.0'; // Bump to bust cache on deploy.
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -72,6 +72,7 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 	</script>
 </head>
 <body>
+	<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 	<a class="skip-link" href="#waitlist" data-i18n="skip">Skip to the waitlist</a>
 
 	<!-- ============================ HEADER ============================ -->
@@ -85,7 +86,6 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 			<nav class="nav" aria-label="Primary">
 				<a href="#features" data-i18n="nav.features">Features</a>
 				<a href="#how" data-i18n="nav.how">How it works</a>
-				<a href="#pricing" data-i18n="nav.pricing">Pricing</a>
 				<a href="#faq" data-i18n="nav.faq">FAQ</a>
 			</nav>
 
@@ -101,22 +101,23 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 
 	<main id="main">
 		<!-- ============================ HERO ============================ -->
-		<section class="hero" aria-labelledby="hero-title">
+		<section class="hero" id="waitlist" aria-labelledby="hero-title">
 			<div class="container">
 				<div class="hero__copy">
 					<p class="eyebrow eyebrow--center">
 						<span class="dot" aria-hidden="true"></span>
-						<span data-i18n="hero.badge">Pre-launch · Early access</span>
+						<span data-i18n="hero.badge">Pre-launch · Founding access</span>
 					</p>
 
 					<h1 id="hero-title" data-i18n="hero.title">
-						Stop optimizing WordPress images by hand.
+						Your WordPress images are quietly killing your speed and your SEO.
 					</h1>
 
 					<p class="hero__lead" data-i18n="hero.lead">
-						FasterFy converts, compresses and writes SEO alt text for your entire
-						media library automatically — so your site loads faster, ranks higher
-						and you get hours back every week.
+						Every heavy image slows your pages, buries you in Google and steals hours
+						of manual work. FasterFy converts, compresses and writes SEO alt text
+						across your whole library — automatically. Join the waitlist and be first
+						in line when we launch.
 					</p>
 
 					<!-- ===================== WAITLIST FORM ===================== -->
@@ -145,7 +146,7 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 									aria-describedby="email-error form-note">
 							</div>
 							<button type="submit" class="btn btn--primary" data-i18n="form.submit">
-								Get early access
+								Reserve my spot
 							</button>
 						</div>
 
@@ -158,13 +159,16 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 							</span>
 						</label>
 
-						<p class="form-note" id="form-note" data-i18n="form.note">
-							Join the waitlist and lock in a founding-member discount.
-						</p>
+						<p class="form-note" id="form-note" data-i18n="form.note">Founding members get a special launch price, before we open to everyone.</p>
 
 						<!-- Success / error live region (populated by JS) -->
 						<div class="form-feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
 					</form>
+
+					<p class="hero__scarcity">
+						<span class="dot" aria-hidden="true"></span>
+						<span data-i18n="hero.scarcity">Founding pricing ends when we launch — join before then.</span>
+					</p>
 
 					<ul class="hero__trust" aria-label="Why teams trust FasterFy">
 						<li data-i18n="hero.trust.1">No credit card</li>
@@ -174,9 +178,9 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 				</div>
 
 				<!-- Hero dashboard showcase: results card + floating accent widgets -->
-				<div class="showcase" aria-label="Optimization results preview">
+				<div class="showcase" aria-label="Example of the results panel">
 					<div class="float-card float-card--a">
-						<span class="float-card__label" data-i18n="float.saved">Saved this week</span>
+						<span class="float-card__label" data-i18n="float.saved">Time saved (example)</span>
 						<span class="float-card__value"><em>12.4</em> h</span>
 						<div class="spark" aria-hidden="true">
 							<i style="height:40%"></i><i style="height:65%"></i><i style="height:50%"></i><i style="height:80%"></i><i style="height:100%"></i>
@@ -187,11 +191,11 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 						<div class="result-card__head">
 							<img src="assets/img/fasterfy-mark.svg" width="30" height="30" alt="" aria-hidden="true">
 							<span>FasterFy</span>
-							<span class="pill" data-i18n="hero.card.live">Live</span>
+							<span class="pill" data-i18n="hero.card.live">Example</span>
 						</div>
 						<div class="stat">
 							<span class="stat__value" data-count="73">73%</span>
-							<span class="stat__label" data-i18n="hero.card.stat1">Average weight reduction</span>
+							<span class="stat__label" data-i18n="hero.card.stat1">Weight reduction</span>
 						</div>
 						<div class="bar"><span style="width:73%"></span></div>
 						<div class="result-card__grid">
@@ -213,27 +217,29 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 							</div>
 						</div>
 					</div>
-
-					<div class="float-card float-card--b">
-						<span class="float-card__label" data-i18n="float.joined">Joined the waitlist</span>
-						<span class="float-card__value" data-count="1248">1,248</span>
-						<div class="float-card__avatars" aria-hidden="true">
-							<span>A</span><span>M</span><span>J</span><span>+</span>
-						</div>
-					</div>
 				</div>
 			</div>
 		</section>
 
-		<!-- ===================== TRUST / CONTEXT STRIP ===================== -->
-		<section class="strip" aria-label="Highlights">
-			<div class="container strip__inner">
-				<span data-i18n="strip.1">WebP &amp; AVIF</span>
-				<span data-i18n="strip.2">AI Alt Text &amp; SEO</span>
-				<span data-i18n="strip.3">Bulk gallery processing</span>
-				<span data-i18n="strip.4">Smart compression</span>
-				<span data-i18n="strip.5">Auto semantic rename</span>
-				<span data-i18n="strip.6">SVG sanitization</span>
+		<!-- ===================== TRUST / CONTEXT STRIP (marquee) ===================== -->
+		<section class="strip marquee" aria-label="Highlights">
+			<div class="marquee__track">
+				<div class="strip__inner marquee__group">
+					<span data-i18n="strip.1">WebP &amp; AVIF</span>
+					<span data-i18n="strip.2">AI Alt Text &amp; SEO</span>
+					<span data-i18n="strip.3">Bulk gallery processing</span>
+					<span data-i18n="strip.4">Smart compression</span>
+					<span data-i18n="strip.5">Auto semantic rename</span>
+					<span data-i18n="strip.6">SVG sanitization</span>
+				</div>
+				<div class="strip__inner marquee__group" aria-hidden="true">
+					<span data-i18n="strip.1">WebP &amp; AVIF</span>
+					<span data-i18n="strip.2">AI Alt Text &amp; SEO</span>
+					<span data-i18n="strip.3">Bulk gallery processing</span>
+					<span data-i18n="strip.4">Smart compression</span>
+					<span data-i18n="strip.5">Auto semantic rename</span>
+					<span data-i18n="strip.6">SVG sanitization</span>
+				</div>
 			</div>
 		</section>
 
@@ -312,105 +318,28 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 		</section>
 
 		<!-- ============================ ROI BAND ============================ -->
-		<section class="roi" aria-label="Impact in numbers">
+		<section class="roi" aria-label="What you gain">
 			<div class="container roi__grid">
 				<div class="roi__item">
-					<span class="roi__arrow" aria-hidden="true">↑ 73%</span>
-					<strong data-count="73">73%</strong>
-					<span data-i18n="roi.1">Lighter images on average</span>
+					<span class="roi__arrow" aria-hidden="true">↓</span>
+					<strong data-i18n="roi.1v">Lighter</strong>
+					<span data-i18n="roi.1">Images, converted to WebP or AVIF</span>
 				</div>
 				<div class="roi__item">
 					<span class="roi__arrow" aria-hidden="true">↑</span>
 					<strong data-i18n="roi.2v">Hours</strong>
-					<span data-i18n="roi.2">Saved every week vs. manual work</span>
+					<span data-i18n="roi.2">Of manual work you no longer do</span>
 				</div>
 				<div class="roi__item">
-					<span class="roi__arrow" aria-hidden="true">↑ 100%</span>
-					<strong>100%</strong>
-					<span data-i18n="roi.3">Alt text coverage for SEO</span>
+					<span class="roi__arrow" aria-hidden="true">✓</span>
+					<strong data-i18n="roi.3v">All</strong>
+					<span data-i18n="roi.3">Your images can get their own alt text</span>
 				</div>
 				<div class="roi__item">
 					<span class="roi__arrow" aria-hidden="true">✓</span>
 					<strong data-i18n="roi.4v">Zero</strong>
 					<span data-i18n="roi.4">Originals ever lost</span>
 				</div>
-			</div>
-		</section>
-
-		<!-- ============================ PRICING ============================ -->
-		<section class="section" id="pricing" aria-labelledby="pricing-title">
-			<div class="container">
-				<header class="section__head">
-					<p class="eyebrow eyebrow--center" data-i18n="pricing.eyebrow">Pricing</p>
-					<h2 id="pricing-title" data-i18n="pricing.title">Simple plans that scale with you</h2>
-					<p class="section__sub" data-i18n="pricing.sub">
-						Founding-member pricing for everyone on the waitlist. Prices below are placeholders for pre-launch.
-					</p>
-
-					<div class="billing-toggle" role="group" aria-label="Billing period">
-						<button type="button" class="billing-btn is-active" data-billing="monthly" aria-pressed="true" data-i18n="pricing.monthly">Monthly</button>
-						<button type="button" class="billing-btn" data-billing="annual" aria-pressed="false" data-i18n="pricing.annual">Annual · save 20%</button>
-					</div>
-				</header>
-
-				<div class="plans">
-					<!-- Lite -->
-					<article class="plan">
-						<h3 class="plan__name" data-i18n="plan.lite.name">Lite</h3>
-						<p class="plan__desc" data-i18n="plan.lite.desc">For personal sites &amp; blogs getting started.</p>
-						<p class="plan__price">
-							<span class="plan__amount">$0</span>
-							<span class="plan__period" data-i18n="plan.free">free forever</span>
-						</p>
-						<a class="btn btn--ghost btn--block" href="#waitlist" data-i18n="plan.lite.cta">Start free</a>
-						<ul class="plan__features" role="list">
-							<li data-i18n="plan.lite.f1">WebP/AVIF conversion &amp; compression</li>
-							<li data-i18n="plan.lite.f2">SVG sanitization</li>
-							<li data-i18n="plan.lite.f3">One-click optimize</li>
-							<li data-i18n="plan.lite.f4">Non-destructive rollback</li>
-							<li data-i18n="plan.lite.f5">100 AI credits / month</li>
-						</ul>
-					</article>
-
-					<!-- Pro (highlighted) -->
-					<article class="plan plan--featured">
-						<span class="plan__badge" data-i18n="plan.popular">Most popular</span>
-						<h3 class="plan__name" data-i18n="plan.pro.name">Pro</h3>
-						<p class="plan__desc" data-i18n="plan.pro.desc">For professionals &amp; growing businesses.</p>
-						<p class="plan__price">
-							<span class="plan__amount" data-monthly="$19" data-annual="$15">$19</span>
-							<span class="plan__period" data-i18n="plan.permo">/ month</span>
-						</p>
-						<a class="btn btn--primary btn--block" href="#waitlist" data-i18n="plan.pro.cta">Join waitlist</a>
-						<ul class="plan__features" role="list">
-							<li data-i18n="plan.pro.f1">Everything in Lite</li>
-							<li data-i18n="plan.pro.f2">AI alt text, titles &amp; descriptions</li>
-							<li data-i18n="plan.pro.f3">Automatic semantic rename</li>
-							<li data-i18n="plan.pro.f4">Bulk gallery processing</li>
-							<li data-i18n="plan.pro.f5">NSFW moderation &amp; advanced controls</li>
-							<li data-i18n="plan.pro.f6">5,000 AI credits / month</li>
-						</ul>
-					</article>
-
-					<!-- Agency -->
-					<article class="plan">
-						<h3 class="plan__name" data-i18n="plan.agency.name">Agency</h3>
-						<p class="plan__desc" data-i18n="plan.agency.desc">For agencies managing many client sites.</p>
-						<p class="plan__price">
-							<span class="plan__amount" data-monthly="$59" data-annual="$47">$59</span>
-							<span class="plan__period" data-i18n="plan.permo">/ month</span>
-						</p>
-						<a class="btn btn--ghost btn--block" href="#waitlist" data-i18n="plan.agency.cta">Join waitlist</a>
-						<ul class="plan__features" role="list">
-							<li data-i18n="plan.agency.f1">Everything in Pro</li>
-							<li data-i18n="plan.agency.f2">Multi-site management</li>
-							<li data-i18n="plan.agency.f3">Priority processing &amp; support</li>
-							<li data-i18n="plan.agency.f4">Exclusion rules &amp; throttling</li>
-							<li data-i18n="plan.agency.f5">25,000 AI credits / month</li>
-						</ul>
-					</article>
-				</div>
-				<p class="pricing__foot" data-i18n="pricing.foot">Prices are placeholders and may change at launch. Waitlist members get founding-member rates.</p>
 			</div>
 		</section>
 
@@ -429,7 +358,7 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 					</details>
 					<details>
 						<summary data-i18n="faq.2.q">Do I need AI to use it?</summary>
-						<p data-i18n="faq.2.a">No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI alt text and SEO are optional add-ons.</p>
+						<p data-i18n="faq.2.a">No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI texts are optional and use your own API key from a provider such as OpenAI or Google, which bills you directly.</p>
 					</details>
 					<details>
 						<summary data-i18n="faq.3.q">Will it work on my host?</summary>
@@ -441,7 +370,7 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 					</details>
 					<details>
 						<summary data-i18n="faq.5.q">Is my data safe?</summary>
-						<p data-i18n="faq.5.a">API keys are encrypted at rest, SVGs are sanitized, and sensitive images are never sent to AI when moderation is on.</p>
+						<p data-i18n="faq.5.a">API keys are encrypted at rest and SVGs are sanitized. FasterFy Pro can also check images for sensitive content before they reach the AI.</p>
 					</details>
 				</div>
 			</div>
@@ -467,7 +396,7 @@ $asset_v = '1.2.0'; // Bump to bust cache on deploy.
 			</div>
 			<nav class="footer__links" aria-label="Footer">
 				<a href="#features" data-i18n="nav.features">Features</a>
-				<a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+				<a href="#how" data-i18n="nav.how">How it works</a>
 				<a href="#faq" data-i18n="nav.faq">FAQ</a>
 				<a href="#waitlist" data-i18n="nav.cta">Join waitlist</a>
 			</nav>

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.3.1
+* Cambiado: los modelos de IA sugeridos son gpt-6-luna (OpenAI) y gemini-3.8-flash (Google). OpenAI retira gpt-4o-mini el 14 de enero de 2027 y Google ya no da gemini-2.5-flash a cuentas nuevas.
+* Mejorado: si un modelo rechaza un parámetro, FasterFy ajusta la petición y la repite, para que funcionen también los modelos más nuevos.
+* Mejorado: "Probar conexión" comprueba el modelo elegido y muestra el mensaje del proveedor si falla.
+
 ## 1.3.0
 * Cambiado: FasterFy se divide en una versión gratuita y una Pro. La gratuita optimiza y revierte toda la biblioteca y escribe textos con IA en las imágenes que elijas. La Pro añade textos en toda la biblioteca y al subir, renombrado para SEO, moderación, exclusiones y temperatura. El código Pro no está en el archivo de la versión gratuita.
 * Cambiado: los modos "Lite" y "Pro" del panel pasan a llamarse interfaz "Simple" y "Avanzada", para no confundirlos con la versión de pago.

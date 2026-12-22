@@ -9,7 +9,7 @@
 
 A **pre-launch landing page** for FasterFy (a WordPress "AI Media Optimizer"
 plugin being turned into a subscription SaaS). Goal of the page:
-**waitlist capture** + **pricing conversion**.
+**waitlist capture**.
 
 - Self-contained, no build step. Plain **PHP + CSS + vanilla JS**.
 - Lives in the `landing/` folder of this repo.
@@ -95,7 +95,7 @@ CSP forbids inline JS (so all JS is external/IIFE).
 - Any PHP 8.0+ host. Ensure `data/` is writable (ideally move it outside web
   root via `DATA_DIR` in `includes/bootstrap.php`).
 - Nginx: replicate `.htaccess` rules (deny `includes/` + `data/`, gzip, cache).
-- **Before launch:** confirm prices (placeholders), swap in the official logo
+- **Before launch:** add the prices from `docs/ESTRATEGIA-COMERCIAL.md`, swap in the official logo
   asset, connect an email/CRM service with double opt-in.
 
 ## 9. Backlog / next steps (not yet done)
@@ -104,9 +104,9 @@ CSP forbids inline JS (so all JS is external/IIFE).
 - [ ] Blog / "Latest news" section.
 - [ ] Email service / CRM integration (Mailchimp, Brevo, ConvertKit…) +
       double opt-in for the waitlist.
-- [ ] Replace placeholder prices with final ones.
+- [ ] Pricing section for launch day (prices in `docs/ESTRATEGIA-COMERCIAL.md`).
 - [ ] Swap reconstructed SVG logo for the official brand asset.
-- [ ] Optional: live "spots remaining / N joined" social-proof counter.
+- [ ] Optional: live "N joined" counter, with real numbers only.
 - [ ] Optional: analytics (privacy-friendly) + conversion tracking.
 
 ## 10. Continuing from a new session / account

@@ -12,7 +12,7 @@
 - Datos de cuenta: nombre, email, contraseña (cifrada).
 - Datos de uso: dirección IP, navegador, registros (logs), páginas visitadas.
 - Contenido que procesas: imágenes y los metadatos generados para ellas.
-- Datos de pago: gestionados por [Stripe/Paddle/Lemon Squeezy]; NO almacenamos tu número de tarjeta.
+- Datos de pago: gestionados por Freemius; NO almacenamos tu número de tarjeta.
 
 ## 3. Para qué los usamos
 Para prestar y mantener el Servicio, procesar pagos, dar soporte, cumplir obligaciones
@@ -26,7 +26,7 @@ el Servicio. (En LATAM aplican además leyes locales como la LGPD en Brasil.)
 Usamos proveedores que tratan datos por nosotros. No vendemos tus datos.
 - Proveedor de IA: [ej. Google Gemini API / OpenAI] — análisis de imágenes y generación de texto.
 - Hosting: [proveedor].
-- Pagos: [Stripe/Paddle/Lemon Squeezy].
+- Pagos: Freemius.
 - Email: [proveedor].
 Mantén una lista actualizada de subprocesadores y firma el DPA de cada uno.
 

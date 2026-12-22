@@ -27,8 +27,16 @@ WordPress.org no permite cuotas ni funciones bloqueadas en la versión gratuita.
 
 1. En `fasterfy.php`, rellena `FASTERFY_FREEMIUS_ID` y `FASTERFY_FREEMIUS_PUBLIC_KEY`
    (`pk_…`). La clave secreta (`sk_…`) nunca va en el código.
-2. En Freemius, el producto necesita un plan gratuito y los de pago, y los
-   identificadores `fasterfy` (gratuita) y `fasterfy-premium` (Pro).
+2. En Freemius, el producto usa los identificadores `fasterfy` (gratuita) y
+   `fasterfy-premium` (Pro), y estos planes con pago anual en dólares:
+
+   | Plan | Licencia | Precio al año |
+   |---|---|---|
+   | Free | | $0 |
+   | Pro | 1 sitio | $49 |
+   | Pro | 5 sitios | $99 |
+   | Agency | 25 sitios | $199 |
+
 3. En `readme.txt`, añade Freemius a «External services».
 
 Mientras falten esos datos, la versión Pro funciona **sin pedir licencia**. Sirve para

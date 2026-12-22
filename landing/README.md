@@ -1,7 +1,7 @@
 # FasterFy — Pre-launch Landing Page
 
 A self-contained, dependency-free landing page for the FasterFy pre-launch:
-**waitlist capture** + **pricing conversion**. Built with plain PHP, CSS and
+**waitlist capture**. Built with plain PHP, CSS and
 vanilla JS — no build step required. English is the base language with a
 Spanish toggle (aligned with the product's i18n strategy: US + LATAM).
 
@@ -25,7 +25,8 @@ landing/
 ## Sections
 
 Hero + waitlist form · trust strip · features (benefits/ROI) · how it works ·
-ROI band · pricing (Lite / Pro / Agency, placeholder prices) · FAQ · final CTA.
+ROI band · FAQ · final CTA. Prices are not shown before launch; they live in
+`docs/ESTRATEGIA-COMERCIAL.md`.
 
 ## Security
 
