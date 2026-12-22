@@ -1,0 +1,49 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.0', wp: '6.0' }
+          - { php: '8.3', wp: 'latest' }
+          - { php: '8.4', wp: 'latest' }
+    name: PHP ${{ matrix.php }} · WordPress ${{ matrix.wp }}
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: fasterfy_tests
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, exif, mysqli, imagick
+          coverage: none
+      - name: Sintaxis
+        run: |
+          find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+          node --check admin/js/fasterfy-admin.js
+      - name: Instalar WordPress y dependencias
+        run: |
+          if [ "${{ matrix.wp }}" = latest ]; then url=https://wordpress.org/latest.tar.gz; else url=https://wordpress.org/wordpress-${{ matrix.wp }}.tar.gz; fi
+          mkdir -p /tmp/wordpress && curl -fsSL "$url" | tar xz --strip-components=1 -C /tmp/wordpress
+          # Las utilidades de prueba deben ser de la misma versión que WordPress.
+          if [ "${{ matrix.wp }}" != latest ]; then composer require --dev --no-update "wp-phpunit/wp-phpunit:${{ matrix.wp }}.*"; fi
+          composer update --no-interaction --no-progress
+      - run: vendor/bin/phpunit

@@ -41,8 +41,25 @@ final class UploadInterceptor implements Bootable {
 	 * {@inheritDoc}
 	 */
 	public function register_hooks(): void {
-		// Se dispara tras generar los metadatos del adjunto recién subido.
-		add_action( 'add_attachment', [ $this, 'on_new_attachment' ], 20 );
+		// Con 'add_attachment' las miniaturas aún no existían: si la optimización
+		// arrancaba enseguida, borraba el original mientras WordPress lo leía.
+		add_filter( 'wp_generate_attachment_metadata', [ $this, 'on_metadata' ], PHP_INT_MAX, 3 );
+	}
+
+	/**
+	 * Detecta el final de una subida (no las regeneraciones posteriores).
+	 *
+	 * @param mixed  $metadata      Metadatos (se devuelven intactos).
+	 * @param int    $attachment_id ID.
+	 * @param string $context       'create' o 'update'.
+	 * @return mixed
+	 */
+	public function on_metadata( $metadata, $attachment_id = 0, $context = 'create' ) {
+		if ( $attachment_id && 'create' === $context && ! AttachmentFiles::is_generating()
+			&& ! get_post_meta( (int) $attachment_id, '_fasterfy_status', true ) ) {
+			$this->on_new_attachment( (int) $attachment_id );
+		}
+		return $metadata;
 	}
 
 	/**

@@ -1,10 +1,10 @@
 === FasterFy — Pro Media Optimizer ===
 Contributors: fasterfy
-Tags: webp, avif, image optimization, compression, ai, alt text, seo, media, performance, core web vitals
+Tags: webp, avif, image optimization, alt text, performance
 Requires at least: 6.0
-Tested up to: 6.5
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.0.29
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,6 +74,17 @@ Todas las rutas requieren capacidad `manage_options` y nonce `wp_rest`.
 * `POST /ai/item` — aplica IA a un adjunto (`{ id }`).
 
 == Changelog ==
+
+= 1.1.0 =
+* Corregido: al optimizar, las miniaturas, las imágenes grandes ("-scaled"), los diseños de Elementor y los widgets quedaban apuntando a archivos borrados. Los enlaces rotos por versiones anteriores se reparan solos al actualizar.
+* Corregido: si falla el respaldo, la imagen ya no se modifica. El original se borra al final, cuando todo lo demás está listo.
+* Corregido: el renombrado semántico ya no altera los enlaces de imágenes con nombre parecido.
+* Corregido: las imágenes que fallan aparecen con error y no como optimizadas.
+* Corregido: los SVG de Illustrator (con DOCTYPE) ahora se limpian; se amplía el filtro de enlaces peligrosos.
+* Corregido: la cola termina siempre y respeta la pausa y las exclusiones.
+* Corregido: revertir recupera también el título, la leyenda y la descripción, salvo que los hayas editado después.
+* Corregido: las fotos giradas por la cámara conservan su orientación.
+* Nuevo: pruebas automáticas sobre un WordPress real.
 
 = 1.0.29 =
 * Seguridad/compatibilidad: la columna created_at de la tabla de registros usa ahora DEFAULT CURRENT_TIMESTAMP, evitando fallos de creación de la tabla en MySQL 8 / modo estricto (solo afecta a instalaciones nuevas; las existentes no cambian).

@@ -14,6 +14,7 @@ namespace FasterFy\AI;
 use FasterFy\AI\Contracts\AIProvider;
 use FasterFy\Contracts\Bootable;
 use FasterFy\Logger;
+use FasterFy\Media\BackupManager;
 use FasterFy\Processors\SemanticRenamer;
 use FasterFy\Settings;
 
@@ -169,9 +170,10 @@ final class AIManager implements Bootable {
 		}
 
 		// 3) Inyección nativa de metadatos SEO.
+		$before       = BackupManager::current_text( $attachment_id );
 		$injected_alt = '';
 		if ( (bool) $this->settings->get( 'ai.generate_alt', true ) && '' !== $result->alt ) {
-			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $result->alt );
+			update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $result->alt ) );
 			$injected_alt = $result->alt;
 		}
 
@@ -182,8 +184,8 @@ final class AIManager implements Bootable {
 			wp_update_post(
 				[
 					'ID'           => $attachment_id,
-					'post_title'   => $title,
-					'post_excerpt' => $result->alt, // leyenda.
+					'post_title'   => wp_slash( $title ),
+					'post_excerpt' => wp_slash( $result->alt ), // leyenda.
 				]
 			);
 		}
@@ -196,11 +198,13 @@ final class AIManager implements Bootable {
 				wp_update_post(
 					[
 						'ID'           => $attachment_id,
-						'post_content' => $description,
+						'post_content' => wp_slash( $description ),
 					]
 				);
 			}
 		}
+
+		BackupManager::remember_text( $attachment_id, $before );
 
 		// 4) Renombrado semántico opcional.
 		if ( (bool) $this->settings->get( 'ai.semantic_rename', false ) ) {
@@ -247,7 +251,9 @@ final class AIManager implements Bootable {
 				: get_bloginfo( 'name' );
 		}
 
+		$before = BackupManager::current_text( $attachment_id );
 		update_post_meta( $attachment_id, '_wp_attachment_image_alt', $fallback );
+		BackupManager::remember_text( $attachment_id, $before );
 		update_post_meta( $attachment_id, '_fasterfy_ai_status', 'blocked' );
 
 		$this->logger->warning(

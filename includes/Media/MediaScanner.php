@@ -127,16 +127,15 @@ final class MediaScanner {
 	/**
 	 * Obtiene IDs de adjuntos pendientes de OPTIMIZAR (respetando exclusiones).
 	 *
-	 * @param int $limit  Máximo de IDs a devolver.
-	 * @param int $offset Desplazamiento.
+	 * @param int $limit Máximo de IDs a devolver.
+	 * @param int $after Solo adjuntos con ID mayor (cursor de la cola).
 	 * @return int[]
 	 */
-	public function pending_ids( int $limit = 50, int $offset = 0 ): array {
+	public function pending_ids( int $limit = 50, int $after = 0 ): array {
 		global $wpdb;
 
 		$optim_in = $this->optimizable_in_clause();
 		$limit    = max( 1, $limit );
-		$offset   = max( 0, $offset );
 
 		$sql = $wpdb->prepare(
 			"SELECT p.ID
@@ -146,15 +145,14 @@ final class MediaScanner {
 			 WHERE p.post_type = 'attachment'
 			   AND p.post_mime_type IN ({$optim_in})
 			   AND ( m.meta_value IS NULL OR m.meta_value <> 'optimized' )
+			   AND p.ID > %d {$this->exclusion_sql()}
 			 ORDER BY p.ID ASC
-			 LIMIT %d OFFSET %d",
-			$limit,
-			$offset
+			 LIMIT %d",
+			$after,
+			$limit
 		);
 
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
-
-		return array_values( array_filter( $ids, fn( int $id ): bool => ! $this->is_excluded( $id ) ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
 	}
 
 	/**
@@ -162,18 +160,22 @@ final class MediaScanner {
 	 *
 	 * @return int
 	 */
-	public function count_pending(): int {
+	public function count_pending( int $after = 0 ): int {
 		global $wpdb;
 
 		$optim_in = $this->optimizable_in_clause();
 
 		return (int) $wpdb->get_var(
-			"SELECT COUNT(DISTINCT p.ID)
-			 FROM {$wpdb->posts} p
-			 LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_fasterfy_status'
-			 WHERE p.post_type = 'attachment'
-			   AND p.post_mime_type IN ({$optim_in})
-			   AND ( m.meta_value IS NULL OR m.meta_value <> 'optimized' )"
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT p.ID)
+				 FROM {$wpdb->posts} p
+				 LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_fasterfy_status'
+				 WHERE p.post_type = 'attachment'
+				   AND p.post_mime_type IN ({$optim_in})
+				   AND ( m.meta_value IS NULL OR m.meta_value <> 'optimized' )
+				   AND p.ID > %d {$this->exclusion_sql()}",
+				$after
+			)
 		); // phpcs:ignore
 	}
 
@@ -183,10 +185,11 @@ final class MediaScanner {
 	 * reintentar hasta un máximo), y excluye 'done' y 'blocked'.
 	 *
 	 * @param int $limit        Máximo de IDs a devolver.
+	 * @param int $after        Solo adjuntos con ID mayor (cursor de la cola).
 	 * @param int $max_attempts Máximo de reintentos por activo.
 	 * @return int[]
 	 */
-	public function ai_pending_ids( int $limit = 50, int $max_attempts = 3 ): array {
+	public function ai_pending_ids( int $limit = 50, int $after = 0, int $max_attempts = 3 ): array {
 		global $wpdb;
 
 		$display_in   = $this->display_in_clause();
@@ -202,24 +205,25 @@ final class MediaScanner {
 			   AND p.post_mime_type IN ({$display_in})
 			   AND ( s.meta_value IS NULL OR s.meta_value NOT IN ( 'done', 'blocked' ) )
 			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )
+			   AND p.ID > %d {$this->exclusion_sql()}
 			 ORDER BY p.ID ASC
 			 LIMIT %d",
 			$max_attempts,
+			$after,
 			$limit
 		);
 
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
-
-		return array_values( array_filter( $ids, fn( int $id ): bool => ! $this->is_excluded( $id ) ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
 	}
 
 	/**
 	 * Cuenta los adjuntos pendientes de IA.
 	 *
+	 * @param int $after        Solo adjuntos con ID mayor (cursor de la cola).
 	 * @param int $max_attempts Máximo de reintentos por activo.
 	 * @return int
 	 */
-	public function count_ai_pending( int $max_attempts = 3 ): int {
+	public function count_ai_pending( int $after = 0, int $max_attempts = 3 ): int {
 		global $wpdb;
 
 		$display_in   = $this->display_in_clause();
@@ -233,8 +237,10 @@ final class MediaScanner {
 			 WHERE p.post_type = 'attachment'
 			   AND p.post_mime_type IN ({$display_in})
 			   AND ( s.meta_value IS NULL OR s.meta_value NOT IN ( 'done', 'blocked' ) )
-			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )",
-			$max_attempts
+			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )
+			   AND p.ID > %d {$this->exclusion_sql()}",
+			$max_attempts,
+			$after
 		);
 
 		return (int) $wpdb->get_var( $sql ); // phpcs:ignore
@@ -291,10 +297,11 @@ final class MediaScanner {
 	 * en imágenes que ya estaban optimizadas.
 	 *
 	 * @param int $limit        Máximo de IDs.
+	 * @param int $after        Solo adjuntos con ID mayor (cursor de la cola).
 	 * @param int $max_attempts Máximo de reintentos de IA.
 	 * @return int[]
 	 */
-	public function both_pending_ids( int $limit = 50, int $max_attempts = 3 ): array {
+	public function both_pending_ids( int $limit = 50, int $after = 0, int $max_attempts = 3 ): array {
 		global $wpdb;
 
 		$display_in   = $this->display_in_clause();
@@ -316,24 +323,25 @@ final class MediaScanner {
 			     ( ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
 			       AND ( aia.meta_value IS NULL OR CAST( aia.meta_value AS UNSIGNED ) < %d ) )
 			   )
+			   AND p.ID > %d {$this->exclusion_sql()}
 			 ORDER BY p.ID ASC
 			 LIMIT %d",
 			$max_attempts,
+			$after,
 			$limit
 		);
 
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
-
-		return array_values( array_filter( $ids, fn( int $id ): bool => ! $this->is_excluded( $id ) ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
 	}
 
 	/**
 	 * Cuenta los pendientes del modo combinado.
 	 *
+	 * @param int $after        Solo adjuntos con ID mayor (cursor de la cola).
 	 * @param int $max_attempts Máximo de reintentos de IA.
 	 * @return int
 	 */
-	public function count_both_pending( int $max_attempts = 3 ): int {
+	public function count_both_pending( int $after = 0, int $max_attempts = 3 ): int {
 		global $wpdb;
 
 		$display_in   = $this->display_in_clause();
@@ -353,48 +361,91 @@ final class MediaScanner {
 			     OR
 			     ( ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
 			       AND ( aia.meta_value IS NULL OR CAST( aia.meta_value AS UNSIGNED ) < %d ) )
-			   )",
-			$max_attempts
+			   )
+			   AND p.ID > %d {$this->exclusion_sql()}",
+			$max_attempts,
+			$after
 		);
 
 		return (int) $wpdb->get_var( $sql ); // phpcs:ignore
 	}
 
 	/**
-	 * IDs con respaldo disponible (para revertir en masa).
+	 * IDs con algo que revertir (archivo o textos).
 	 *
 	 * @param int $limit Máximo de IDs.
+	 * @param int $after Solo adjuntos con ID mayor (cursor de la cola).
 	 * @return int[]
 	 */
-	public function rollback_pending_ids( int $limit = 50 ): array {
+	public function rollback_pending_ids( int $limit = 50, int $after = 0 ): array {
 		global $wpdb;
-		$display_in = $this->display_in_clause();
-		$limit      = max( 1, $limit );
-		$sql        = $wpdb->prepare(
-			"SELECT p.ID
-			 FROM {$wpdb->posts} p
-			 INNER JOIN {$wpdb->postmeta} b ON b.post_id = p.ID AND b.meta_key = '_fasterfy_backup'
-			 WHERE p.post_type = 'attachment' AND p.post_mime_type IN ({$display_in})
-			 ORDER BY p.ID ASC LIMIT %d",
-			$limit
+		return array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare( "SELECT DISTINCT p.ID {$this->rollback_from_sql()} AND p.ID > %d ORDER BY p.ID ASC LIMIT %d", $after, max( 1, $limit ) )
+			) // phpcs:ignore
 		);
-		return array_map( 'intval', (array) $wpdb->get_col( $sql ) ); // phpcs:ignore
 	}
 
 	/**
-	 * Cuenta los adjuntos con respaldo disponible.
+	 * Cuenta los adjuntos con algo que revertir.
 	 *
+	 * @param int $after Solo adjuntos con ID mayor (cursor de la cola).
 	 * @return int
 	 */
-	public function count_rollback_pending(): int {
+	public function count_rollback_pending( int $after = 0 ): int {
 		global $wpdb;
-		$display_in = $this->display_in_clause();
-		return (int) $wpdb->get_var(
-			"SELECT COUNT(DISTINCT p.ID)
-			 FROM {$wpdb->posts} p
-			 INNER JOIN {$wpdb->postmeta} b ON b.post_id = p.ID AND b.meta_key = '_fasterfy_backup'
-			 WHERE p.post_type = 'attachment' AND p.post_mime_type IN ({$display_in})"
-		); // phpcs:ignore
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT p.ID) {$this->rollback_from_sql()} AND p.ID > %d", $after ) ); // phpcs:ignore
+	}
+
+	/**
+	 * FROM/WHERE común de las consultas de reversión.
+	 *
+	 * @return string
+	 */
+	private function rollback_from_sql(): string {
+		global $wpdb;
+		return "FROM {$wpdb->posts} p
+			INNER JOIN {$wpdb->postmeta} b ON b.post_id = p.ID AND b.meta_key IN ( '_fasterfy_backup', '_fasterfy_ai_text' )
+			WHERE p.post_type = 'attachment' AND p.post_mime_type IN ({$this->display_in_clause()})";
+	}
+
+	/**
+	 * Exclusiones del usuario como condición SQL. Filtrarlas después de aplicar
+	 * el LIMIT dejaba lotes vacíos y la cola terminaba antes de tiempo.
+	 *
+	 * @return string
+	 */
+	private function exclusion_sql(): string {
+		global $wpdb;
+		$exclusions = (array) $this->settings->get( 'exclusions', [] );
+		$sql        = '';
+
+		$ids = array_filter( array_map( 'absint', (array) ( $exclusions['attachment_ids'] ?? [] ) ) );
+		if ( $ids ) {
+			$sql .= ' AND p.ID NOT IN (' . implode( ',', $ids ) . ')';
+		}
+		$mimes = array_filter( array_map( 'strval', (array) ( $exclusions['mime_types'] ?? [] ) ) );
+		if ( $mimes ) {
+			$sql .= ' AND p.post_mime_type NOT IN (' . $this->in_clause( $mimes ) . ')';
+		}
+		foreach ( $this->excluded_dirs() as $dir ) {
+			$sql .= $wpdb->prepare(
+				" AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} f WHERE f.post_id = p.ID AND f.meta_key = '_wp_attached_file' AND f.meta_value LIKE %s )",
+				$wpdb->esc_like( $dir ) . '%'
+			);
+		}
+		return $sql;
+	}
+
+	/**
+	 * Directorios excluidos, con barra final ("2020/1" no debe excluir "2020/10").
+	 *
+	 * @return string[]
+	 */
+	private function excluded_dirs(): array {
+		$dirs = array_map( static fn( $dir ): string => trim( (string) $dir, "/ \t" ), (array) $this->settings->get( 'exclusions.directories', [] ) );
+		return array_map( 'trailingslashit', array_filter( $dirs ) );
 	}
 
 	/**
@@ -421,14 +472,10 @@ final class MediaScanner {
 			return true;
 		}
 
-		$dirs = array_filter( (array) ( $exclusions['directories'] ?? [] ) );
-		if ( $dirs ) {
-			$relative = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
-			foreach ( $dirs as $dir ) {
-				$dir = trim( (string) $dir, '/' );
-				if ( '' !== $dir && str_starts_with( ltrim( $relative, '/' ), $dir ) ) {
-					return true;
-				}
+		$relative = ltrim( (string) get_post_meta( $attachment_id, '_wp_attached_file', true ), '/' );
+		foreach ( $this->excluded_dirs() as $dir ) {
+			if ( str_starts_with( $relative, $dir ) ) {
+				return true;
 			}
 		}
 
@@ -533,7 +580,7 @@ final class MediaScanner {
 				'alt'         => get_post_meta( $id, '_wp_attachment_image_alt', true ),
 				'saved_bytes' => (int) get_post_meta( $id, '_fasterfy_saved_bytes', true ),
 				'format_to'   => get_post_meta( $id, '_fasterfy_format_to', true ),
-				'has_backup'  => (bool) get_post_meta( $id, '_fasterfy_backup', true ),
+				'has_backup'  => (bool) ( get_post_meta( $id, '_fasterfy_backup', true ) ?: get_post_meta( $id, '_fasterfy_ai_text', true ) ),
 				'excluded'    => $this->is_excluded( $id ),
 			];
 		}

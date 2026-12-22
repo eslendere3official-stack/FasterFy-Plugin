@@ -1,7 +1,7 @@
 <?php
 /**
  * Reescritura controlada de URLs en la base de datos cuando un activo
- * cambia de nombre o de formato (mutación nativa retroactiva).
+ * cambia de nombre o de formato.
  *
  * @package FasterFy
  */
@@ -13,136 +13,303 @@ namespace FasterFy\Support;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reemplaza ocurrencias de una URL por otra en contenido y metadatos,
- * respetando datos serializados.
+ * Sustituye archivos concretos (nunca prefijos), de modo que cambiar
+ * "mesa.jpg" no afecte a "mesa-roja.jpg". Reconoce URLs absolutas, sin
+ * protocolo y relativas a la raíz, también dentro de JSON (constructores como
+ * Elementor) y de datos serializados.
  */
 final class DatabaseRewriter {
 
 	/**
-	 * Reemplaza una URL por otra en post_content y postmeta.
+	 * Reemplaza archivos de uploads por otros en todo el contenido del sitio.
 	 *
-	 * @param string $from URL original.
-	 * @param string $to   URL nueva.
-	 * @return int Número de filas afectadas (aproximado).
+	 * @param array<string, string> $map Ruta antigua => nueva, relativas a uploads.
+	 * @return int Número de campos modificados.
 	 */
-	public static function replace_url( string $from, string $to ): int {
-		if ( '' === $from || $from === $to ) {
+	public static function replace_files( array $map ): int {
+		global $wpdb;
+
+		$map = array_filter( $map, static fn( string $to, string $from ): bool => '' !== $from && '' !== $to && $from !== $to, ARRAY_FILTER_USE_BOTH );
+		if ( ! $map ) {
 			return 0;
 		}
 
-		global $wpdb;
+		$replacer = self::replacer( $map );
+		$likes    = self::search_terms( array_keys( $map ) );
 		$affected = 0;
 
-		// 1) post_content (incluye también variantes con miniaturas -150x150, etc.).
-		$variants = self::url_variants( $from, $to );
+		foreach ( self::targets() as $target ) {
+			[ $table, $pk, $column, $where ] = $target;
 
-		foreach ( $variants as $pair ) {
-			$affected += (int) $wpdb->query(
-				$wpdb->prepare(
-					"UPDATE {$wpdb->posts} SET post_content = REPLACE(post_content, %s, %s) WHERE post_content LIKE %s",
-					$pair[0],
-					$pair[1],
-					'%' . $wpdb->esc_like( $pair[0] ) . '%'
-				)
-			); // phpcs:ignore
+			$conditions = [];
+			foreach ( $likes as $like ) {
+				$conditions[] = $wpdb->prepare( "{$column} LIKE %s", '%/' . $wpdb->esc_like( $like ) . '%' ); // phpcs:ignore
+			}
+			// Primero solo los ID: así no se cargan en memoria todos los contenidos a la vez.
+			$ids = $wpdb->get_col( "SELECT {$pk} FROM {$table} WHERE ( " . implode( ' OR ', $conditions ) . ' )' . ( $where ? " AND {$where}" : '' ) ); // phpcs:ignore
+
+			foreach ( $ids as $id ) {
+				$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE {$pk} = %d", $id ), ARRAY_A ); // phpcs:ignore
+				if ( ! $row ) {
+					continue;
+				}
+				$updated = self::replace_value( (string) $row[ $column ], $replacer );
+				if ( $updated === $row[ $column ] ) {
+					continue;
+				}
+				$wpdb->update( $table, [ $column => $updated ], [ $pk => (int) $id ], [ '%s' ], [ '%d' ] ); // phpcs:ignore
+				self::flush_cache( $table, $row );
+				++$affected;
+			}
 		}
 
-		// 2) postmeta: solo filas no serializadas para evitar corromper estructuras.
-		foreach ( $variants as $pair ) {
-			$rows = $wpdb->get_results(
-				$wpdb->prepare(
-					"SELECT meta_id, meta_value FROM {$wpdb->postmeta} WHERE meta_value LIKE %s",
-					'%' . $wpdb->esc_like( $pair[0] ) . '%'
-				),
-				ARRAY_A
-			); // phpcs:ignore
-
-			foreach ( $rows ?: [] as $row ) {
-				$value = $row['meta_value'];
-				if ( is_serialized( $value ) ) {
-					$updated = self::replace_in_serialized( $value, $pair[0], $pair[1] );
-				} else {
-					$updated = str_replace( $pair[0], $pair[1], $value );
-				}
-				if ( $updated !== $value ) {
-					$wpdb->update(
-						$wpdb->postmeta,
-						[ 'meta_value' => $updated ],
-						[ 'meta_id' => (int) $row['meta_id'] ],
-						[ '%s' ],
-						[ '%d' ]
-					); // phpcs:ignore
-					++$affected;
-				}
-			}
+		if ( $affected ) {
+			self::flush_builders();
+			/**
+			 * Se dispara tras reescribir enlaces a archivos de medios.
+			 *
+			 * @param array<string, string> $map Ruta antigua => nueva, relativas a uploads.
+			 */
+			do_action( 'fasterfy_files_replaced', $map );
 		}
 
 		return $affected;
 	}
 
 	/**
-	 * Genera pares de variantes de URL (full + extensión base) para cubrir
-	 * miniaturas que comparten el mismo nombre base.
+	 * Columnas donde pueden aparecer URLs de medios.
 	 *
-	 * @param string $from URL origen.
-	 * @param string $to   URL destino.
-	 * @return array<int, array{0:string,1:string}>
+	 * @return array<int, array{0:string,1:string,2:string,3:string}> Tabla, clave, columna y filtro SQL.
 	 */
-	private static function url_variants( string $from, string $to ): array {
-		$pairs = [ [ $from, $to ] ];
+	private static function targets(): array {
+		global $wpdb;
 
-		// Variante sin extensión: cubre las miniaturas -WxH.ext.
-		$from_base = preg_replace( '/\.[a-z0-9]+$/i', '', $from );
-		$to_base   = preg_replace( '/\.[a-z0-9]+$/i', '', $to );
-		if ( $from_base && $to_base && $from_base !== $from ) {
-			$pairs[] = [ $from_base . '-', $to_base . '-' ];
-		}
+		// Los punteros propios de cada adjunto los gestiona la API de WordPress.
+		$own_meta = "meta_key NOT IN ( '_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_backup_sizes' ) AND meta_key NOT LIKE '\\_fasterfy\\_%'";
+		$options  = "option_name <> 'cron' AND option_name NOT LIKE 'fasterfy\\_%' AND option_name NOT LIKE '\\_transient\\_%' AND option_name NOT LIKE '\\_site\\_transient\\_%'";
 
-		return $pairs;
+		return [
+			[ $wpdb->posts, 'ID', 'post_content', '' ],
+			[ $wpdb->posts, 'ID', 'post_excerpt', '' ],
+			[ $wpdb->posts, 'ID', 'post_content_filtered', '' ],
+			[ $wpdb->postmeta, 'meta_id', 'meta_value', $own_meta ],
+			[ $wpdb->options, 'option_id', 'option_value', $options ],
+			[ $wpdb->termmeta, 'meta_id', 'meta_value', '' ],
+			[ $wpdb->term_taxonomy, 'term_taxonomy_id', 'description', '' ],
+			[ $wpdb->usermeta, 'umeta_id', 'meta_value', '' ],
+		];
 	}
 
 	/**
-	 * Reemplaza dentro de un valor serializado de forma segura.
+	 * Formas en que una ruta puede estar escrita: literal, codificada para URL
+	 * (mayúsculas o minúsculas) y con escapes Unicode de JSON.
 	 *
-	 * @param string $serialized Valor serializado.
-	 * @param string $from       Texto a buscar.
-	 * @param string $to         Texto de reemplazo.
+	 * @param string $path Ruta.
+	 * @return string[]
+	 */
+	private static function encodings( string $path ): array {
+		$url = implode( '/', array_map( 'rawurlencode', explode( '/', $path ) ) );
+		return [
+			$path,
+			$url,
+			(string) preg_replace_callback( '/%[0-9A-F]{2}/', static fn( array $m ): string => strtolower( $m[0] ), $url ),
+			trim( (string) wp_json_encode( $path, JSON_UNESCAPED_SLASHES ), '"' ),
+		];
+	}
+
+	/**
+	 * Comienzos de nombre para localizar filas candidatas con LIKE.
+	 *
+	 * @param string[] $paths Rutas antiguas.
+	 * @return string[]
+	 */
+	private static function search_terms( array $paths ): array {
+		$names = array_map( 'wp_basename', $paths );
+		usort( $names, static fn( string $a, string $b ): int => strlen( $a ) <=> strlen( $b ) );
+
+		$stems = [];
+		foreach ( $names as $name ) {
+			$stem = (string) preg_replace( '/(-scaled|-\d+x\d+)?\.[^.]+$/', '', $name );
+			foreach ( $stems as $known ) {
+				if ( str_starts_with( $stem, $known ) ) {
+					continue 2;
+				}
+			}
+			$stems[] = $stem;
+		}
+
+		$terms = [];
+		foreach ( $stems as $stem ) {
+			$terms = array_merge( $terms, self::encodings( $stem ) );
+		}
+		return array_values( array_unique( $terms ) );
+	}
+
+	/**
+	 * Construye la función que sustituye las URLs dentro de un texto.
+	 *
+	 * @param array<string, string> $map Ruta antigua => nueva.
+	 * @return callable(string): string
+	 */
+	private static function replacer( array $map ): callable {
+		$uploads = wp_upload_dir( null, false );
+		$base    = (string) $uploads['baseurl'];
+		$prefix  = trailingslashit( (string) wp_parse_url( $base, PHP_URL_PATH ) );
+		$hosts   = self::own_hosts( $base );
+
+		$lookup = [];
+		foreach ( $map as $from => $to ) {
+			$to_forms = self::encodings( $prefix . $to );
+			foreach ( self::encodings( $prefix . $from ) as $i => $form ) {
+				$lookup[ $form ] = $lookup[ $form ] ?? $to_forms[ $i ];
+			}
+		}
+
+		// La barra puede venir escapada ("\/") una o más veces.
+		$slash = '\\\\*/';
+		$alts  = array_map(
+			static fn( string $form ): string => str_replace( '/', $slash, preg_quote( $form, '~' ) ),
+			array_map( 'strval', array_keys( $lookup ) )
+		);
+		$regex = '~(?:(?:https?:)?' . $slash . $slash . '([^/\\\\\s"\'<>?#]+)|(?<![\w.\-/\\\\]))'
+			. '(' . implode( '|', $alts ) . ')(?![\w\-]|\.\w)~';
+
+		return static function ( string $text ) use ( $regex, $lookup, $hosts ): string {
+			$out = preg_replace_callback(
+				$regex,
+				static function ( array $m ) use ( $lookup, $hosts ): string {
+					if ( '' !== $m[1] && ! in_array( strtolower( $m[1] ), $hosts, true ) ) {
+						return $m[0]; // Imagen alojada en otro sitio.
+					}
+					preg_match( '~^\\\\*~', $m[2], $escape );
+					$plain = (string) preg_replace( '~\\\\*/~', '/', $m[2] );
+					$new   = str_replace( '/', $escape[0] . '/', $lookup[ $plain ] );
+					return substr( $m[0], 0, -strlen( $m[2] ) ) . $new;
+				},
+				$text
+			);
+			return $out ?? $text;
+		};
+	}
+
+	/**
+	 * Dominios que sirven los medios de este sitio (con y sin "www").
+	 *
+	 * @param string $base_url URL base de uploads.
+	 * @return string[]
+	 */
+	private static function own_hosts( string $base_url ): array {
+		$hosts = [];
+		foreach ( [ $base_url, home_url(), site_url() ] as $url ) {
+			$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+			$port = wp_parse_url( $url, PHP_URL_PORT );
+			if ( '' === $host ) {
+				continue;
+			}
+			$bare = (string) preg_replace( '/^www\./', '', $host );
+			foreach ( [ $bare, 'www.' . $bare ] as $name ) {
+				$hosts[] = $port ? $name . ':' . $port : $name;
+			}
+		}
+		/**
+		 * Permite añadir dominios propios (p. ej. un CDN) cuyas URLs guardadas
+		 * también deben actualizarse.
+		 *
+		 * @param string[] $hosts Dominios en minúsculas.
+		 */
+		return (array) apply_filters( 'fasterfy_own_hosts', array_values( array_unique( $hosts ) ) );
+	}
+
+	/**
+	 * Aplica el reemplazo a un valor, serializado o no.
+	 *
+	 * @param string   $value    Valor crudo.
+	 * @param callable $replacer Función de reemplazo.
 	 * @return string
 	 */
-	private static function replace_in_serialized( string $serialized, string $from, string $to ): string {
-		$data = @unserialize( $serialized, [ 'allowed_classes' => false ] ); // phpcs:ignore
-		if ( false === $data && 'b:0;' !== $serialized ) {
-			return $serialized;
-		}
-		$data = self::recursive_replace( $data, $from, $to );
-		return serialize( $data ); // phpcs:ignore
+	private static function replace_value( string $value, callable $replacer ): string {
+		return is_serialized( $value ) ? self::replace_serialized( $value, $replacer ) : $replacer( $value );
 	}
 
 	/**
-	 * Reemplazo recursivo en estructuras de datos.
+	 * Reemplaza dentro de datos serializados recalculando la longitud de cada
+	 * cadena, sin deserializar: ni se instancian objetos ni se pierde su clase.
 	 *
-	 * @param mixed  $data Datos.
-	 * @param string $from Buscar.
-	 * @param string $to   Reemplazar.
-	 * @return mixed
+	 * @param string   $data     Datos serializados.
+	 * @param callable $replacer Función de reemplazo.
+	 * @return string El original si la estructura no es la esperada.
 	 */
-	private static function recursive_replace( $data, string $from, string $to ) {
-		if ( is_string( $data ) ) {
-			return str_replace( $from, $to, $data );
-		}
-		if ( is_array( $data ) ) {
-			$out = [];
-			foreach ( $data as $k => $v ) {
-				$out[ $k ] = self::recursive_replace( $v, $from, $to );
+	private static function replace_serialized( string $data, callable $replacer ): string {
+		$out = '';
+		$pos = 0;
+		while ( preg_match( '/(?<![A-Za-z0-9_])([sC]):(\d+):"/', $data, $m, PREG_OFFSET_CAPTURE, $pos ) ) {
+			if ( 'C' === $m[1][0] ) {
+				return $data; // Formato propio de una clase: no se puede recorrer.
 			}
-			return $out;
-		}
-		if ( is_object( $data ) ) {
-			foreach ( get_object_vars( $data ) as $k => $v ) {
-				$data->{$k} = self::recursive_replace( $v, $from, $to );
+			$start  = $m[0][1] + strlen( $m[0][0] );
+			$length = (int) $m[2][0];
+			if ( '";' !== substr( $data, $start + $length, 2 ) ) {
+				return $data;
 			}
-			return $data;
+			$new  = self::replace_value( substr( $data, $start, $length ), $replacer );
+			$out .= substr( $data, $pos, $m[0][1] - $pos ) . 's:' . strlen( $new ) . ':"' . $new . '";';
+			$pos  = $start + $length + 2;
 		}
-		return $data;
+		return $out . substr( $data, $pos );
+	}
+
+	/**
+	 * Invalida la caché de objetos de la fila modificada.
+	 *
+	 * @param string               $table Tabla.
+	 * @param array<string, mixed> $row   Fila.
+	 * @return void
+	 */
+	private static function flush_cache( string $table, array $row ): void {
+		global $wpdb;
+		switch ( $table ) {
+			case $wpdb->posts:
+				clean_post_cache( (int) $row['ID'] );
+				break;
+			case $wpdb->postmeta:
+				wp_cache_delete( (int) $row['post_id'], 'post_meta' );
+				break;
+			case $wpdb->options:
+				wp_cache_delete( (string) $row['option_name'], 'options' );
+				wp_cache_delete( 'alloptions', 'options' );
+				break;
+			case $wpdb->termmeta:
+				wp_cache_delete( (int) $row['term_id'], 'term_meta' );
+				break;
+			case $wpdb->term_taxonomy:
+				clean_term_cache( (int) $row['term_id'], (string) $row['taxonomy'] );
+				break;
+			case $wpdb->usermeta:
+				wp_cache_delete( (int) $row['user_id'], 'user_meta' );
+				break;
+		}
+	}
+
+	/**
+	 * Elementor guarda las imágenes de fondo en archivos CSS generados: hay que
+	 * regenerarlos. Se hace una sola vez por petición, al terminar.
+	 *
+	 * @return void
+	 */
+	private static function flush_builders(): void {
+		static $scheduled = false;
+		if ( $scheduled || ! class_exists( '\Elementor\Plugin' ) ) {
+			return;
+		}
+		$scheduled = true;
+		add_action(
+			'shutdown',
+			static function (): void {
+				$elementor = \Elementor\Plugin::$instance;
+				if ( isset( $elementor->files_manager ) && method_exists( $elementor->files_manager, 'clear_cache' ) ) {
+					$elementor->files_manager->clear_cache();
+				}
+			}
+		);
 	}
 }

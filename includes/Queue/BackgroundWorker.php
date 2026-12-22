@@ -62,7 +62,16 @@ final class BackgroundWorker implements Bootable {
 		add_action( self::WATCH_HOOK, [ $this, 'watchdog' ] );
 		add_action( self::RESUME_HOOK, [ $this, 'work' ] );
 
-		// Programa el vigilante (cada minuto) para reanudar cadenas caídas.
+		// En 'init' y no antes: consultar las recurrencias carga traducciones.
+		add_action( 'init', [ $this, 'schedule_watchdog' ] );
+	}
+
+	/**
+	 * Programa el vigilante (cada minuto) para reanudar cadenas caídas.
+	 *
+	 * @return void
+	 */
+	public function schedule_watchdog(): void {
 		if ( ! wp_next_scheduled( self::WATCH_HOOK ) ) {
 			wp_schedule_event( time() + 60, self::SCHEDULE, self::WATCH_HOOK );
 		}
@@ -185,7 +194,7 @@ final class BackgroundWorker implements Bootable {
 			[
 				'timeout'   => 0.01,   // No esperamos respuesta (fire-and-forget).
 				'blocking'  => false,
-				'sslverify' => false,  // Loopback puede usar certificado local.
+				'sslverify' => apply_filters( 'https_local_ssl_verify', false ), // Igual que el cron de WordPress.
 				'body'      => [ 'token' => $token ],
 				'cookies'   => [],
 			]

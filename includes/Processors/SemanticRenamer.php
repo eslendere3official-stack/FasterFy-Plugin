@@ -12,7 +12,7 @@ declare( strict_types=1 );
 
 namespace FasterFy\Processors;
 
-use FasterFy\Support\DatabaseRewriter;
+use FasterFy\Media\AttachmentFiles;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,27 +46,23 @@ final class SemanticRenamer {
 		$new_basename = wp_unique_filename( $dir, $slug . '.' . $ext );
 		$new_file     = trailingslashit( $dir ) . $new_basename;
 
-		if ( ! @rename( $file, $new_file ) ) { // phpcs:ignore
+		// Se copia (no se mueve): el archivo anterior se borra al final, cuando los
+		// enlaces ya apuntan al nuevo.
+		if ( ! @copy( $file, $new_file ) ) { // phpcs:ignore
 			return false;
 		}
 
-		$uploads     = wp_upload_dir();
-		$old_url     = trailingslashit( $uploads['baseurl'] ) . _wp_relative_upload_path( $file );
-		$new_url     = trailingslashit( $uploads['baseurl'] ) . _wp_relative_upload_path( $new_file );
-
-		// Actualiza el puntero del archivo y regenera metadatos/miniaturas.
-		update_attached_file( $attachment_id, $new_file );
-
-		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/image.php';
+		$switched = AttachmentFiles::switch_to(
+			$attachment_id,
+			$file,
+			wp_get_attachment_metadata( $attachment_id, true ),
+			$new_file,
+			(string) get_post_mime_type( $attachment_id )
+		);
+		if ( ! $switched ) {
+			@unlink( $new_file ); // phpcs:ignore
+			return false;
 		}
-		$meta = wp_generate_attachment_metadata( $attachment_id, $new_file );
-		if ( is_array( $meta ) ) {
-			wp_update_attachment_metadata( $attachment_id, $meta );
-		}
-
-		// Reescribe referencias del archivo principal en la base de datos.
-		DatabaseRewriter::replace_url( $old_url, $new_url );
 
 		update_post_meta( $attachment_id, '_fasterfy_renamed_to', $new_basename );
 

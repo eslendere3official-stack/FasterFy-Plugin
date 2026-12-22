@@ -1,0 +1,22 @@
+<?php
+/**
+ * Arranque de las pruebas sobre un WordPress real. Ver tests/README.md.
+ */
+
+$root = dirname( __DIR__ );
+require_once $root . '/vendor/autoload.php';
+
+putenv( 'WP_PHPUNIT__TESTS_CONFIG=' . __DIR__ . '/wp-tests-config.php' );
+$tests_dir = getenv( 'WP_TESTS_DIR' ) ?: getenv( 'WP_PHPUNIT__DIR' );
+
+require_once $tests_dir . '/includes/functions.php';
+
+tests_add_filter(
+	'muplugins_loaded',
+	static function () use ( $root ): void {
+		require $root . '/fasterfy.php';
+	}
+);
+tests_add_filter( 'init', [ \FasterFy\Activator::class, 'activate' ] );
+
+require $tests_dir . '/includes/bootstrap.php';

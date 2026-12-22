@@ -48,9 +48,14 @@ final class Logger implements Bootable {
 	 */
 	public function register_hooks(): void {
 		add_action( 'fasterfy_cleanup_logs', [ $this, 'purge_old' ] );
-		if ( ! wp_next_scheduled( 'fasterfy_cleanup_logs' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'fasterfy_cleanup_logs' );
-		}
+		add_action(
+			'init',
+			static function (): void {
+				if ( ! wp_next_scheduled( 'fasterfy_cleanup_logs' ) ) {
+					wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'fasterfy_cleanup_logs' );
+				}
+			}
+		);
 	}
 
 	/**

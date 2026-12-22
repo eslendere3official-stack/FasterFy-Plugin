@@ -26,8 +26,7 @@ final class Activator {
 		self::create_log_table();
 		self::prepare_directories();
 
-		// Marca de versión para futuras migraciones.
-		update_option( 'fasterfy_db_version', FASTERFY_VERSION );
+		Upgrader::maybe_upgrade();
 
 		flush_rewrite_rules();
 	}
