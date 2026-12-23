@@ -442,6 +442,7 @@
 			'<div id="ff-easy-head"></div>' +
 			'<div id="ff-easy-optimize"></div>' +
 			'<div id="ff-easy-texts"></div>' +
+			'<div id="ff-easy-next"></div>' +
 			'<div id="ff-easy-results"></div>' +
 			'<div id="ff-easy-foot"></div>' +
 		'</div>';
@@ -482,6 +483,7 @@
 		) );
 		paint( 'ff-easy-optimize', easyOptimize( lib ) );
 		paint( 'ff-easy-texts', easyTexts( lib ) );
+		paint( 'ff-easy-next', easyNext( lib, finished ) );
 		paint( 'ff-easy-foot', easyFoot( lib ) );
 	}
 
@@ -649,6 +651,16 @@
 			'<p class="ff-easy__hint is-warning" id="ff-easy-keyerror" role="alert"></p>' +
 			'<p class="ff-easy__hint">' + __( 'A small copy of each image is sent to Google to write its texts. With a free key, Google may use it to improve its products. OpenAI keys also work.', 'fasterfy' ) + '</p>' +
 			'<button class="ff-easy__link" data-action="easy-connect">' + __( 'Not now', 'fasterfy' ) + '</button>';
+	}
+
+	/**
+	 * Siguiente parada al terminar los pasos: el panel completo. Sin textos en
+	 * bloque basta con haber escrito alguno, porque se generan uno a uno.
+	 */
+	function easyNext( lib, finished ) {
+		if ( ! finished && ( textsMode() || lib.pending || ! lib.ai_done || easyJob() ) ) { return ''; }
+		return '<button class="ff-btn ff-btn--lg' + ( finished ? ' ff-btn--primary' : '' ) + '" data-route="dashboard">' + __( 'Go to the full panel', 'fasterfy' ) + '</button>' +
+			'<p class="ff-easy__hint">' + __( 'See how much you saved, each image and all the settings.', 'fasterfy' ) + '</p>';
 	}
 
 	function easyFoot( lib ) {

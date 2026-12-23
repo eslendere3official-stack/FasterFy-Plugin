@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.4.2
+* Nuevo: al terminar los pasos del modo fácil, un botón al centro lleva al panel completo.
+* Corregido: los textos largos asomaban cortados en «Últimos textos».
+
 ## 1.4.1
 * Corregido: si un modelo de Google no contesta a tiempo, FasterFy prueba otro, y guarda la clave aunque todos estén ocupados.
 * Corregido: dos barras de desplazamiento en sitios con un menú de administración largo. Ahora solo se desplaza la página.

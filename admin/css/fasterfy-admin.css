@@ -1132,10 +1132,13 @@ html.wp-toolbar:has(.fasterfy-app[data-theme="light"]) body { background: #f2f3f
 .ff-easy__item:hover { border-color: var(--ff-primary); }
 .ff-easy__item:disabled { opacity: .6; cursor: default; }
 .ff-easy__item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #808080; }
-.ff-easy__item > span { padding: var(--ff-sp-2) 10px var(--ff-sp-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* Margen y no relleno: en el relleno asomaría la línea que se recorta. */
+.ff-easy__item > span { margin: var(--ff-sp-2) 10px var(--ff-sp-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 #ff-easy-results:not(:empty) { margin-top: var(--ff-sp-7); }
+#ff-easy-next:not(:empty) { margin-top: var(--ff-sp-6); text-align: center; }
 #ff-easy-foot { margin-top: var(--ff-sp-6); text-align: center; }
 .ff-easy__auto { display: inline-flex; align-items: center; gap: var(--ff-sp-2); }
+.fasterfy-app .ff-easy__auto input { margin: 0; }
 
 /* ============================================================
  * 20. Responsive
