@@ -28,6 +28,7 @@ final class Pro {
 		( new LibraryTexts( $core ) )->register_hooks();
 		( new SemanticRenamer( $core->settings() ) )->register_hooks();
 		( new Moderation( $core->settings() ) )->register_hooks();
+		( new IncludedAI( $core->settings() ) )->register_hooks();
 		( new Exclusions( $core->settings() ) )->register_hooks();
 
 		add_action( 'fasterfy_enqueue_panel', [ self::class, 'enqueue_panel' ] );

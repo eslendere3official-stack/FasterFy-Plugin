@@ -20,7 +20,8 @@
  *   16. Modales
  *   17. Notificaciones flotantes
  *   18. Utilidades
- *   19. Responsive
+ *   19. Modo fácil
+ *   20. Responsive
  *
  * Regla de oro del layout: nada se posiciona con `position: fixed` dentro del
  * flujo del panel (salvo overlays a pantalla completa). Todo el esqueleto vive
@@ -31,6 +32,7 @@
  * 01. Host (wp-admin) y contenedor
  * ============================================================ */
 .fasterfy-wrap { margin: 0; }
+#wpcontent { padding-left: 0 !important; }
 #wpbody-content { padding-bottom: 0 !important; }
 #wpfooter { display: none; }
 html.wp-toolbar { background: #141414; }
@@ -427,6 +429,9 @@ html.wp-toolbar { background: #141414; }
 	cursor: pointer; text-decoration: none; white-space: nowrap;
 	transition: transform .14s ease, filter .14s ease, background .14s ease;
 }
+/* wp-admin pinta los enlaces de azul. */
+.fasterfy-app a.ff-btn { color: var(--ff-text); text-decoration: none; }
+.fasterfy-app a.ff-btn--primary { color: var(--ff-on-primary); }
 .ff-btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
 .ff-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .ff-btn--primary { background: linear-gradient(135deg, var(--ff-primary), var(--ff-primary-2)); border-color: transparent; color: var(--ff-on-primary); box-shadow: var(--ff-glow); }
@@ -1091,7 +1096,48 @@ html.wp-toolbar { background: #141414; }
 @keyframes ffspin { to { transform: rotate(360deg); } }
 
 /* ============================================================
- * 19. Responsive
+ * 19. Modo fácil
+ * ============================================================ */
+.ff-easyshell { height: 100%; overflow-y: auto; }
+.ff-easybar { display: flex; align-items: center; justify-content: space-between; gap: var(--ff-sp-4); padding: var(--ff-sp-4) var(--ff-sp-6); }
+.ff-easy { max-width: 720px; margin: 0 auto; padding: var(--ff-sp-6) var(--ff-sp-5) var(--ff-sp-8); }
+.ff-easy__head { text-align: center; margin-bottom: var(--ff-sp-7); }
+.fasterfy-app .ff-easy__head h1 { margin: 0 0 var(--ff-sp-3); padding: 0; font-size: clamp(24px, 1.2rem + 1.6vw, 34px); font-weight: 800; line-height: var(--ff-lh-tight); letter-spacing: -0.5px; text-wrap: balance; }
+.ff-easy__head p { margin: 0 auto; max-width: 52ch; font-size: 16px; color: var(--ff-text-dim); }
+.ff-easy__center { text-align: center; }
+.ff-easy__step { display: flex; flex-direction: row; gap: var(--ff-sp-5); margin-bottom: var(--ff-sp-4); padding: var(--ff-sp-6); }
+.ff-easy__num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 800; background: var(--ff-surface-3); }
+.ff-easy__step.is-done .ff-easy__num { background: var(--ff-primary); color: var(--ff-on-primary); }
+.ff-easy__body { flex: 1; min-width: 0; }
+.fasterfy-app .ff-easy__body h2 { margin: 0 0 var(--ff-sp-1); padding: 0; font-size: 20px; font-weight: 700; line-height: 40px; }
+.ff-easy__body > p { margin: 0; font-size: 15px; color: var(--ff-text-dim); }
+.ff-easy__cta { margin-top: var(--ff-sp-5); font-size: 16px; }
+.ff-easy__body .ff-progress { margin-top: var(--ff-sp-5); }
+.ff-easy__count { display: flex; justify-content: space-between; align-items: center; margin-top: var(--ff-sp-2); }
+.fasterfy-app .ff-easy__hint { margin: var(--ff-sp-3) 0 0; font-size: var(--ff-fs-sm); color: var(--ff-text-dim); }
+.fasterfy-app .ff-easy__hint:empty { display: none; }
+.fasterfy-app .ff-easy__hint.is-warning { color: var(--ff-text); padding: var(--ff-sp-3) var(--ff-sp-4); border-left: 3px solid var(--ff-warning); background: var(--ff-surface-2); border-radius: 0 var(--ff-radius-xs) var(--ff-radius-xs) 0; }
+.ff-easy__hint a, .ff-easy__link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ff-easy__link { padding: var(--ff-sp-2) 0; border: 0; background: none; font: inherit; font-size: var(--ff-fs-sm); cursor: pointer; }
+.ff-easy__link:hover, .ff-easy__hint a:hover { color: var(--ff-text); }
+.ff-easy__key { display: grid; gap: var(--ff-sp-5); margin: var(--ff-sp-5) 0 0; padding: 0 0 0 var(--ff-sp-5); }
+.ff-easy__key li::marker { font-weight: 700; }
+.ff-easy__key label { font-weight: 600; }
+.ff-easy__key .ff-easy__hint { display: block; margin-top: var(--ff-sp-2); }
+.ff-easy__paste { display: flex; gap: var(--ff-sp-2); margin-top: var(--ff-sp-2); }
+.ff-easy__paste .ff-input { flex: 1; min-width: 0; }
+.ff-easy__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--ff-sp-3); margin-top: var(--ff-sp-4); }
+.ff-easy__item { display: flex; flex-direction: column; padding: 0; overflow: hidden; border: 1px solid var(--ff-border); border-radius: var(--ff-radius-sm); background: var(--ff-surface); color: var(--ff-text); font: inherit; font-size: var(--ff-fs-xs); text-align: left; cursor: pointer; }
+.ff-easy__item:hover { border-color: var(--ff-primary); }
+.ff-easy__item:disabled { opacity: .6; cursor: default; }
+.ff-easy__item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #808080; }
+.ff-easy__item > span { padding: var(--ff-sp-2) 10px var(--ff-sp-3); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+#ff-easy-results:not(:empty) { margin-top: var(--ff-sp-7); }
+#ff-easy-foot { margin-top: var(--ff-sp-6); text-align: center; }
+.ff-easy__auto { display: inline-flex; align-items: center; gap: var(--ff-sp-2); }
+
+/* ============================================================
+ * 20. Responsive
  * ============================================================ */
 
 /* Bento: se compacta por pasos para que ninguna tarjeta quede demasiado
@@ -1185,6 +1231,12 @@ html.wp-toolbar { background: #141414; }
 }
 
 @media (max-width: 600px) {
+	.ff-easybar { padding: var(--ff-sp-3) var(--ff-sp-4); }
+	.ff-easy { padding: var(--ff-sp-4) var(--ff-sp-4) var(--ff-sp-7); }
+	.ff-easy__step { flex-direction: column; gap: var(--ff-sp-2); padding: var(--ff-sp-5); }
+	.fasterfy-app .ff-easy__body h2 { line-height: var(--ff-lh-snug); }
+	.ff-easy__cta { width: 100%; justify-content: center; }
+	.ff-easy__paste { flex-direction: column; }
 	.ff-mediagrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--ff-sp-3); }
 	/* En tarjetas de estadística estrechas, el ícono decorativo robaba el ancho
 	 * necesario para que la etiqueta caber en una línea. */

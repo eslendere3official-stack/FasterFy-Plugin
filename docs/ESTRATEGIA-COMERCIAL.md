@@ -140,8 +140,12 @@ más adelante; no es prioritario para el lanzamiento.
 
 ## 6. Costos
 
-- **IA**: $0 para FasterFy. Cada cliente usa su propia clave (decidido el 22 de
-  diciembre de 2026).
+- **IA**: incluida en los planes de pago (decidido el 23 de diciembre de 2026). Cupo
+  anual: 5.000 imágenes (1 sitio), 15.000 (5 sitios) y 40.000 (25 sitios). Costo estimado
+  por cada 1.000 imágenes: $0.35 con OpenAI (gpt-6-luna) y $1.15 con Google (Gemini
+  Flash-Lite, de respaldo). En el peor caso, un cliente que agote su cupo cuesta unos $6,
+  $17 o $46 al año. La versión gratuita usa la clave del cliente.
+- **Servidor de la IA**: $5 al mes en Cloudflare (`service/`).
 - **Freemius**: 6.1% (3.8% de base más 2.3% por ser WordPress) + $0.50 por venta,
   más la comisión de la pasarela de pago, sin costo mensual
   ([freemius.com/wordpress/pricing](https://freemius.com/wordpress/pricing/)).

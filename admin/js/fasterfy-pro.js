@@ -22,6 +22,14 @@
 		return ui.aiOn() ? 'both' : mode;
 	} );
 
+	add( 'textsMode', function () { return 'ai'; } );
+
+	add( 'easyExtras', function ( html, ui ) {
+		if ( ! ui.aiOn() ) { return html; }
+		var on = ( ui.State.settings.automation || {} ).ai_on_upload;
+		return html + '<label class="ff-easy__auto"><input type="checkbox" data-action="easy-auto"' + ( on ? ' checked' : '' ) + '> ' + __( 'Also write the texts of the images I upload from now on', 'fasterfy' ) + '</label>';
+	} );
+
 	add( 'bulkButtons', function ( html, ui ) {
 		if ( ! ui.aiOn() ) { return html; }
 		return html +
@@ -30,6 +38,12 @@
 	} );
 
 	hooks.addAction( 'fasterfy.action', 'fasterfy/pro', function ( action, ui ) {
+		if ( 'easy-auto' === action ) {
+			var auto = ui.State.settings.automation;
+			auto.ai_on_upload = ! auto.ai_on_upload;
+			ui.Api.post( '/settings', { settings: { automation: { ai_on_upload: auto.ai_on_upload } } } ).catch( function ( e ) { ui.toast( e.message, 'error' ); } );
+			return;
+		}
 		if ( 'ai-reset-failed' !== action ) { return; }
 		ui.Api.post( '/ai/reset-failed' ).then( function ( res ) {
 			var n = res.reset || 0;

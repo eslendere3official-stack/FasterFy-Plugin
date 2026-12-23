@@ -4,6 +4,7 @@
  */
 
 $root = dirname( __DIR__ );
+define( 'FASTERFY_SERVICE_URL', 'https://ia.example' );
 require_once $root . '/vendor/autoload.php';
 
 putenv( 'WP_PHPUNIT__TESTS_CONFIG=' . __DIR__ . '/wp-tests-config.php' );

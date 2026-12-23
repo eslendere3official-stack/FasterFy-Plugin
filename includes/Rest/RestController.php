@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace FasterFy\Rest;
 
+use FasterFy\AI\AIManager;
 use FasterFy\Contracts\Bootable;
 use FasterFy\Core;
 use FasterFy\Settings;
@@ -84,6 +85,7 @@ final class RestController implements Bootable {
 			[ 'logs', WP_REST_Server::READABLE, 'get_logs' ],
 			[ 'logs', WP_REST_Server::DELETABLE, 'clear_logs' ],
 			[ 'ai/test', WP_REST_Server::CREATABLE, 'ai_test' ],
+			[ 'ai/connect', WP_REST_Server::CREATABLE, 'ai_connect' ],
 			[ 'ai/item', WP_REST_Server::CREATABLE, 'ai_item' ],
 			[ 'ai/reset-failed', WP_REST_Server::CREATABLE, 'ai_reset_failed' ],
 			// Diagnóstico y testing
@@ -122,6 +124,12 @@ final class RestController implements Bootable {
 				'library'      => $summary,
 				'queue'        => $state,
 				'ai_enabled'   => $this->core->ai()->is_enabled(),
+				/**
+				 * Consumo de la IA incluida en la licencia.
+				 *
+				 * @param array|null $usage Con 'used', 'limit' y 'renews', o null si no aplica.
+				 */
+				'ai_usage'     => apply_filters( 'fasterfy_ai_usage', null ),
 				'backups_size' => $this->core->backup()->total_backup_size(),
 			]
 		);
@@ -365,6 +373,20 @@ final class RestController implements Bootable {
 	}
 
 	/**
+	 * Conecta un servicio de IA a partir de su clave.
+	 *
+	 * @param WP_REST_Request $request Petición.
+	 * @return WP_REST_Response
+	 */
+	public function ai_connect( WP_REST_Request $request ): WP_REST_Response {
+		$health = $this->core->ai()->connect( trim( (string) $request->get_param( 'key' ) ) );
+		if ( ! $health['ok'] ) {
+			return $this->error( $health['message'], 422 );
+		}
+		return $this->ok( [ 'settings' => $this->core->settings()->for_frontend() ] );
+	}
+
+	/**
 	 * Aplica IA a un único adjunto.
 	 *
 	 * @param WP_REST_Request $request Petición.
@@ -377,7 +399,7 @@ final class RestController implements Bootable {
 		}
 		$result = $this->core->queue()->describe_item( $id );
 		if ( 'success' !== $result['outcome'] ) {
-			return $this->error( (string) $result['message'], 'fail' === $result['outcome'] ? 422 : 409 );
+			return $this->error( (string) $result['message'], in_array( $result['outcome'], [ 'fail', 'stop' ], true ) ? 422 : 409, (int) ( $result['retry_after'] ?? 0 ) );
 		}
 		return $this->ok( [ 'id' => $id, 'result' => $result, 'item' => $this->item_snapshot( $id ) ] );
 	}
@@ -453,12 +475,13 @@ final class RestController implements Bootable {
 	/**
 	 * Respuesta de error.
 	 *
-	 * @param string $message Mensaje.
-	 * @param int    $status  Código HTTP.
+	 * @param string $message     Mensaje.
+	 * @param int    $status      Código HTTP.
+	 * @param int    $retry_after Segundos tras los que conviene repetir la petición (0 = no repetir).
 	 * @return WP_REST_Response
 	 */
-	private function error( string $message, int $status = 400 ): WP_REST_Response {
-		return new WP_REST_Response( [ 'ok' => false, 'message' => $message ], $status );
+	private function error( string $message, int $status = 400, int $retry_after = 0 ): WP_REST_Response {
+		return new WP_REST_Response( [ 'ok' => false, 'message' => $message, 'retry_after' => $retry_after ], $status );
 	}
 
 	/* ----------------------------------------------------------------
@@ -477,7 +500,7 @@ final class RestController implements Bootable {
 		$report = [];
 
 		// 1. ¿IA habilitada?
-		$ai_enabled = (bool) $this->core->settings()->get( 'ai.enabled', false );
+		$ai_enabled = $this->core->ai()->is_enabled();
 		$report['ai_enabled'] = [
 			'value'  => $ai_enabled,
 			'status' => $ai_enabled ? 'ok' : 'error',
@@ -487,7 +510,7 @@ final class RestController implements Bootable {
 		];
 
 		// 2. ¿API Key configurada?
-		$has_key = $this->core->settings()->has_api_key();
+		$has_key = $this->core->settings()->has_api_key() || AIManager::is_included();
 		$report['api_key'] = [
 			'value'  => $has_key,
 			'status' => $has_key ? 'ok' : 'error',

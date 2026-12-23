@@ -23,8 +23,9 @@ tener al menos [18] años.
 Los planes de pago se cobran de forma anual y se renuevan automáticamente hasta
 que canceles. Los precios pueden cambiar con aviso previo. Los impuestos aplicables
 dependen de tu jurisdicción. Los pagos los procesa Freemius, nuestro revendedor y Merchant of
-Record. Cada plan cubre un número de sitios. Las funciones de IA usan tu propia clave de
-API; tu proveedor de IA te cobra aparte.
+Record. Cada plan cubre un número de sitios. Los planes de pago incluyen un
+número anual de imágenes para los textos con IA, indicado al comprar; las que no se usen
+no se acumulan. Si usas tu propia clave de API, tu proveedor de IA te cobra aparte.
 
 ## 5. Cancelaciones y Reembolsos
 Puedes cancelar cuando quieras desde tu panel. [Política de reembolso, ej.: "Reembolsamos

@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS installs (
+	id TEXT PRIMARY KEY,
+	secret TEXT NOT NULL,
+	licence TEXT NOT NULL,
+	expires TEXT NOT NULL,
+	sites INTEGER NOT NULL,
+	checked_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS usage (
+	licence TEXT NOT NULL,
+	period TEXT NOT NULL,
+	used INTEGER NOT NULL,
+	PRIMARY KEY (licence, period)
+);

@@ -560,6 +560,11 @@ final class QueueManager implements Bootable {
 				return $this->handle_rate_limit( $previous, $progressed ? 1 : (int) $state['rl_streak'] + 1 );
 			}
 
+			// La causa afecta a todas las imágenes: seguir solo repetiría el fallo.
+			if ( 'stop' === $outcome ) {
+				return $this->set_state( [ 'cursor' => $previous, 'status' => 'paused', 'retry_after' => 0, 'notice' => $this->last_error ] );
+			}
+
 			$progressed = true;
 			$counter    = [ 'success' => 'succeeded', 'skipped' => 'skipped', 'busy' => 'skipped' ][ $outcome ] ?? 'failed';
 			$this->set_state(
@@ -623,7 +628,7 @@ final class QueueManager implements Bootable {
 	 * @param int                  $attachment_id ID.
 	 * @param string               $mode          optimize|ai|both|rollback.
 	 * @param array<string, mixed> $overrides     Sobrescrituras de conversión.
-	 * @return string success|skipped|fail|busy|retry ('retry' = rate-limit transitorio).
+	 * @return string success|skipped|fail|busy|retry|stop ('retry' = rate-limit transitorio; 'stop' = fallaría en todas).
 	 */
 	public function process_item( int $attachment_id, string $mode = 'both', array $overrides = [] ): string {
 		$name = 'item_' . $attachment_id;
@@ -691,10 +696,11 @@ final class QueueManager implements Bootable {
 		if ( in_array( $mode, [ 'ai', 'both' ], true ) && $this->ai->is_enabled()
 			// Evita reprocesar (y re-cobrar) lo que ya está hecho o bloqueado.
 			&& ! in_array( (string) get_post_meta( $attachment_id, '_fasterfy_ai_status', true ), [ 'done', 'blocked' ], true ) ) {
-			$described = $this->describe( $attachment_id )['outcome'];
+			// En los trabajos masivos no se pisa lo que escribió el usuario.
+			$described = $this->describe( $attachment_id, true )['outcome'];
 		}
 
-		foreach ( [ 'retry', 'fail', 'success' ] as $outcome ) {
+		foreach ( [ 'stop', 'retry', 'fail', 'success' ] as $outcome ) {
 			if ( in_array( $outcome, [ $optimized, $described ], true ) ) {
 				return $outcome;
 			}
@@ -746,10 +752,11 @@ final class QueueManager implements Bootable {
 	/**
 	 * Genera los textos con IA de un adjunto.
 	 *
-	 * @param int $attachment_id ID.
+	 * @param int  $attachment_id ID.
+	 * @param bool $keep          Respetar los textos que ya tiene.
 	 * @return array<string, mixed> Resultado de la IA más 'outcome'.
 	 */
-	private function describe( int $attachment_id ): array {
+	private function describe( int $attachment_id, bool $keep = false ): array {
 		/**
 		 * Indica si escribir los textos cambia también el archivo, lo que exige respaldo.
 		 *
@@ -760,9 +767,9 @@ final class QueueManager implements Bootable {
 			return [ 'outcome' => 'fail', 'success' => false, 'message' => $this->last_error ];
 		}
 
-		$result = $this->ai->process_attachment( $attachment_id );
+		$result = $this->ai->process_attachment( $attachment_id, $keep );
 		if ( ! empty( $result['success'] ) ) {
-			$result['outcome'] = 'success';
+			$result['outcome'] = empty( $result['skipped'] ) ? 'success' : 'skipped';
 		} elseif ( ! empty( $result['retryable'] ) ) {
 			// Fallo transitorio: el adjunto queda pendiente sin gastar intento.
 			$this->retry_after = max( $this->retry_after, (int) ( $result['retry_after'] ?? 15 ) );
@@ -770,7 +777,7 @@ final class QueueManager implements Bootable {
 			$result['outcome'] = 'retry';
 		} else {
 			$this->last_error  = (string) $result['message'];
-			$result['outcome'] = 'fail';
+			$result['outcome'] = empty( $result['affects_all'] ) ? 'fail' : 'stop';
 		}
 		return $result;
 	}

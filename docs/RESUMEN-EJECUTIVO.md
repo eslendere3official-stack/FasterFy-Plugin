@@ -79,7 +79,7 @@ includes/
 | Pro | $99 | 5 |
 | Agency | $199 | 25 |
 
-Cada cliente usa su propia clave de IA; no hay créditos. Freemius maneja cobros,
+Los planes de pago incluyen la IA: 5.000, 15.000 y 40.000 imágenes al año. Freemius maneja cobros,
 licencias y actualizaciones. Detalle en `docs/ESTRATEGIA-COMERCIAL.md`.
 
 ## 📋 Backlog Priorizado

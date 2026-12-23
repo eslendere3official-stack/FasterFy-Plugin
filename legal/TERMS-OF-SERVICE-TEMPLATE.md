@@ -23,8 +23,9 @@ secure. You must be at least [18] years old.
 Paid plans are billed annually and renew automatically until canceled.
 Prices may change with prior notice. Applicable taxes depend on your jurisdiction.
 Payments are processed by Freemius, our reseller and Merchant of Record. Each plan
-covers a set number of sites. AI features use your own API key; your AI provider
-bills you separately.
+covers a set number of sites. Paid plans include a yearly number of images for the
+AI texts, shown at checkout; unused images do not carry over. If you use your own API key
+instead, your AI provider bills you separately.
 
 ## 5. Cancellations & Refunds
 You can cancel anytime from your dashboard. [Refund policy, e.g.: "We refund within

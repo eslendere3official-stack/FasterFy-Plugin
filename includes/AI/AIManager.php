@@ -26,7 +26,6 @@ final class AIManager implements Bootable {
 
 	private Settings $settings;
 	private Logger $logger;
-	private ?AIProvider $provider = null;
 
 	/**
 	 * Constructor.
@@ -52,28 +51,39 @@ final class AIManager implements Bootable {
 	 * @return AIProvider
 	 */
 	public function provider(): AIProvider {
-		if ( null === $this->provider ) {
-			// Todos los servicios usan el protocolo compatible con OpenAI y se
-			// diferencian por la dirección configurada.
-			$this->provider = new OpenAIProvider( $this->settings );
-			/**
-			 * Permite registrar un proveedor de IA personalizado.
-			 *
-			 * @param AIProvider $provider Proveedor por defecto.
-			 * @param Settings   $settings Ajustes.
-			 */
-			$this->provider = apply_filters( 'fasterfy_ai_provider', $this->provider, $this->settings );
-		}
-		return $this->provider;
+		// Todos los servicios usan el protocolo compatible con OpenAI y se
+		// diferencian por la dirección configurada.
+		/**
+		 * Permite registrar un proveedor de IA personalizado.
+		 *
+		 * @param AIProvider $provider Proveedor por defecto.
+		 * @param Settings   $settings Ajustes.
+		 */
+		return apply_filters( 'fasterfy_ai_provider', new OpenAIProvider( $this->settings ), $this->settings );
 	}
 
 	/**
-	 * Indica si la IA está habilitada y configurada.
+	 * Indica si la licencia incluye la IA, sin que el usuario ponga una clave.
+	 *
+	 * @return bool
+	 */
+	public static function is_included(): bool {
+		/**
+		 * Indica si hay un servicio de IA incluido en la licencia.
+		 *
+		 * @param bool $included Si está disponible.
+		 */
+		return (bool) apply_filters( 'fasterfy_ai_included', false );
+	}
+
+	/**
+	 * Indica si se pueden generar textos. La clave propia, si existe, manda sobre
+	 * la IA incluida.
 	 *
 	 * @return bool
 	 */
 	public function is_enabled(): bool {
-		return (bool) $this->settings->get( 'ai.enabled', false ) && $this->settings->has_api_key();
+		return $this->settings->has_api_key() ? (bool) $this->settings->get( 'ai.enabled', false ) : self::is_included();
 	}
 
 	/**
@@ -86,12 +96,76 @@ final class AIManager implements Bootable {
 	}
 
 	/**
+	 * Conecta un servicio de IA solo con su clave: el comienzo indica de quién es.
+	 * Si la clave no funciona, se conserva la configuración anterior.
+	 *
+	 * @param string $key Clave.
+	 * @return array{ok: bool, message: string}
+	 */
+	public function connect( string $key ): array {
+		$service = self::service_for_key( $key );
+		if ( null === $service ) {
+			return [ 'ok' => false, 'message' => __( 'That does not look like a Google or OpenAI key. Copy it again. To use another service, go to SEO & Texts in the full panel.', 'fasterfy' ) ];
+		}
+
+		$previous = get_option( Settings::OPTION_KEY );
+		$this->settings->update( [ 'ai' => $service + [ 'enabled' => true, 'api_key' => $key, 'generate_alt' => true, 'generate_title' => true, 'generate_description' => true ] ] );
+
+		$health = $this->health();
+		if ( ! $health['ok'] ) {
+			false === $previous ? delete_option( Settings::OPTION_KEY ) : update_option( Settings::OPTION_KEY, $previous );
+			$this->settings->refresh();
+		}
+		return $health;
+	}
+
+	/**
+	 * Dirección y modelo del servicio al que pertenece una clave.
+	 *
+	 * @param string $key Clave.
+	 * @return array{api_base: string, vision_model: string}|null
+	 */
+	private static function service_for_key( string $key ): ?array {
+		if ( preg_match( '/^(AIza|AQ\.)[\w.\-]{20,}$/', $key ) ) {
+			return [ 'api_base' => 'https://generativelanguage.googleapis.com/v1beta/openai', 'vision_model' => 'gemini-3.8-flash' ];
+		}
+		// "sk-or-" y "sk-ant-" son de otros servicios.
+		if ( preg_match( '/^sk-(?!or-|ant-)[\w\-]{20,}$/', $key ) ) {
+			return [ 'api_base' => 'https://api.openai.com/v1', 'vision_model' => Settings::DEFAULT_MODEL ];
+		}
+		return null;
+	}
+
+	/**
+	 * Indica qué textos escribiría la IA en un adjunto.
+	 *
+	 * @param int  $attachment_id ID.
+	 * @param bool $keep          Respetar los textos que ya tiene.
+	 * @return array{alt: bool, title: bool, excerpt: bool, content: bool}
+	 */
+	private function fields_to_write( int $attachment_id, bool $keep ): array {
+		$text = BackupManager::current_text( $attachment_id );
+		// WordPress pone el nombre del archivo como título: eso no es un texto del usuario.
+		$name         = preg_replace( '/-scaled$/', '', pathinfo( (string) get_attached_file( $attachment_id ), PATHINFO_FILENAME ) );
+		$untitled     = in_array( sanitize_title( $text['title'] ), [ '', sanitize_title( (string) $name ) ], true );
+		$free         = static fn( string $field ): bool => ! $keep || '' === trim( $text[ $field ] );
+
+		return [
+			'alt'     => (bool) $this->settings->get( 'ai.generate_alt', true ) && $free( 'alt' ),
+			'title'   => (bool) $this->settings->get( 'ai.generate_title', false ) && ( ! $keep || $untitled ),
+			'excerpt' => (bool) $this->settings->get( 'ai.generate_caption', false ) && $free( 'excerpt' ),
+			'content' => (bool) $this->settings->get( 'ai.generate_description', false ) && $free( 'content' ),
+		];
+	}
+
+	/**
 	 * Procesa un adjunto con IA: modera, analiza e inyecta metadatos SEO.
 	 *
-	 * @param int $attachment_id ID del adjunto.
+	 * @param int  $attachment_id ID del adjunto.
+	 * @param bool $keep          Rellena solo los textos que faltan, sin tocar los del usuario.
 	 * @return array{success: bool, blocked: bool, alt: string, message: string}
 	 */
-	public function process_attachment( int $attachment_id ): array {
+	public function process_attachment( int $attachment_id, bool $keep = false ): array {
 		$fail = [ 'success' => false, 'blocked' => false, 'retryable' => false, 'retry_after' => 0, 'alt' => '', 'message' => '' ];
 
 		if ( ! $this->is_enabled() ) {
@@ -105,6 +179,13 @@ final class AIManager implements Bootable {
 			update_post_meta( $attachment_id, '_fasterfy_ai_status', 'error' );
 			$fail['message'] = __( 'The image file was not found.', 'fasterfy' );
 			return $fail;
+		}
+
+		$write = $this->fields_to_write( $attachment_id, $keep );
+		/** This filter is documented in includes/Queue/QueueManager.php */
+		if ( $keep && ! array_filter( $write ) && ! apply_filters( 'fasterfy_texts_change_file', false ) ) {
+			update_post_meta( $attachment_id, '_fasterfy_ai_status', 'done' );
+			return [ 'success' => true, 'skipped' => true, 'message' => __( 'This image already had all its texts.', 'fasterfy' ) ] + $fail;
 		}
 
 		/**
@@ -137,7 +218,7 @@ final class AIManager implements Bootable {
 					sprintf(
 						/* translators: %s: message */
 						__( 'AI postponed (it will be retried): %s', 'fasterfy' ),
-						$result->message
+						$this->log_line( $result )
 					),
 					'ai',
 					$attachment_id
@@ -152,47 +233,41 @@ final class AIManager implements Bootable {
 				];
 			}
 
-			// Fallo permanente (config/modelo): consume intento y marca error.
+			$this->logger->error( $this->log_line( $result ), 'ai', $attachment_id );
+			$fail['message'] = $result->message;
+
+			// La imagen no tiene la culpa: sigue pendiente y no gasta intento.
+			if ( $result->affects_all ) {
+				return [ 'affects_all' => true ] + $fail;
+			}
 			$this->bump_ai_attempts( $attachment_id );
 			update_post_meta( $attachment_id, '_fasterfy_ai_status', 'error' );
-			$this->logger->error( $result->message, 'ai', $attachment_id );
-			$fail['message'] = $result->message;
 			return $fail;
 		}
 
 		// Inyección nativa de metadatos SEO.
 		$before       = BackupManager::current_text( $attachment_id );
 		$injected_alt = '';
-		if ( (bool) $this->settings->get( 'ai.generate_alt', true ) && '' !== $result->alt ) {
+		if ( $write['alt'] && '' !== $result->alt ) {
 			update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $result->alt ) );
 			$injected_alt = $result->alt;
 		}
 
-		if ( (bool) $this->settings->get( 'ai.generate_title', false ) && '' !== $result->title ) {
-			$title = (bool) $this->settings->get( 'ai.hyphenate_title', false )
+		$post = [];
+		if ( $write['title'] && '' !== $result->title ) {
+			$post['post_title'] = (bool) $this->settings->get( 'ai.hyphenate_title', false )
 				? $this->hyphenate( $result->title )
 				: $result->title;
-			wp_update_post(
-				[
-					'ID'           => $attachment_id,
-					'post_title'   => wp_slash( $title ),
-					'post_excerpt' => wp_slash( $result->alt ), // leyenda.
-				]
-			);
 		}
-
-		// Descripción del adjunto (post_content). Usa la descripción detallada,
-		// con respaldo al alt si el modelo no la devolvió.
-		if ( (bool) $this->settings->get( 'ai.generate_description', false ) ) {
-			$description = '' !== $result->description ? $result->description : $result->alt;
-			if ( '' !== $description ) {
-				wp_update_post(
-					[
-						'ID'           => $attachment_id,
-						'post_content' => wp_slash( $description ),
-					]
-				);
-			}
+		if ( $write['excerpt'] && '' !== $result->alt ) {
+			$post['post_excerpt'] = $result->alt;
+		}
+		// Usa la descripción detallada, con respaldo al alt si el modelo no la devolvió.
+		if ( $write['content'] && '' !== $result->description . $result->alt ) {
+			$post['post_content'] = '' !== $result->description ? $result->description : $result->alt;
+		}
+		if ( $post ) {
+			wp_update_post( wp_slash( [ 'ID' => $attachment_id ] + $post ) );
 		}
 
 		BackupManager::remember_text( $attachment_id, $before );
@@ -223,6 +298,16 @@ final class AIManager implements Bootable {
 			'alt'         => $injected_alt,
 			'message'     => __( 'AI texts applied.', 'fasterfy' ),
 		];
+	}
+
+	/**
+	 * Línea de registro de un fallo: el mensaje y lo que respondió el proveedor.
+	 *
+	 * @param VisionResult $result Resultado fallido.
+	 * @return string
+	 */
+	private function log_line( VisionResult $result ): string {
+		return trim( $result->message . ( '' !== $result->detail ? ' [' . $result->detail . ']' : '' ) );
 	}
 
 	/**

@@ -17,10 +17,11 @@ Freemius usa esa misma línea para generar su propia versión gratuita.
 | Optimizar y revertir toda la biblioteca, y optimizar al subir | ✓ | ✓ |
 | Textos con IA en las imágenes que se elijan | ✓ | ✓ |
 | Textos con IA en toda la biblioteca y al subir | | ✓ |
+| IA incluida, sin clave (5.000, 15.000 o 40.000 imágenes al año) | | ✓ |
 | Renombrar archivos para SEO | | ✓ |
 | Moderación de contenido, exclusiones y temperatura | | ✓ |
 
-Cada cliente usa su propia clave de IA. No hay créditos ni límites de imágenes:
+En la versión gratuita cada cliente usa su propia clave de IA, sin límites:
 WordPress.org no permite cuotas ni funciones bloqueadas en la versión gratuita.
 
 ## Conectar Freemius (una sola vez)
@@ -38,6 +39,11 @@ WordPress.org no permite cuotas ni funciones bloqueadas en la versión gratuita.
    | Agency | 25 sitios | $199 |
 
 3. En `readme.txt`, añade Freemius a «External services».
+
+## Encender la IA incluida (una sola vez)
+
+Sigue `service/README.md` y pon la dirección del servicio en `FASTERFY_SERVICE_URL`, en
+`fasterfy.php`. Mientras esté vacía, la Pro pide una clave de IA, igual que la gratuita.
 
 Mientras falten esos datos, la versión Pro funciona **sin pedir licencia**. Sirve para
 probar, no para publicar; `bin/build-zip.sh` lo avisa.

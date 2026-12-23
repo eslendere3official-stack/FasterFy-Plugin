@@ -174,7 +174,7 @@ final class MediaScanner {
 	public function ai_pending_ids( int $limit = 50, int $after = 0, int $max_attempts = 3 ): array {
 		global $wpdb;
 
-		$display_in   = $this->display_in_clause();
+		$readable_in  = $this->describable_in_clause();
 		$limit        = max( 1, $limit );
 		$max_attempts = max( 1, $max_attempts );
 
@@ -184,7 +184,7 @@ final class MediaScanner {
 			 LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_fasterfy_ai_status'
 			 LEFT JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = '_fasterfy_ai_attempts'
 			 WHERE p.post_type = 'attachment'
-			   AND p.post_mime_type IN ({$display_in})
+			   AND p.post_mime_type IN ({$readable_in})
 			   AND ( s.meta_value IS NULL OR s.meta_value NOT IN ( 'done', 'blocked' ) )
 			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )
 			   AND p.ID > %d {$this->pending_where()}
@@ -208,7 +208,7 @@ final class MediaScanner {
 	public function count_ai_pending( int $after = 0, int $max_attempts = 3 ): int {
 		global $wpdb;
 
-		$display_in   = $this->display_in_clause();
+		$readable_in  = $this->describable_in_clause();
 		$max_attempts = max( 1, $max_attempts );
 
 		$sql = $wpdb->prepare(
@@ -217,7 +217,7 @@ final class MediaScanner {
 			 LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_fasterfy_ai_status'
 			 LEFT JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = '_fasterfy_ai_attempts'
 			 WHERE p.post_type = 'attachment'
-			   AND p.post_mime_type IN ({$display_in})
+			   AND p.post_mime_type IN ({$readable_in})
 			   AND ( s.meta_value IS NULL OR s.meta_value NOT IN ( 'done', 'blocked' ) )
 			   AND ( a.meta_value IS NULL OR CAST( a.meta_value AS UNSIGNED ) < %d )
 			   AND p.ID > %d {$this->pending_where()}",
@@ -288,6 +288,7 @@ final class MediaScanner {
 
 		$display_in   = $this->display_in_clause();
 		$optim_in     = $this->optimizable_in_clause();
+		$readable_in  = $this->describable_in_clause();
 		$limit        = max( 1, $limit );
 		$max_attempts = max( 1, $max_attempts );
 
@@ -302,7 +303,7 @@ final class MediaScanner {
 			   AND (
 			     ( p.post_mime_type IN ({$optim_in}) AND ( st.meta_value IS NULL OR st.meta_value <> 'optimized' ) )
 			     OR
-			     ( ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
+			     ( p.post_mime_type IN ({$readable_in}) AND ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
 			       AND ( aia.meta_value IS NULL OR CAST( aia.meta_value AS UNSIGNED ) < %d ) )
 			   )
 			   AND p.ID > %d {$this->pending_where()}
@@ -328,6 +329,7 @@ final class MediaScanner {
 
 		$display_in   = $this->display_in_clause();
 		$optim_in     = $this->optimizable_in_clause();
+		$readable_in  = $this->describable_in_clause();
 		$max_attempts = max( 1, $max_attempts );
 
 		$sql = $wpdb->prepare(
@@ -341,7 +343,7 @@ final class MediaScanner {
 			   AND (
 			     ( p.post_mime_type IN ({$optim_in}) AND ( st.meta_value IS NULL OR st.meta_value <> 'optimized' ) )
 			     OR
-			     ( ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
+			     ( p.post_mime_type IN ({$readable_in}) AND ( ais.meta_value IS NULL OR ais.meta_value NOT IN ( 'done', 'blocked' ) )
 			       AND ( aia.meta_value IS NULL OR CAST( aia.meta_value AS UNSIGNED ) < %d ) )
 			   )
 			   AND p.ID > %d {$this->pending_where()}",
@@ -468,6 +470,13 @@ final class MediaScanner {
 		} elseif ( 'ai_pending' === $status ) {
 			// "Sin texto": la imagen NO tiene texto alternativo.
 			$where .= " AND ( alt.meta_value IS NULL OR TRIM( alt.meta_value ) = '' )";
+		} elseif ( 'described' === $status ) {
+			// Textos escritos por FasterFy.
+			$where .= " AND ai.meta_value = 'done'";
+		} elseif ( 'undescribed' === $status ) {
+			// Imágenes que la IA puede describir y aún no ha descrito.
+			$where .= " AND p.post_mime_type IN ({$this->describable_in_clause()})";
+			$where .= " AND ( ai.meta_value IS NULL OR ai.meta_value NOT IN ( 'done', 'blocked' ) )";
 		}
 
 		// Filtro por fecha de subida: aísla las imágenes recién añadidas para no
@@ -543,6 +552,15 @@ final class MediaScanner {
 	 */
 	private function display_in_clause(): string {
 		return $this->in_clause( array_merge( self::DISPLAY_MIMES, [ 'image/jpg' ] ) );
+	}
+
+	/**
+	 * Cláusula IN con los tipos que la IA puede describir: todos menos SVG.
+	 *
+	 * @return string
+	 */
+	private function describable_in_clause(): string {
+		return $this->in_clause( array_diff( array_merge( self::DISPLAY_MIMES, [ 'image/jpg' ] ), [ 'image/svg+xml' ] ) );
 	}
 
 	/**

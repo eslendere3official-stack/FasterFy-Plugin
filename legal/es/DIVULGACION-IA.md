@@ -13,6 +13,8 @@ no usa tus imágenes para entrenar modelos de IA.
   un prompt de texto al **proveedor de IA que configures** (el "Endpoint base" y el modelo
   en *IA & SEO*). Por defecto es un endpoint compatible con OpenAI; puedes apuntarlo a
   Google Gemini, OpenAI, OpenRouter, etc.
+- En los **planes de pago**, si no pones una clave propia, la imagen pasa por el servicio de
+  FasterFy, que la entrega a OpenAI o Google y no la guarda.
 - El proveedor devuelve texto descriptivo que FasterFy guarda en WordPress.
 
 ## Qué NO hacemos

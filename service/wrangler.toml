@@ -1,0 +1,17 @@
+name = "fasterfy-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fasterfy-ai"
+database_id = "" # Lo devuelve "wrangler d1 create fasterfy-ai".
+
+[vars]
+FREEMIUS_PRODUCT = ""
+OPENAI_MODEL = "gpt-6-luna"
+GOOGLE_MODEL = "gemini-3.5-flash-lite"
+# Imágenes con IA al año según los sitios que permite la licencia.
+IMAGES_PER_YEAR = '{"1":5000,"5":15000,"25":40000,"default":5000}'
+
+# Secretos ("wrangler secret put <NOMBRE>"): FREEMIUS_TOKEN, OPENAI_KEY y GOOGLE_KEY.
