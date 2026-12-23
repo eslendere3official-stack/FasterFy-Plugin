@@ -240,7 +240,7 @@
 		app.setAttribute( 'data-theme', State.theme );
 
 		if ( 'easy' === State.route ) {
-			app.innerHTML = '<div class="ff-easyshell">' +
+			app.innerHTML = '<div>' +
 				'<header class="ff-easybar">' +
 					'<div class="ff-brand">' + brandMark( 30 ) + '<span class="ff-brand__name">Faster<i>Fy</i></span></div>' +
 					'<div class="ff-row">' + themeButton() +
@@ -642,7 +642,7 @@
 		return '<ol class="ff-easy__key">' +
 				'<li><a class="ff-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">' + __( 'Get a free Google key', 'fasterfy' ) + ' ↗</a>' +
 					'<span class="ff-easy__hint">' + __( 'Sign in with your Gmail, create the key and copy it.', 'fasterfy' ) + '</span></li>' +
-				'<li><label for="ff-easy-key">' + __( 'Paste it here', 'fasterfy' ) + '</label>' +
+				'<li><label for="ff-easy-key">' + ( State.settings.ai.has_api_key ? __( 'Paste the new key (the current one stays saved until then)', 'fasterfy' ) : __( 'Paste it here', 'fasterfy' ) ) + '</label>' +
 					'<div class="ff-easy__paste"><input type="password" class="ff-input" id="ff-easy-key" autocomplete="off" spellcheck="false" placeholder="AIza…">' +
 					'<button class="ff-btn ff-btn--primary" data-action="easy-key">' + __( 'Start writing', 'fasterfy' ) + '</button></div></li>' +
 			'</ol>' +
@@ -697,7 +697,7 @@
 		var error = document.getElementById( 'ff-easy-keyerror' );
 		if ( ! input.value.trim() ) { input.focus(); return; }
 		btn.disabled = true;
-		btn.innerHTML = '<span class="ff-spinner"></span> ' + __( 'Checking…', 'fasterfy' );
+		btn.innerHTML = '<span class="ff-spinner"></span> ' + __( 'Checking, one moment…', 'fasterfy' );
 		error.textContent = '';
 		Api.post( '/ai/connect', { key: input.value.trim() } ).then( function ( res ) {
 			State.settings = res.settings;
@@ -2180,6 +2180,7 @@
 			State.notifOpen = false;
 			State.accountOpen = false;
 			renderShell();
+			window.scrollTo( 0, 0 );
 			return;
 		}
 

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.4.1
+* Corregido: si un modelo de Google no contesta a tiempo, FasterFy prueba otro, y guarda la clave aunque todos estén ocupados.
+* Corregido: dos barras de desplazamiento en sitios con un menú de administración largo. Ahora solo se desplaza la página.
+* Mejorado: los errores de conexión se explican con palabras sencillas.
+
 ## 1.4.0
 * Nuevo: modo fácil. La primera pantalla dice cuántas imágenes tienes y muestra dos pasos: optimizarlas y generar sus textos. El panel completo queda a un clic.
 * Nuevo (Pro): la IA puede ir incluida en la licencia, sin clave, con un cupo anual de imágenes. El servicio está en la carpeta `service/` y se enciende con `FASTERFY_SERVICE_URL`.

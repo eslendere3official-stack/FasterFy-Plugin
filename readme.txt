@@ -4,7 +4,7 @@ Tags: webp, avif, image optimization, alt text, performance
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,11 @@ If you enter the address of another provider, its own terms and privacy policy a
 * `fasterfy_booted` (action): runs when the plugin has loaded.
 
 == Changelog ==
+
+= 1.4.1 =
+* Fixed: when a Google model does not answer in time, FasterFy tries another one, and it keeps your key even if they are all busy.
+* Fixed: two scroll bars on sites with a long admin menu. Now only the page scrolls.
+* Improved: connection errors are explained in plain words.
 
 = 1.4.0 =
 * New: easy mode. The first screen shows how many images you have and two steps: optimize them and write their texts. The full panel is one click away.

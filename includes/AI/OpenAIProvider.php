@@ -75,11 +75,11 @@ class OpenAIProvider implements AIProvider {
 					],
 				],
 			],
-			20
+			30
 		);
 
 		if ( is_wp_error( $response ) ) {
-			return [ 'ok' => false, 'message' => $response->get_error_message() ];
+			return [ 'ok' => false, 'message' => self::unreachable( $response )->message, 'temporary' => true ];
 		}
 
 		$code = wp_remote_retrieve_response_code( $response );
@@ -87,7 +87,8 @@ class OpenAIProvider implements AIProvider {
 			return [ 'ok' => true, 'message' => __( 'Connected to the AI provider.', 'fasterfy' ) ];
 		}
 
-		return [ 'ok' => false, 'message' => $this->failure( $response )->message ];
+		$failure = $this->failure( $response );
+		return [ 'ok' => false, 'message' => $failure->message, 'temporary' => $failure->retryable ];
 	}
 
 	/**
@@ -158,8 +159,7 @@ class OpenAIProvider implements AIProvider {
 		$response = $this->chat( $body, 45 );
 
 		if ( is_wp_error( $response ) ) {
-			// Error de red/timeout: transitorio, conviene reintentar.
-			return VisionResult::fail( $response->get_error_message(), true, 10 );
+			return self::unreachable( $response );
 		}
 
 		$code = (int) wp_remote_retrieve_response_code( $response );
@@ -302,18 +302,27 @@ class OpenAIProvider implements AIProvider {
 	}
 
 	/**
-	 * Envía una petición de chat y, si el modelo está saturado, prueba los de respaldo.
+	 * Envía una petición de chat y, si el modelo está saturado o no contesta,
+	 * prueba los de respaldo sin pasarse del tiempo total.
 	 *
 	 * @param array<string, mixed> $body    Cuerpo de la petición.
-	 * @param int                  $timeout Segundos de espera.
+	 * @param int                  $timeout Segundos de espera en total.
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	protected function chat( array $body, int $timeout ) {
-		$chosen = (string) $body['model'];
-		$failed = null;
+		$chosen   = (string) $body['model'];
+		$models   = $this->models( $chosen );
+		$turn     = count( $models ) > 1 ? (int) ceil( $timeout * 0.4 ) : $timeout;
+		$deadline = microtime( true ) + $timeout;
+		$failed   = null;
 
-		foreach ( $this->models( $chosen ) as $model ) {
-			$response = $this->send( array_merge( $body, [ 'model' => $model ] ), $timeout );
+		foreach ( $models as $model ) {
+			$left = (int) floor( $deadline - microtime( true ) );
+			if ( null !== $failed && $left < 3 ) {
+				break;
+			}
+			$response = $this->send( array_merge( $body, [ 'model' => $model ] ), min( $turn, max( 3, $left ) ) );
+			$slow     = self::is_timeout( $response );
 			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
 			if ( $code >= 200 && $code < 300 ) {
 				return $response;
@@ -322,15 +331,43 @@ class OpenAIProvider implements AIProvider {
 			if ( null === $failed || $chosen === $model ) {
 				$failed = $response;
 			}
-			if ( 429 !== $code && $code < 500 ) {
-				if ( $chosen === $model ) {
-					break; // Clave, red o petición: otro modelo no lo arregla.
-				}
+			if ( $slow || 429 === $code || $code >= 500 ) {
+				// Esperar a un modelo que no contesta cuesta mucho más que un rechazo.
+				set_transient( $this->cache_key( 'busy', $model ), 1, $slow ? 10 * MINUTE_IN_SECONDS : MINUTE_IN_SECONDS );
 				continue;
 			}
-			set_transient( $this->cache_key( 'busy', $model ), 1, MINUTE_IN_SECONDS );
+			if ( $chosen === $model ) {
+				break; // Clave, conexión o petición: otro modelo no lo arregla.
+			}
 		}
 		return $failed;
+	}
+
+	/**
+	 * Indica si el servicio no contestó a tiempo.
+	 *
+	 * @param array<string, mixed>|\WP_Error $response Respuesta.
+	 * @return bool
+	 */
+	private static function is_timeout( $response ): bool {
+		return is_wp_error( $response ) && (bool) preg_match( '/cURL error 28|timed out/i', $response->get_error_message() );
+	}
+
+	/**
+	 * Explica un fallo de conexión. Siempre conviene reintentar.
+	 *
+	 * @param \WP_Error $error Error de WordPress.
+	 * @return VisionResult
+	 */
+	protected static function unreachable( \WP_Error $error ): VisionResult {
+		return VisionResult::fail(
+			self::is_timeout( $error )
+				? __( 'The AI service is taking too long to answer. Try again in a few minutes.', 'fasterfy' )
+				: __( 'Your site could not connect to the AI service. Check that your hosting allows outgoing connections and try again.', 'fasterfy' ),
+			true,
+			10,
+			$error->get_error_message()
+		);
 	}
 
 	/**

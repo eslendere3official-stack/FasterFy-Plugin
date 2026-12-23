@@ -36,6 +36,8 @@
 #wpbody-content { padding-bottom: 0 !important; }
 #wpfooter { display: none; }
 html.wp-toolbar { background: #141414; }
+html.wp-toolbar:has(.fasterfy-app[data-theme="light"]),
+html.wp-toolbar:has(.fasterfy-app[data-theme="light"]) body { background: #f2f3f2; }
 
 /* ============================================================
  * 02. Tokens del sistema de diseño
@@ -101,7 +103,9 @@ html.wp-toolbar { background: #141414; }
 	--ff-gap: 18px;
 
 	position: relative;
-	height: calc(100vh - 32px);
+	/* La página es lo único que se desplaza: con un alto fijo aparecía una segunda
+	 * barra si WordPress o sus avisos ocupaban más que la ventana. */
+	min-height: calc(100vh - 32px);
 	color: var(--ff-text);
 	background:
 		radial-gradient(1200px 600px at 80% -10%, rgba(51, 238, 51, 0.16), transparent 60%),
@@ -111,7 +115,6 @@ html.wp-toolbar { background: #141414; }
 	font-size: var(--ff-fs-body);
 	line-height: var(--ff-lh);
 	-webkit-font-smoothing: antialiased;
-	overflow: hidden;
 }
 
 .fasterfy-app[data-theme="light"] {
@@ -227,8 +230,6 @@ html.wp-toolbar { background: #141414; }
 	grid-template-areas:
 		"sidebar appbar"
 		"sidebar main";
-	height: 100%;
-	min-height: 0;
 }
 
 /* --- Sidebar --- */
@@ -242,6 +243,8 @@ html.wp-toolbar { background: #141414; }
 	border-right: 1px solid var(--ff-border);
 	background: linear-gradient(180deg, var(--ff-surface), transparent);
 	backdrop-filter: blur(8px);
+	position: sticky; top: 32px; align-self: start;
+	height: calc(100vh - 32px);
 	overflow-y: auto;
 }
 .ff-sidebar__head { min-width: 0; }
@@ -309,8 +312,7 @@ html.wp-toolbar { background: #141414; }
 	grid-area: main;
 	min-width: 0; /* Evita que una tabla ancha reviente el grid. */
 	padding: var(--ff-sp-6) var(--ff-sp-7) var(--ff-sp-8);
-	overflow-y: auto;
-	overflow-x: hidden;
+	overflow-x: clip;
 }
 
 /* Encabezado de página (título + acciones). */
@@ -1098,7 +1100,6 @@ html.wp-toolbar { background: #141414; }
 /* ============================================================
  * 19. Modo fácil
  * ============================================================ */
-.ff-easyshell { height: 100%; overflow-y: auto; }
 .ff-easybar { display: flex; align-items: center; justify-content: space-between; gap: var(--ff-sp-4); padding: var(--ff-sp-4) var(--ff-sp-6); }
 .ff-easy { max-width: 720px; margin: 0 auto; padding: var(--ff-sp-6) var(--ff-sp-5) var(--ff-sp-8); }
 .ff-easy__head { text-align: center; margin-bottom: var(--ff-sp-7); }
@@ -1157,9 +1158,7 @@ html.wp-toolbar { background: #141414; }
 /* --- Móvil / tablet: el shell pasa a una sola columna reordenando áreas --- */
 @media (max-width: 960px) {
 	.fasterfy-app {
-		height: auto;
 		min-height: calc(100vh - 46px);
-		overflow: visible;
 		--ff-card-pad: 18px;
 		--ff-gap: 14px;
 	}
@@ -1171,7 +1170,6 @@ html.wp-toolbar { background: #141414; }
 			"appbar"
 			"sidebar"
 			"main";
-		height: auto;
 	}
 
 	/* Appbar: marca a la izquierda, cuenta y acciones a la derecha. */
@@ -1182,6 +1180,7 @@ html.wp-toolbar { background: #141414; }
 	 * `overflow-x: auto` + `flex-wrap: nowrap` evita el salto de línea que
 	 * descuadraba el menú en pantallas pequeñas. */
 	.ff-sidebar {
+		position: static; height: auto; align-self: auto;
 		flex-direction: row; align-items: center; gap: var(--ff-sp-3);
 		padding: var(--ff-sp-2) var(--ff-sp-4);
 		border-right: 0; border-bottom: 1px solid var(--ff-border);

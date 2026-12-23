@@ -97,7 +97,8 @@ final class AIManager implements Bootable {
 
 	/**
 	 * Conecta un servicio de IA solo con su clave: el comienzo indica de quién es.
-	 * Si la clave no funciona, se conserva la configuración anterior.
+	 * Si la clave no sirve, se conserva la configuración anterior. Si el servicio
+	 * está saturado o no contesta, la clave se guarda: los textos se reintentan.
 	 *
 	 * @param string $key Clave.
 	 * @return array{ok: bool, message: string}
@@ -112,6 +113,9 @@ final class AIManager implements Bootable {
 		$this->settings->update( [ 'ai' => $service + [ 'enabled' => true, 'api_key' => $key, 'generate_alt' => true, 'generate_title' => true, 'generate_description' => true ] ] );
 
 		$health = $this->health();
+		if ( ! $health['ok'] && ! empty( $health['temporary'] ) ) {
+			return [ 'ok' => true, 'message' => $health['message'] ];
+		}
 		if ( ! $health['ok'] ) {
 			false === $previous ? delete_option( Settings::OPTION_KEY ) : update_option( Settings::OPTION_KEY, $previous );
 			$this->settings->refresh();

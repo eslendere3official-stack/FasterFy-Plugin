@@ -60,7 +60,7 @@ final class IncludedAI extends OpenAIProvider implements Bootable {
 	public function health(): array {
 		$response = $this->request( 'GET', '/v1/usage', '', 20 );
 		if ( is_wp_error( $response ) ) {
-			return [ 'ok' => false, 'message' => $response->get_error_message() ];
+			return [ 'ok' => false, 'message' => self::unreachable( $response )->message, 'temporary' => true ];
 		}
 		if ( 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			return [ 'ok' => false, 'message' => $this->failure( $response )->message ];

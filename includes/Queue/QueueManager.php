@@ -608,7 +608,7 @@ final class QueueManager implements Bootable {
 		}
 
 		$this->logger->warning(
-			__( 'Text generation paused: the AI provider keeps limiting requests (the quota may be used up).', 'fasterfy' ),
+			sprintf( /* translators: %s: reason */ __( 'Text generation paused after several attempts: %s', 'fasterfy' ), $this->last_error ),
 			'ai'
 		);
 		return $this->set_state(
@@ -617,7 +617,7 @@ final class QueueManager implements Bootable {
 				'status'      => 'paused',
 				'retry_after' => 0,
 				'rl_streak'   => 0,
-				'notice'      => __( 'The AI provider is limiting requests (the daily quota of the free plan may be used up). Text generation has been paused. You can resume later, raise the pause between batches or use a paid API.', 'fasterfy' ),
+				'notice'      => $this->last_error,
 			]
 		);
 	}

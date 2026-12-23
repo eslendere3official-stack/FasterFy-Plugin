@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-23T22:49:43+00:00\n"
-"Project-Id-Version: FasterFy — Pro Media Optimizer 1.4.0\n"
+"POT-Creation-Date: 2026-12-23T23:04:14+00:00\n"
+"Project-Id-Version: FasterFy — Pro Media Optimizer 1.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/fasterfy\n"
 "X-Domain: fasterfy\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -72,47 +72,47 @@ msgstr ""
 msgid "Optimize (FasterFy)"
 msgstr ""
 
-#: includes/AI/AIManager.php:108
+#: includes/AI/AIManager.php:109
 msgid "That does not look like a Google or OpenAI key. Copy it again. To use another service, go to SEO & Texts in the full panel."
 msgstr ""
 
-#: includes/AI/AIManager.php:172
+#: includes/AI/AIManager.php:176
 #: includes/Queue/QueueManager.php:502
 msgid "AI is not turned on."
 msgstr ""
 
-#: includes/AI/AIManager.php:180
+#: includes/AI/AIManager.php:184
 #: includes/Processors/ProcessorFactory.php:108
 msgid "The image file was not found."
 msgstr ""
 
-#: includes/AI/AIManager.php:188
+#: includes/AI/AIManager.php:192
 msgid "This image already had all its texts."
 msgstr ""
 
 #. translators: %s: message
-#: includes/AI/AIManager.php:220
+#: includes/AI/AIManager.php:224
 #, php-format
 msgid "AI postponed (it will be retried): %s"
 msgstr ""
 
 #. translators: %s: alt text
-#: includes/AI/AIManager.php:287
+#: includes/AI/AIManager.php:291
 #, php-format
 msgid "AI applied: alt=\"%s\"."
 msgstr ""
 
-#: includes/AI/AIManager.php:299
+#: includes/AI/AIManager.php:303
 msgid "AI texts applied."
 msgstr ""
 
 #. translators: %s: score
-#: includes/AI/AIManager.php:338
+#: includes/AI/AIManager.php:342
 #, php-format
 msgid "Image blocked by moderation (score %s). Generative AI was skipped."
 msgstr ""
 
-#: includes/AI/AIManager.php:350
+#: includes/AI/AIManager.php:354
 msgid "Sensitive content: the image was optimized, but generative AI was skipped."
 msgstr ""
 
@@ -124,19 +124,19 @@ msgstr ""
 msgid "Connected to the AI provider."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:98
+#: includes/AI/OpenAIProvider.php:99
 msgid "No API key has been set for the AI analysis."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:101
+#: includes/AI/OpenAIProvider.php:102
 msgid "The image cannot be read for analysis."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:106
+#: includes/AI/OpenAIProvider.php:107
 msgid "The AI cannot read SVG drawings. Write the text of this image by hand."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:117
+#: includes/AI/OpenAIProvider.php:118
 msgid "The image could not be prepared for analysis."
 msgstr ""
 
@@ -154,29 +154,37 @@ msgstr ""
 msgid "(empty)"
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:454
+#: includes/AI/OpenAIProvider.php:365
+msgid "The AI service is taking too long to answer. Try again in a few minutes."
+msgstr ""
+
+#: includes/AI/OpenAIProvider.php:366
+msgid "Your site could not connect to the AI service. Check that your hosting allows outgoing connections and try again."
+msgstr ""
+
+#: includes/AI/OpenAIProvider.php:491
 msgid "Your AI account has no credit. Add credit with your provider and try again."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:459
+#: includes/AI/OpenAIProvider.php:496
 msgid "You have reached the request limit of your AI service. Wait a minute and try again."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:462
+#: includes/AI/OpenAIProvider.php:499
 #: includes/Pro/IncludedAI.php:95
 msgid "The AI service is very busy right now. Try again in a few minutes."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:465
+#: includes/AI/OpenAIProvider.php:502
 msgid "The AI service did not accept your key. Copy it again and check that it is complete."
 msgstr ""
 
-#: includes/AI/OpenAIProvider.php:468
+#: includes/AI/OpenAIProvider.php:505
 msgid "The AI model is not available for your key. Choose another one in SEO & Texts."
 msgstr ""
 
 #. translators: %s: provider message
-#: includes/AI/OpenAIProvider.php:471
+#: includes/AI/OpenAIProvider.php:508
 #, php-format
 msgid "The AI service answered with an error: %s"
 msgstr ""
@@ -325,12 +333,10 @@ msgstr ""
 msgid "This action is no longer available."
 msgstr ""
 
+#. translators: %s: reason
 #: includes/Queue/QueueManager.php:611
-msgid "Text generation paused: the AI provider keeps limiting requests (the quota may be used up)."
-msgstr ""
-
-#: includes/Queue/QueueManager.php:620
-msgid "The AI provider is limiting requests (the daily quota of the free plan may be used up). Text generation has been paused. You can resume later, raise the pause between batches or use a paid API."
+#, php-format
+msgid "Text generation paused after several attempts: %s"
 msgstr ""
 
 #. translators: %s: error message
@@ -716,7 +722,7 @@ msgid "Making your images lighter…"
 msgstr ""
 
 #: admin/js/fasterfy-admin.js:561
-#: admin/js/fasterfy-admin.js:2346
+#: admin/js/fasterfy-admin.js:2347
 msgid "Images optimized"
 msgstr ""
 
@@ -774,7 +780,7 @@ msgid "The AI is looking at your images…"
 msgstr ""
 
 #: admin/js/fasterfy-admin.js:587
-#: admin/js/fasterfy-admin.js:2350
+#: admin/js/fasterfy-admin.js:2351
 msgid "Texts written"
 msgstr ""
 
@@ -854,6 +860,10 @@ msgid "Sign in with your Gmail, create the key and copy it."
 msgstr ""
 
 #: admin/js/fasterfy-admin.js:645
+msgid "Paste the new key (the current one stays saved until then)"
+msgstr ""
+
+#: admin/js/fasterfy-admin.js:645
 msgid "Paste it here"
 msgstr ""
 
@@ -879,7 +889,7 @@ msgid "Undo everything"
 msgstr ""
 
 #: admin/js/fasterfy-admin.js:700
-msgid "Checking…"
+msgid "Checking, one moment…"
 msgstr ""
 
 #: admin/js/fasterfy-admin.js:732
@@ -1702,8 +1712,8 @@ msgid "Writes alt text, titles and descriptions automatically from the image."
 msgstr ""
 
 #: admin/js/fasterfy-admin.js:1497
-#: admin/js/fasterfy-admin.js:2370
-#: admin/js/fasterfy-admin.js:2372
+#: admin/js/fasterfy-admin.js:2371
+#: admin/js/fasterfy-admin.js:2373
 msgid "Test connection"
 msgstr ""
 
@@ -2381,47 +2391,47 @@ msgid_plural "%d failed; you can try them again"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/js/fasterfy-admin.js:2246
+#: admin/js/fasterfy-admin.js:2247
 msgid "Restore the WHOLE library to the original images? This undoes the optimization of every image that has a backup."
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2252
+#: admin/js/fasterfy-admin.js:2253
 msgid "Queue paused."
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2255
+#: admin/js/fasterfy-admin.js:2256
 msgid "Queue resumed."
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2263
+#: admin/js/fasterfy-admin.js:2264
 msgid "Queue stopped."
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2285
+#: admin/js/fasterfy-admin.js:2286
 msgid "Image optimized"
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2288
+#: admin/js/fasterfy-admin.js:2289
 msgid "SEO text written"
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2291
+#: admin/js/fasterfy-admin.js:2292
 msgid "Original restored"
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2353
+#: admin/js/fasterfy-admin.js:2354
 msgid "Images restored"
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2362
+#: admin/js/fasterfy-admin.js:2363
 msgid "Logs cleared."
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2368
+#: admin/js/fasterfy-admin.js:2369
 msgid "Testing…"
 msgstr ""
 
-#: admin/js/fasterfy-admin.js:2410
+#: admin/js/fasterfy-admin.js:2411
 msgid "The AI service is busy. Trying again…"
 msgstr ""
 

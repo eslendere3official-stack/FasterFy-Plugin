@@ -144,4 +144,40 @@ final class ProviderTest extends TestCase {
 		$this->assertFalse( $this->ff->ai()->connect( 'sk-or-v1-' . str_repeat( 'x', 40 ) )['ok'] );
 		$this->assertCount( $sent, $this->sent );
 	}
+
+	/** Hace que los modelos dados no contesten a tiempo. */
+	private function silent( string ...$models ): void {
+		add_filter(
+			'pre_http_request',
+			static fn( $pre, $args ) => in_array( json_decode( $args['body'], true )['model'], $models, true )
+				? new \WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out after 20001 milliseconds with 0 bytes received' )
+				: $pre,
+			30,
+			2
+		);
+	}
+
+	public function test_model_that_does_not_answer_is_covered_by_another_one(): void {
+		$this->provider( 'gemini-3.8-flash', static fn(): array => self::described_json(), 'https://generativelanguage.googleapis.com/v1beta/openai' );
+		$this->silent( 'gemini-3.8-flash' );
+		$this->assertSame( 'Un gato', $this->analyze()->alt );
+
+		// La siguiente imagen no vuelve a esperar por él.
+		$this->sent = [];
+		$this->analyze();
+		$this->assertSame( [ 'gemini-3.6-flash' ], array_column( $this->sent, 'model' ) );
+	}
+
+	public function test_key_is_kept_when_no_model_answers(): void {
+		$this->provider( 'gemini-3.8-flash', static fn(): array => self::described_json(), 'https://generativelanguage.googleapis.com/v1beta/openai' );
+		$this->silent( 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite' );
+		$key = 'AQ.' . str_repeat( 'x', 50 );
+		$this->assertTrue( $this->ff->ai()->connect( $key )['ok'] );
+		$this->assertSame( $key, $this->ff->settings()->get_api_key() );
+
+		$result = $this->analyze();
+		$this->assertTrue( $result->retryable );
+		$this->assertStringContainsString( 'too long to answer', $result->message );
+		$this->assertStringContainsString( 'cURL error 28', $result->detail );
+	}
 }

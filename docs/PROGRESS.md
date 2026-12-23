@@ -1,7 +1,7 @@
 # FasterFy — Reporte de avance (resumen ejecutivo)
 
 > Página única de seguimiento del proyecto. Se actualiza en cada hito.
-> Última actualización: v1.4.0.
+> Última actualización: v1.4.1.
 
 ## Dónde se registra todo (control del proyecto)
 - **`docs/PROGRESS.md`** (este archivo) — reporte general.
@@ -50,6 +50,7 @@
 | 1.3.0 | 2026-12-22 | Versión gratuita y versión Pro desde el mismo código (ver `docs/PUBLICAR.md`), interfaz Simple/Avanzada, sin créditos de IA y conexión con Freemius a falta de los datos del producto |
 | 1.3.1 | 2026-12-22 | Modelos de IA vigentes (gpt-6-luna, gemini-3.8-flash), peticiones que se adaptan a cada modelo y prueba de conexión con el modelo elegido |
 | 1.4.0 | 2026-12-23 | Modo fácil como primera pantalla, IA incluida en la Pro (servicio en `service/`), conexión con solo pegar la clave y textos que aguantan la saturación del proveedor |
+| 1.4.1 | 2026-12-23 | Modelos que no contestan a tiempo cubiertos por otros, clave que se conserva y una sola barra de desplazamiento |
 
 ## Estado funcional (qué funciona)
 - ✅ Conversión JPG → WebP/AVIF y compresión PNG **real** (PNG_ALL_FILTERS; probado en producción).
