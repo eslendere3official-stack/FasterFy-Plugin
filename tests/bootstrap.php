@@ -16,8 +16,17 @@ tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $root ): void {
 		require $root . '/fasterfy.php';
+		// Licencia activa mientras arranca el plugin, para que cargue el código Pro.
+		\FasterFy\License::connect(
+			new class() {
+				public function can_use_premium_code(): bool {
+					return true;
+				}
+			}
+		);
 	}
 );
+tests_add_filter( 'init', static fn() => \FasterFy\License::connect( null ), 1 );
 tests_add_filter( 'init', [ \FasterFy\Activator::class, 'activate' ] );
 
 require $tests_dir . '/includes/bootstrap.php';

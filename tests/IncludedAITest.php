@@ -14,16 +14,22 @@ final class IncludedAITest extends TestCase {
 	/** @var array<int, array<string, mixed>> */
 	private array $sent = [];
 
+	/** Licencia simulada. */
+	private object $licence;
+
 	public function set_up() {
 		parent::set_up();
 		delete_transient( 'fasterfy_ai_usage' );
-		License::connect(
-			new class() {
-				public function get_site(): object {
-					return (object) [ 'id' => '5', 'secret_key' => 'sk_sitio' ];
-				}
+		$this->licence = new class() {
+			public bool $active = true;
+			public function can_use_premium_code(): bool {
+				return $this->active;
 			}
-		);
+			public function get_site(): object {
+				return (object) [ 'id' => '5', 'secret_key' => 'sk_sitio' ];
+			}
+		};
+		License::connect( $this->licence );
 	}
 
 	public function tear_down() {
@@ -79,7 +85,12 @@ final class IncludedAITest extends TestCase {
 	}
 
 	public function test_needs_a_licence(): void {
+		$this->assertTrue( License::is_pro() );
+		$this->licence->active = false;
+		$this->assertFalse( License::is_pro() );
+		$this->assertFalse( $this->ff->ai()->is_enabled() );
 		License::connect( null );
+		$this->assertFalse( License::is_pro() );
 		$this->assertFalse( $this->ff->ai()->is_enabled() );
 	}
 }

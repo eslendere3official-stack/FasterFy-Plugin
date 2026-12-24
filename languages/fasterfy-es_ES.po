@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Español\n"
 "Last-Translator: FasterFy\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-23T23:31:21+00:00\n"
+"PO-Revision-Date: 2026-12-24T06:19:02+00:00\n"
 "POT-Creation-Date: 2026-12-22T14:18:10+00:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: FasterFy — Pro Media Optimizer 1.2.0\n"
@@ -188,6 +188,14 @@ msgstr "El modelo de IA no está disponible para tu clave. Elige otro en SEO & T
 #, php-format
 msgid "The AI service answered with an error: %s"
 msgstr "El servicio de IA respondió con un error: %s"
+
+#: includes/freemius.php:54
+msgid "Do you want notices about FasterFy?"
+msgstr "¿Quieres recibir avisos de FasterFy?"
+
+#: includes/freemius.php:55
+msgid "You will get security and update notices by email, with a few tips and offers. To send them, FasterFy shares your email and basic details of your site with Freemius, our licensing service. If you skip this, everything works the same."
+msgstr "Te llegarán por correo los avisos de seguridad y de actualizaciones, con algunos consejos y ofertas. Para enviarlos, FasterFy comparte tu correo y datos básicos de tu sitio con Freemius, nuestro servicio de licencias. Si lo omites, todo funciona igual."
 
 #: includes/Media/BackupManager.php:88
 msgid "No backup was made: the file does not exist."

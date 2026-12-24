@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! function_exists( 'fasterfy_fs' ) ) {
 	/**
-	 * Instancia de Freemius, o null si el producto aún no está configurado.
+	 * Instancia de Freemius, o null si falta el SDK (lo añade bin/build-zip.sh).
 	 *
 	 * @return \Freemius|null
 	 */
@@ -23,7 +23,7 @@ if ( ! function_exists( 'fasterfy_fs' ) ) {
 		}
 
 		$sdk = FASTERFY_PATH . 'vendor/freemius/wordpress-sdk/start.php';
-		if ( '' === FASTERFY_FREEMIUS_ID || '' === FASTERFY_FREEMIUS_PUBLIC_KEY || ! is_readable( $sdk ) ) {
+		if ( ! is_readable( $sdk ) ) {
 			return null;
 		}
 		require_once $sdk;
@@ -47,6 +47,27 @@ if ( ! function_exists( 'fasterfy_fs' ) ) {
 					'support' => false,
 				),
 			)
+		);
+
+		// Pantalla de bienvenida: el icono de FasterFy y un mensaje corto.
+		$fasterfy_fs->add_filter( 'plugin_icon', static fn() => FASTERFY_PATH . 'admin/images/icon.svg' );
+		$title   = static fn() => '<h2 style="text-align:center">' . esc_html__( 'Do you want notices about FasterFy?', 'fasterfy' ) . '</h2>';
+		$message = static fn() => esc_html__( 'You will get security and update notices by email, with a few tips and offers. To send them, FasterFy shares your email and basic details of your site with Freemius, our licensing service. If you skip this, everything works the same.', 'fasterfy' );
+		$fasterfy_fs->add_filter( 'connect-header', $title );
+		$fasterfy_fs->add_filter( 'connect-header_on-update', $title );
+		$fasterfy_fs->add_filter( 'connect_message', $message );
+		$fasterfy_fs->add_filter( 'connect_message_on_update', $message );
+
+		// El SDK solo trae español de España: sirve para las demás variantes (es_CO, es_MX…).
+		add_filter(
+			'load_textdomain_mofile',
+			static function ( $file, $domain ) {
+				return 'freemius' === $domain && is_string( $file ) && ! is_readable( $file )
+					? preg_replace( '/-es_\w+\.mo$/', '-es_ES.mo', $file )
+					: $file;
+			},
+			10,
+			2
 		);
 
 		do_action( 'fasterfy_fs_loaded' );
