@@ -54,10 +54,6 @@ final class License {
 		if ( ! self::has_pro_code() ) {
 			return false;
 		}
-		// Sin producto de Freemius (desarrollo y pruebas) no hay licencia que comprobar.
-		if ( '' === FASTERFY_FREEMIUS_ID ) {
-			return true;
-		}
 		return null !== self::$freemius && self::$freemius->can_use_premium_code();
 	}
 

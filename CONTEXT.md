@@ -116,7 +116,8 @@ Eslogan de marca: **"Pro Media Optimizer"**.
 - [x] Plataforma de cobro: **Freemius**.
 - [x] Separar la versión gratuita y la Pro (v1.3.0).
 - [x] Precios: Pro $49 (1 sitio) y $99 (5 sitios), Agency $199 (25 sitios), al año.
-- [ ] Conectar Freemius: faltan el ID del producto y la clave pública (`docs/PUBLICAR.md`).
+- [x] Conectar Freemius (v1.5.0).
+- [ ] Crear los planes en Freemius y probar una compra (`docs/PUBLICAR.md`).
 - [ ] Publicar la versión gratuita en WordPress.org; vender Pro.
 - [ ] Publicar Términos/Privacidad (revisados por abogado) + DPAs + cookies.
 

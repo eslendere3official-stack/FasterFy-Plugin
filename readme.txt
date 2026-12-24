@@ -4,7 +4,7 @@ Tags: webp, avif, image optimization, alt text, performance
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.4.2
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,7 +80,9 @@ Set the target format to **Automatic** and FasterFy will use the best format you
 
 == External services ==
 
-FasterFy does not contact any external service unless you turn on text generation and enter an API key.
+= AI that writes the texts =
+
+FasterFy does not contact any AI service unless you turn on text generation and enter an API key.
 
 When you do, FasterFy sends to the AI service address you set up in the **SEO & Texts** tab:
 
@@ -97,6 +99,12 @@ The easy mode recognizes who your key belongs to and sets the address:
 
 If you enter the address of another provider, its own terms and privacy policy apply.
 
+= Freemius: notices, licenses and payments =
+
+The first time you open FasterFy, it asks if you want security and update notices by email. Only if you accept, it sends to [Freemius](https://freemius.com) your name and email, the address, name and language of your site, your WordPress, PHP and FasterFy versions, and, unless you uncheck it, the list of your plugins and themes. If you skip it, everything works the same.
+
+Freemius also handles the purchase if you decide to buy FasterFy Pro, and checks its license. [Terms](https://freemius.com/terms/), [privacy policy](https://freemius.com/privacy/).
+
 == Developer Hooks ==
 
 * `fasterfy_ai_provider` (filter): register your own AI provider.
@@ -109,6 +117,10 @@ If you enter the address of another provider, its own terms and privacy policy a
 * `fasterfy_booted` (action): runs when the plugin has loaded.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: FasterFy Pro is activated with a license, and it gets its updates from the WordPress dashboard. Free features do not need one.
+* New: you can choose to get security and update notices by email. It is optional.
 
 = 1.4.2 =
 * New: when the easy mode steps are done, a button in the center takes you to the full panel.

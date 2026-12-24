@@ -10,18 +10,12 @@ sdk=build/freemius-$sdk_version
 rm -rf dist && mkdir -p dist/fasterfy-premium
 cp -r admin includes languages fasterfy.php readme.txt CHANGELOG.md dist/fasterfy-premium/
 
-# El SDK de Freemius solo hace falta cuando el producto está configurado.
-if grep -q "FASTERFY_FREEMIUS_ID', ''" fasterfy.php; then
-	echo "AVISO: falta el producto de Freemius en fasterfy.php. La versión Pro no pedirá licencia: no la publiques."
-else
-	if [ ! -f "$sdk/start.php" ]; then
-		rm -rf "$sdk"
-		git -c advice.detachedHead=false clone -q --depth 1 --branch "$sdk_version" https://github.com/Freemius/wordpress-sdk "$sdk"
-	fi
-	mkdir -p dist/fasterfy-premium/vendor/freemius
-	cp -r "$sdk" dist/fasterfy-premium/vendor/freemius/wordpress-sdk
-	rm -rf dist/fasterfy-premium/vendor/freemius/wordpress-sdk/{.git,.github}
+# SDK de Freemius: licencias, pagos y actualizaciones. «git archive» deja fuera sus archivos de desarrollo.
+if [ ! -d "$sdk" ]; then
+	git -c advice.detachedHead=false clone -q --depth 1 --branch "$sdk_version" https://github.com/Freemius/wordpress-sdk "$sdk"
 fi
+mkdir -p dist/fasterfy-premium/vendor/freemius/wordpress-sdk
+git -C "$sdk" archive HEAD | tar x -C dist/fasterfy-premium/vendor/freemius/wordpress-sdk
 find dist -name '.*' -type f -delete
 
 # Versión gratuita: todo menos lo que marca @fs_premium_only en fasterfy.php.

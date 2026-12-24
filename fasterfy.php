@@ -3,7 +3,7 @@
  * Plugin Name:       FasterFy — Pro Media Optimizer
  * Plugin URI:        https://fasterfy.app
  * Description:       Converts your images to WebP/AVIF, compresses PNG, sanitizes SVG and writes alt text with AI. Works in bulk, in the background, and every original can be restored.
- * Version:           1.4.2
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            FasterFy
@@ -51,7 +51,7 @@ if ( defined( 'FASTERFY_VERSION' ) ) {
 | Constantes del plugin
 |--------------------------------------------------------------------------
 */
-define( 'FASTERFY_VERSION', '1.4.2' );
+define( 'FASTERFY_VERSION', '1.5.0' );
 define( 'FASTERFY_FILE', __FILE__ );
 define( 'FASTERFY_BASENAME', plugin_basename( __FILE__ ) );
 define( 'FASTERFY_PATH', plugin_dir_path( __FILE__ ) );
@@ -60,8 +60,8 @@ define( 'FASTERFY_INCLUDES', FASTERFY_PATH . 'includes/' );
 define( 'FASTERFY_MIN_PHP', '8.0' );
 
 // Producto de Freemius: ID y clave pública (pk_…). La clave secreta nunca va aquí.
-define( 'FASTERFY_FREEMIUS_ID', '' );
-define( 'FASTERFY_FREEMIUS_PUBLIC_KEY', '' );
+define( 'FASTERFY_FREEMIUS_ID', '50553' );
+define( 'FASTERFY_FREEMIUS_PUBLIC_KEY', 'pk_f48ab78a85555824e0a37f8a642f8' );
 // Dirección del servicio de IA incluida en la versión Pro (carpeta service/). Vacía: cada cliente usa su clave.
 if ( ! defined( 'FASTERFY_SERVICE_URL' ) ) {
 	define( 'FASTERFY_SERVICE_URL', '' );

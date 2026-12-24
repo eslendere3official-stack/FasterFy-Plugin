@@ -26,8 +26,8 @@ WordPress.org no permite cuotas ni funciones bloqueadas en la versión gratuita.
 
 ## Conectar Freemius (una sola vez)
 
-1. En `fasterfy.php`, rellena `FASTERFY_FREEMIUS_ID` y `FASTERFY_FREEMIUS_PUBLIC_KEY`
-   (`pk_…`). La clave secreta (`sk_…`) nunca va en el código.
+1. Hecho en la 1.5.0: el ID y la clave pública están en `fasterfy.php`. La clave secreta
+   (`sk_…`) nunca va en el código.
 2. En Freemius, el producto usa los identificadores `fasterfy` (gratuita) y
    `fasterfy-premium` (Pro), y estos planes con pago anual en dólares:
 
@@ -38,15 +38,15 @@ WordPress.org no permite cuotas ni funciones bloqueadas en la versión gratuita.
    | Pro | 5 sitios | $99 |
    | Agency | 25 sitios | $199 |
 
-3. En `readme.txt`, añade Freemius a «External services».
+3. Prueba una compra en modo de prueba antes de vender.
+
+El SDK de Freemius no está en el repositorio: lo añade `bin/build-zip.sh`. Sin él, la
+carpeta del repositorio funciona como la versión gratuita.
 
 ## Encender la IA incluida (una sola vez)
 
 Sigue `service/README.md` y pon la dirección del servicio en `FASTERFY_SERVICE_URL`, en
 `fasterfy.php`. Mientras esté vacía, la Pro pide una clave de IA, igual que la gratuita.
-
-Mientras falten esos datos, la versión Pro funciona **sin pedir licencia**. Sirve para
-probar, no para publicar; `bin/build-zip.sh` lo avisa.
 
 ## Cada versión
 

@@ -1,7 +1,7 @@
 # FasterFy — Reporte de avance (resumen ejecutivo)
 
 > Página única de seguimiento del proyecto. Se actualiza en cada hito.
-> Última actualización: v1.4.2.
+> Última actualización: v1.5.0.
 
 ## Dónde se registra todo (control del proyecto)
 - **`docs/PROGRESS.md`** (este archivo) — reporte general.
@@ -52,6 +52,7 @@
 | 1.4.0 | 2026-12-23 | Modo fácil como primera pantalla, IA incluida en la Pro (servicio en `service/`), conexión con solo pegar la clave y textos que aguantan la saturación del proveedor |
 | 1.4.1 | 2026-12-23 | Modelos que no contestan a tiempo cubiertos por otros, clave que se conserva y una sola barra de desplazamiento |
 | 1.4.2 | 2026-12-23 | Botón al panel completo al terminar los pasos del modo fácil. Primera prueba en un sitio real con Google: textos generados |
+| 1.5.0 | 2026-12-24 | Producto de Freemius conectado: la Pro pide licencia. Falta crear los planes y probar una compra |
 
 ## Estado funcional (qué funciona)
 - ✅ Conversión JPG → WebP/AVIF y compresión PNG **real** (PNG_ALL_FILTERS; probado en producción).
@@ -105,7 +106,8 @@
 - [x] Separar la versión gratuita de la Pro (v1.3.0).
 - [x] Modo fácil como primera pantalla e IA incluida en la Pro (v1.4.0).
 - [ ] Poner en marcha el servicio de la IA incluida (`service/README.md`).
-- [ ] Rellenar los datos del producto de Freemius y probar una compra (`docs/PUBLICAR.md`).
+- [x] Conectar el producto de Freemius (v1.5.0).
+- [ ] Crear los planes en Freemius y probar una compra (`docs/PUBLICAR.md`).
 - [ ] Publicar la versión gratuita en WordPress.org; vender la Pro.
 - [ ] Publicar Términos/Privacidad (revisados por abogado) + DPAs + cookies.
 
@@ -115,4 +117,4 @@ desde la v1.2.0.
 Detalle completo y política de reporte en **`SECURITY.md`**.
 
 ## Próximo paso sugerido
-Conectar el producto de Freemius, encender el servicio de IA y probar una compra completa.
+Crear los planes en Freemius, encender el servicio de IA y probar una compra completa.

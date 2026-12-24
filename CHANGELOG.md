@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.5.0
+* Nuevo: conexión con Freemius. La Pro pide una clave de licencia y recibe sus actualizaciones desde WordPress; las funciones gratuitas no la necesitan.
+* Nuevo: al abrir FasterFy por primera vez se puede aceptar u omitir el envío de avisos por correo.
+
 ## 1.4.2
 * Nuevo: al terminar los pasos del modo fácil, un botón al centro lleva al panel completo.
 * Corregido: los textos largos asomaban cortados en «Últimos textos».
