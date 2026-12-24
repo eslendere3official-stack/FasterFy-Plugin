@@ -24,7 +24,10 @@ el Servicio. (En LATAM aplican además leyes locales como la LGPD en Brasil.)
 
 ## 5. Subprocesadores (con quién compartimos)
 Usamos proveedores que tratan datos por nosotros. No vendemos tus datos.
-- Proveedor de IA: [ej. Google Gemini API / OpenAI] — análisis de imágenes y generación de texto.
+- OpenAI y Google (Gemini API) — análisis de imágenes y generación de texto en los planes de pago.
+- Cloudflare — ejecuta el servicio que comprueba la licencia y pasa cada imagen al proveedor
+  de IA. Guarda el número de licencia, su vencimiento y cuántas imágenes se han usado, no las
+  imágenes ni los textos.
 - Hosting: [proveedor].
 - Pagos: Freemius.
 - Email: [proveedor].

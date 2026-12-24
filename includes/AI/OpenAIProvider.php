@@ -2,8 +2,8 @@
 /**
  * Proveedor de IA compatible con la API de OpenAI (Chat Completions con
  * visión). Las credenciales viven en el servidor y se transmiten por
- * cabecera Bearer. Soporta endpoints autoalojados o de FasterFy Cloud
- * cambiando la URL base.
+ * cabecera Bearer. Sirve para cualquier servicio con ese protocolo: basta
+ * cambiar la URL base.
  *
  * @package FasterFy
  */
@@ -21,14 +21,19 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Cliente multimodal OpenAI-compatible.
  */
-final class OpenAIProvider implements AIProvider {
+class OpenAIProvider implements AIProvider {
+
+	/**
+	 * Modelos de Google que cubren al elegido cuando está saturado.
+	 */
+	private const GOOGLE_FALLBACKS = [ 'gemini-3.6-flash', 'gemini-3.5-flash-lite' ];
 
 	/**
 	 * Ajustes.
 	 *
 	 * @var Settings
 	 */
-	private Settings $settings;
+	protected Settings $settings;
 
 	/**
 	 * Constructor.
@@ -70,11 +75,11 @@ final class OpenAIProvider implements AIProvider {
 					],
 				],
 			],
-			20
+			30
 		);
 
 		if ( is_wp_error( $response ) ) {
-			return [ 'ok' => false, 'message' => $response->get_error_message() ];
+			return [ 'ok' => false, 'message' => self::unreachable( $response )->message, 'temporary' => true ];
 		}
 
 		$code = wp_remote_retrieve_response_code( $response );
@@ -82,23 +87,24 @@ final class OpenAIProvider implements AIProvider {
 			return [ 'ok' => true, 'message' => __( 'Connected to the AI provider.', 'fasterfy' ) ];
 		}
 
-		$message = sprintf(
-			/* translators: %d: HTTP status code */
-			__( 'The provider answered with HTTP code %d.', 'fasterfy' ),
-			$code
-		);
-		return [ 'ok' => false, 'message' => trim( $message . ' ' . self::error_message( $response ) ) ];
+		$failure = $this->failure( $response );
+		return [ 'ok' => false, 'message' => $failure->message, 'temporary' => $failure->retryable ];
 	}
 
 	/**
 	 * {@inheritDoc}
 	 */
 	public function analyze( string $image_path, array $context = [] ): VisionResult {
-		if ( ! $this->settings->has_api_key() ) {
-			return VisionResult::fail( __( 'No API key has been set for the AI analysis.', 'fasterfy' ) );
+		if ( ! $this->is_ready() ) {
+			return VisionResult::stop( __( 'No API key has been set for the AI analysis.', 'fasterfy' ) );
 		}
 		if ( ! is_readable( $image_path ) ) {
 			return VisionResult::fail( __( 'The image cannot be read for analysis.', 'fasterfy' ) );
+		}
+
+		// Los modelos de visión no leen SVG.
+		if ( 'svg' === strtolower( pathinfo( $image_path, PATHINFO_EXTENSION ) ) ) {
+			return VisionResult::fail( __( 'The AI cannot read SVG drawings. Write the text of this image by hand.', 'fasterfy' ) );
 		}
 
 		// Los modelos de visión no soportan AVIF (y limitan el tamaño): preparamos
@@ -153,41 +159,15 @@ final class OpenAIProvider implements AIProvider {
 		$response = $this->chat( $body, 45 );
 
 		if ( is_wp_error( $response ) ) {
-			// Error de red/timeout: transitorio, conviene reintentar.
-			return VisionResult::fail( $response->get_error_message(), true, 10 );
+			return self::unreachable( $response );
 		}
 
-		$code = wp_remote_retrieve_response_code( $response );
-		$raw  = json_decode( wp_remote_retrieve_body( $response ), true );
-
+		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {
-			$msg = self::error_message( $response ) ?: sprintf( 'HTTP %d', $code );
-
-			// 429 (rate limit) y 5xx (fallo del proveedor) son transitorios:
-			// NO deben contar como error permanente ni agotar reintentos.
-			if ( 429 === $code ) {
-				$retry_after = (int) wp_remote_retrieve_header( $response, 'retry-after' );
-				if ( $retry_after <= 0 ) {
-					$retry_after = 30; // Espera prudente por defecto ante rate limit.
-				}
-				return VisionResult::fail(
-					sprintf(
-						/* translators: %s: provider message */
-						__( 'Provider request limit reached (429). Retrying automatically. %s', 'fasterfy' ),
-						(string) $msg
-					),
-					true,
-					$retry_after
-				);
-			}
-			if ( $code >= 500 ) {
-				return VisionResult::fail( (string) $msg, true, 10 );
-			}
-
-			// Otros 4xx (400/401/403/404): error permanente de configuración.
-			return VisionResult::fail( (string) $msg, false, 0 );
+			return $this->failure( $response );
 		}
 
+		$raw           = json_decode( wp_remote_retrieve_body( $response ), true );
 		$content       = $raw['choices'][0]['message']['content'] ?? '';
 		$finish_reason = $raw['choices'][0]['finish_reason'] ?? '';
 		$parsed        = $this->parse_content( (string) $content );
@@ -216,7 +196,7 @@ final class OpenAIProvider implements AIProvider {
 				'title'       => $parsed['title'],
 				'description' => $parsed['description'],
 				'keywords'    => $parsed['keywords'],
-				'raw'         => [ 'model' => $model, 'usage' => $raw['usage'] ?? null ],
+				'raw'         => [ 'model' => $raw['model'] ?? $model, 'usage' => $raw['usage'] ?? null ],
 			]
 		);
 	}
@@ -261,7 +241,8 @@ final class OpenAIProvider implements AIProvider {
 			$hint = ' Site context (use it only if it is consistent with the image): '
 				. implode( ', ', array_map( 'sanitize_text_field', $context['taxonomies'] ) ) . '.';
 		}
-		return 'Analyze this image and generate the requested JSON.' . $hint;
+		return 'Analyze this image and generate the requested JSON. '
+			. 'Transparent areas are shown as plain gray: do not mention that background.' . $hint;
 	}
 
 	/* ----------------------------------------------------------------
@@ -278,6 +259,118 @@ final class OpenAIProvider implements AIProvider {
 	}
 
 	/**
+	 * Indica si hay credenciales para enviar imágenes.
+	 *
+	 * @return bool
+	 */
+	protected function is_ready(): bool {
+		return $this->settings->has_api_key();
+	}
+
+	/**
+	 * Modelos que se prueban, en orden. Si el elegido está saturado o agotó su
+	 * cuota, los de respaldo usan la misma clave y tienen su propia cuota.
+	 *
+	 * @param string $model Modelo elegido.
+	 * @return string[]
+	 */
+	private function models( string $model ): array {
+		$google = false !== stripos( (string) $this->settings->get( 'ai.api_base', '' ), 'generativelanguage.googleapis.com' );
+		/**
+		 * Modelos de respaldo para cuando el elegido está saturado.
+		 *
+		 * @param string[] $fallbacks Modelos de respaldo.
+		 * @param string   $model     Modelo elegido.
+		 */
+		$fallbacks = (array) apply_filters( 'fasterfy_ai_fallback_models', $google ? self::GOOGLE_FALLBACKS : [], $model );
+		$models    = array_values( array_unique( array_merge( [ $model ], $fallbacks ) ) );
+
+		// Los que acaban de fallar por saturación pasan al final.
+		$busy = array_filter( $models, fn( string $name ): bool => (bool) get_transient( $this->cache_key( 'busy', $name ) ) );
+		return array_merge( array_values( array_diff( $models, $busy ) ), array_values( $busy ) );
+	}
+
+	/**
+	 * Clave de caché propia de un modelo y un servicio.
+	 *
+	 * @param string $name  Dato.
+	 * @param string $model Modelo.
+	 * @return string
+	 */
+	private function cache_key( string $name, string $model ): string {
+		return 'fasterfy_ai_' . $name . '_' . md5( $this->endpoint( '' ) . '|' . $model );
+	}
+
+	/**
+	 * Envía una petición de chat y, si el modelo está saturado o no contesta,
+	 * prueba los de respaldo sin pasarse del tiempo total.
+	 *
+	 * @param array<string, mixed> $body    Cuerpo de la petición.
+	 * @param int                  $timeout Segundos de espera en total.
+	 * @return array<string, mixed>|\WP_Error
+	 */
+	protected function chat( array $body, int $timeout ) {
+		$chosen   = (string) $body['model'];
+		$models   = $this->models( $chosen );
+		$turn     = count( $models ) > 1 ? (int) ceil( $timeout * 0.4 ) : $timeout;
+		$deadline = microtime( true ) + $timeout;
+		$failed   = null;
+
+		foreach ( $models as $model ) {
+			$left = (int) floor( $deadline - microtime( true ) );
+			if ( null !== $failed && $left < 3 ) {
+				break;
+			}
+			$response = $this->send( array_merge( $body, [ 'model' => $model ] ), min( $turn, max( 3, $left ) ) );
+			$slow     = self::is_timeout( $response );
+			$code     = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
+			if ( $code >= 200 && $code < 300 ) {
+				return $response;
+			}
+			// El motivo que se muestra es el del modelo elegido, no el de un respaldo.
+			if ( null === $failed || $chosen === $model ) {
+				$failed = $response;
+			}
+			if ( $slow || 429 === $code || $code >= 500 ) {
+				// Esperar a un modelo que no contesta cuesta mucho más que un rechazo.
+				set_transient( $this->cache_key( 'busy', $model ), 1, $slow ? 10 * MINUTE_IN_SECONDS : MINUTE_IN_SECONDS );
+				continue;
+			}
+			if ( $chosen === $model ) {
+				break; // Clave, conexión o petición: otro modelo no lo arregla.
+			}
+		}
+		return $failed;
+	}
+
+	/**
+	 * Indica si el servicio no contestó a tiempo.
+	 *
+	 * @param array<string, mixed>|\WP_Error $response Respuesta.
+	 * @return bool
+	 */
+	private static function is_timeout( $response ): bool {
+		return is_wp_error( $response ) && (bool) preg_match( '/cURL error 28|timed out/i', $response->get_error_message() );
+	}
+
+	/**
+	 * Explica un fallo de conexión. Siempre conviene reintentar.
+	 *
+	 * @param \WP_Error $error Error de WordPress.
+	 * @return VisionResult
+	 */
+	protected static function unreachable( \WP_Error $error ): VisionResult {
+		return VisionResult::fail(
+			self::is_timeout( $error )
+				? __( 'The AI service is taking too long to answer. Try again in a few minutes.', 'fasterfy' )
+				: __( 'Your site could not connect to the AI service. Check that your hosting allows outgoing connections and try again.', 'fasterfy' ),
+			true,
+			10,
+			$error->get_error_message()
+		);
+	}
+
+	/**
 	 * Envía una petición de chat. Los modelos no aceptan los mismos parámetros
 	 * y cambian con cada generación: si el proveedor rechaza uno, se ajusta, se
 	 * repite la petición y se recuerda el ajuste durante un día.
@@ -286,7 +379,7 @@ final class OpenAIProvider implements AIProvider {
 	 * @param int                  $timeout Segundos de espera.
 	 * @return array<string, mixed>|\WP_Error
 	 */
-	private function chat( array $body, int $timeout ) {
+	private function send( array $body, int $timeout ) {
 		$model = (string) $body['model'];
 
 		// Describir una imagen no necesita razonamiento, que gasta tokens y tiempo.
@@ -294,7 +387,7 @@ final class OpenAIProvider implements AIProvider {
 			$body['reasoning_effort'] = 'none';
 		}
 
-		$cache = 'fasterfy_ai_params_' . md5( $this->endpoint( '' ) . '|' . $model );
+		$cache = $this->cache_key( 'params', $model );
 		$fixes = (array) ( get_transient( $cache ) ?: [] );
 		$known = count( $fixes );
 
@@ -384,12 +477,48 @@ final class OpenAIProvider implements AIProvider {
 	}
 
 	/**
+	 * Explica una respuesta fallida en palabras del usuario. El mensaje original
+	 * se guarda aparte para el registro.
+	 *
+	 * @param array<string, mixed> $response Respuesta HTTP.
+	 * @return VisionResult
+	 */
+	protected function failure( array $response ): VisionResult {
+		$code   = (int) wp_remote_retrieve_response_code( $response );
+		$detail = trim( sprintf( 'HTTP %d %s', $code, self::error_message( $response ) ) );
+
+		if ( false !== strpos( (string) wp_remote_retrieve_body( $response ), 'insufficient_quota' ) ) {
+			return VisionResult::stop( __( 'Your AI account has no credit. Add credit with your provider and try again.', 'fasterfy' ), $detail );
+		}
+		// 429 (límite de peticiones) y 5xx (servicio saturado) son transitorios.
+		if ( 429 === $code ) {
+			$wait = (int) wp_remote_retrieve_header( $response, 'retry-after' );
+			return VisionResult::fail( __( 'You have reached the request limit of your AI service. Wait a minute and try again.', 'fasterfy' ), true, $wait > 0 ? $wait : 30, $detail );
+		}
+		if ( $code >= 500 ) {
+			return VisionResult::fail( __( 'The AI service is very busy right now. Try again in a few minutes.', 'fasterfy' ), true, 10, $detail );
+		}
+		if ( in_array( $code, [ 401, 403 ], true ) || false !== stripos( $detail, 'api key' ) ) {
+			return VisionResult::stop( __( 'The AI service did not accept your key. Copy it again and check that it is complete.', 'fasterfy' ), $detail );
+		}
+		if ( 404 === $code ) {
+			return VisionResult::stop( __( 'The AI model is not available for your key. Choose another one in SEO & Texts.', 'fasterfy' ), $detail );
+		}
+		return VisionResult::fail(
+			sprintf( /* translators: %s: provider message */ __( 'The AI service answered with an error: %s', 'fasterfy' ), $detail ),
+			false,
+			0,
+			$detail
+		);
+	}
+
+	/**
 	 * Mensaje de error del proveedor. Google lo envía a veces dentro de una lista.
 	 *
 	 * @param array<string, mixed> $response Respuesta HTTP.
 	 * @return string
 	 */
-	private static function error_message( array $response ): string {
+	protected static function error_message( array $response ): string {
 		$raw   = json_decode( wp_remote_retrieve_body( $response ), true );
 		$error = $raw['error'] ?? $raw[0]['error'] ?? '';
 		return is_array( $error ) ? (string) ( $error['message'] ?? '' ) : (string) $error;
@@ -444,29 +573,21 @@ final class OpenAIProvider implements AIProvider {
 	private function prepare_for_vision( string $image_path ): array {
 		$mime = (string) ( wp_check_filetype( $image_path )['type'] ?? '' );
 
-		// SVG: se envía como texto (algunos modelos lo aceptan).
-		if ( 'image/svg+xml' === $mime ) {
-			return [ 'path' => $image_path, 'mime' => 'image/svg+xml', 'temp' => false ];
+		$copy = trailingslashit( get_temp_dir() ) . 'fasterfy-ai-' . wp_generate_password( 8, false ) . '.jpg';
+
+		// Aplana la transparencia y lee AVIF/WebP aunque el editor de WordPress no pueda.
+		if ( ( new ImageEngine() )->to_jpeg( $image_path, $copy, 1280, 85 ) ) {
+			return [ 'path' => $copy, 'mime' => 'image/jpeg', 'temp' => true ];
 		}
 
-		if ( function_exists( 'wp_get_image_editor' ) ) {
-			$editor = wp_get_image_editor( $image_path );
-			if ( ! is_wp_error( $editor ) ) {
-				$editor->resize( 1280, 1280, false );
-				$editor->set_quality( 85 );
-				$tmp   = trailingslashit( get_temp_dir() ) . 'fasterfy-ai-' . wp_generate_password( 8, false ) . '.jpg';
-				$saved = $editor->save( $tmp, 'image/jpeg' );
-				if ( ! is_wp_error( $saved ) && ! empty( $saved['path'] ) && file_exists( $saved['path'] ) ) {
-					return [ 'path' => $saved['path'], 'mime' => 'image/jpeg', 'temp' => true ];
-				}
+		$editor = wp_get_image_editor( $image_path );
+		if ( ! is_wp_error( $editor ) ) {
+			$editor->resize( 1280, 1280, false );
+			$editor->set_quality( 85 );
+			$saved = $editor->save( $copy, 'image/jpeg' );
+			if ( ! is_wp_error( $saved ) && ! empty( $saved['path'] ) && file_exists( $saved['path'] ) ) {
+				return [ 'path' => $saved['path'], 'mime' => 'image/jpeg', 'temp' => true ];
 			}
-		}
-
-		// Respaldo directo (Imagick/GD): garantiza AVIF/WebP → JPEG aunque el
-		// editor de WordPress no pueda con el formato.
-		$tmp2 = trailingslashit( get_temp_dir() ) . 'fasterfy-ai-' . wp_generate_password( 8, false ) . '.jpg';
-		if ( ( new ImageEngine() )->to_jpeg( $image_path, $tmp2, 1280, 85 ) && file_exists( $tmp2 ) ) {
-			return [ 'path' => $tmp2, 'mime' => 'image/jpeg', 'temp' => true ];
 		}
 
 		// Último recurso: enviar el original tal cual.
@@ -486,12 +607,6 @@ final class OpenAIProvider implements AIProvider {
 		}
 		if ( '' === $mime ) {
 			$mime = 'image/jpeg';
-		}
-
-		// Para SVG enviamos el texto tal cual.
-		if ( 'image/svg+xml' === $mime ) {
-			$svg = (string) file_get_contents( $image_path ); // phpcs:ignore
-			return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore
 		}
 
 		$binary = file_get_contents( $image_path ); // phpcs:ignore

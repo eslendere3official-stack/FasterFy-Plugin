@@ -62,6 +62,20 @@ final class License {
 	}
 
 	/**
+	 * Identidad de este sitio ante el servicio de IA incluida: su número de
+	 * instalación en Freemius y el secreto con el que firma las peticiones.
+	 *
+	 * @return array{install: int, secret: string}|null Null si no hay licencia activa.
+	 */
+	public static function identity(): ?array {
+		if ( null === self::$freemius || ! self::is_pro() ) {
+			return null;
+		}
+		$site = self::$freemius->get_site();
+		return is_object( $site ) ? [ 'install' => (int) $site->id, 'secret' => (string) $site->secret_key ] : null;
+	}
+
+	/**
 	 * Datos que necesita el panel.
 	 *
 	 * @return array{pro: bool, plan: string, manage_url: string, upgrade_url: string}

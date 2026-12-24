@@ -13,6 +13,8 @@ reviewed. FasterFy does not use your images to train AI models.
   and a text prompt to the **AI provider you configure** (the "Endpoint base" and
   model in *IA & SEO*). By default this is an OpenAI-compatible endpoint; you may
   point it to Google Gemini, OpenAI, OpenRouter, etc.
+- In **paid plans** without a key of your own, the image goes through the FasterFy service,
+  which passes it to OpenAI or Google and does not store it.
 - The provider returns descriptive text that FasterFy stores in WordPress
   (alt text, title, caption, description).
 

@@ -139,7 +139,8 @@ Objetivo del dueño: vender FasterFy como **producto por suscripción (SaaS)**.
 - **Idioma**: debe ser **multilenguaje**, con **inglés como idioma base/por defecto** y
   español como segunda traducción. Hecho en la v1.2.0.
 - **Modelo**: versión gratuita + Pro por suscripción anual, según funciones y número de
-  sitios. Sin créditos: cada cliente usa su propia clave de IA y paga a su proveedor.
+  sitios. Los planes de pago incluyen la IA con un cupo anual de imágenes; la gratuita usa
+  la clave del cliente.
 
 ### Implicaciones técnicas a respetar de aquí en adelante
 - Escribir **nuevas cadenas en inglés** y envolverlas en i18n:
@@ -187,8 +188,8 @@ Existen hasta 3 paneles distintos:
 1. **Panel del plugin** (en WordPress) → lo usa el CLIENTE en su sitio. YA construido.
 2. **Panel de negocio** (licencias, cobros, ventas, entrega de actualizaciones) → es el
    panel del DUEÑO y lo aporta **Freemius** (NO se programa).
-3. **Panel SaaS en la nube** (cuentas, créditos, uso por cliente, logs) → solo si se
-   centralizara la IA en servidor propio. No está previsto: cada cliente usa su clave.
+3. **Panel SaaS en la nube** → no hace falta. La IA incluida pasa por un servicio propio sin
+   panel (`service/`), que lleva la cuenta de imágenes por licencia.
 
 Hoy (plugin autoalojado): el dueño NO accede al WordPress de los clientes (mejor para
 privacidad y responsabilidad legal). El "centro de mando" del dueño = dashboard de la

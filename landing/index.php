@@ -358,7 +358,7 @@ $asset_v = '1.4.0'; // Bump to bust cache on deploy.
 					</details>
 					<details>
 						<summary data-i18n="faq.2.q">Do I need AI to use it?</summary>
-						<p data-i18n="faq.2.a">No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. AI texts are optional and use your own API key from a provider such as OpenAI or Google, which bills you directly.</p>
+						<p data-i18n="faq.2.a">No. Technical optimization (WebP/AVIF, compression, SVG) works on its own. Paid plans include the AI for the texts, with nothing to set up. In the free version, the texts are optional and use your own key from a provider such as OpenAI or Google.</p>
 					</details>
 					<details>
 						<summary data-i18n="faq.3.q">Will it work on my host?</summary>

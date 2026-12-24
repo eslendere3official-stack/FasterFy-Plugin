@@ -1,5 +1,25 @@
 # Historial de cambios
 
+## 1.4.2
+* Nuevo: al terminar los pasos del modo fácil, un botón al centro lleva al panel completo.
+* Corregido: los textos largos asomaban cortados en «Últimos textos».
+
+## 1.4.1
+* Corregido: si un modelo de Google no contesta a tiempo, FasterFy prueba otro, y guarda la clave aunque todos estén ocupados.
+* Corregido: dos barras de desplazamiento en sitios con un menú de administración largo. Ahora solo se desplaza la página.
+* Mejorado: los errores de conexión se explican con palabras sencillas.
+
+## 1.4.0
+* Nuevo: modo fácil. La primera pantalla dice cuántas imágenes tienes y muestra dos pasos: optimizarlas y generar sus textos. El panel completo queda a un clic.
+* Nuevo (Pro): la IA puede ir incluida en la licencia, sin clave, con un cupo anual de imágenes. El servicio está en la carpeta `service/` y se enciende con `FASTERFY_SERVICE_URL`.
+* Nuevo: conectar la IA solo con pegar la clave de Google u OpenAI. FasterFy reconoce el servicio y lo configura.
+* Mejorado: si un modelo de Google está saturado, FasterFy prueba otro con la misma clave, y repite la petición si todos lo están.
+* Mejorado: los errores de la IA se explican con palabras sencillas y en tu idioma.
+* Mejorado: los textos en bloque rellenan lo que falta y ya no reemplazan los que escribiste.
+* Mejorado: si falla la clave o el saldo, el trabajo se pausa en vez de marcar todas las imágenes con error.
+* Mejorado: la IA ya ve los logotipos blancos con fondo transparente.
+* Cambiado: los títulos se generan de forma predeterminada. La leyenda tiene su propio interruptor, apagado al principio, porque algunas galerías la muestran a los visitantes.
+
 ## 1.3.1
 * Cambiado: los modelos de IA sugeridos son gpt-6-luna (OpenAI) y gemini-3.8-flash (Google). OpenAI retira gpt-4o-mini el 14 de enero de 2027 y Google ya no da gemini-2.5-flash a cuentas nuevas.
 * Mejorado: si un modelo rechaza un parámetro, FasterFy ajusta la petición y la repite, para que funcionen también los modelos más nuevos.

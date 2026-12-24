@@ -53,6 +53,17 @@ jobs:
           rm -r includes/Pro admin/js/fasterfy-pro.js
           vendor/bin/phpunit --exclude-group pro
 
+  service:
+    name: Servicio de IA incluida
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: service
+
   wordpress-org:
     name: Requisitos de WordPress.org
     runs-on: ubuntu-latest

@@ -352,7 +352,8 @@ final class ImageEngine {
 
 	/**
 	 * Genera una copia JPEG de cualquier imagen (incluido AVIF/WebP),
-	 * aplanando la transparencia sobre blanco y redimensionando. Pensado
+	 * aplanando la transparencia sobre gris (sobre blanco
+	 * desaparecería un logotipo blanco) y redimensionando. Pensado
 	 * para preparar imágenes para modelos de visión que no leen AVIF.
 	 *
 	 * @param string $source      Ruta origen.
@@ -370,7 +371,7 @@ final class ImageEngine {
 				if ( $img->getNumberImages() > 1 ) {
 					$img = $img->coalesceImages();
 				}
-				$img->setImageBackgroundColor( 'white' );
+				$img->setImageBackgroundColor( '#808080' );
 				if ( method_exists( $img, 'mergeImageLayers' ) ) {
 					$img = $img->mergeImageLayers( \Imagick::LAYERMETHOD_FLATTEN );
 				} else {
@@ -400,10 +401,10 @@ final class ImageEngine {
 			$img = $this->gd_maybe_resize( $img, $max_width );
 			$w   = imagesx( $img );
 			$h   = imagesy( $img );
-			// Aplana sobre fondo blanco (JPEG no tiene alfa).
+			// Aplana sobre fondo gris (JPEG no tiene alfa).
 			$canvas = imagecreatetruecolor( $w, $h );
-			$white  = imagecolorallocate( $canvas, 255, 255, 255 );
-			imagefilledrectangle( $canvas, 0, 0, $w, $h, $white );
+			$gray   = imagecolorallocate( $canvas, 128, 128, 128 );
+			imagefilledrectangle( $canvas, 0, 0, $w, $h, $gray );
 			imagecopy( $canvas, $img, 0, 0, 0, 0, $w, $h );
 			$ok = function_exists( 'imagejpeg' ) ? imagejpeg( $canvas, $destination, $quality ) : false;
 			imagedestroy( $img );

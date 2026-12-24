@@ -24,7 +24,10 @@ improving the Service.
 
 ## 5. Subprocessors (who we share with)
 We use providers that process data on our behalf. We do not sell your data.
-- AI provider: [e.g., Google Gemini API / OpenAI] — image understanding & text generation.
+- OpenAI and Google (Gemini API) — image understanding & text generation in paid plans.
+- Cloudflare — runs the service that checks the license and passes each image to the AI
+  provider. It stores the license number, its expiry date and the number of images used,
+  not the images or the texts.
 - Hosting: [provider].
 - Payments: Freemius.
 - Email: [provider].

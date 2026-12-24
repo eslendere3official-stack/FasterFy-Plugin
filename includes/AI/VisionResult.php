@@ -25,6 +25,12 @@ final class VisionResult {
 	/** Segundos sugeridos de espera antes de reintentar (Retry-After). */
 	public int $retry_after = 0;
 
+	/** Mensaje original del proveedor, para el registro. */
+	public string $detail = '';
+
+	/** El fallo no es de esta imagen y se repetiría en todas (clave, saldo, cupo). */
+	public bool $affects_all = false;
+
 	/** Texto alternativo (alt) denotativo y fáctico. */
 	public string $alt = '';
 
@@ -63,14 +69,30 @@ final class VisionResult {
 	 * @param string $message     Mensaje.
 	 * @param bool   $retryable   Si el fallo es transitorio y conviene reintentar.
 	 * @param int    $retry_after Segundos sugeridos de espera.
+	 * @param string $detail      Mensaje original del proveedor.
 	 * @return self
 	 */
-	public static function fail( string $message, bool $retryable = false, int $retry_after = 0 ): self {
+	public static function fail( string $message, bool $retryable = false, int $retry_after = 0, string $detail = '' ): self {
 		$r              = new self();
 		$r->success     = false;
 		$r->message     = $message;
 		$r->retryable   = $retryable;
 		$r->retry_after = max( 0, $retry_after );
+		$r->detail      = $detail;
+		return $r;
+	}
+
+	/**
+	 * Crea un error que se repetiría en todas las imágenes: los trabajos masivos
+	 * se pausan hasta que el usuario lo resuelva.
+	 *
+	 * @param string $message Mensaje.
+	 * @param string $detail  Mensaje original del proveedor.
+	 * @return self
+	 */
+	public static function stop( string $message, string $detail = '' ): self {
+		$r              = self::fail( $message, false, 0, $detail );
+		$r->affects_all = true;
 		return $r;
 	}
 }

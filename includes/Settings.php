@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace FasterFy;
 
+use FasterFy\AI\AIManager;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -76,8 +78,10 @@ final class Settings {
 				'temperature'       => 0.1,
 				// Generar Alt Text automáticamente.
 				'generate_alt'      => true,
-				// Generar título / leyenda.
-				'generate_title'    => false,
+				// Generar título.
+				'generate_title'    => true,
+				// Generar leyenda. Algunas galerías la muestran a los visitantes.
+				'generate_caption'  => false,
 				// Generar descripción del adjunto (post_content).
 				'generate_description' => true,
 				// Título con palabras separadas por guiones (formato SEO).
@@ -148,6 +152,12 @@ final class Settings {
 		if ( null === $this->cache ) {
 			$stored      = get_option( self::OPTION_KEY, [] );
 			$stored      = is_array( $stored ) ? $stored : [];
+			// Hasta la 1.3.1, un solo ajuste activaba título y leyenda. Ahora la leyenda
+			// conserva lo elegido y el título queda activo, como en un sitio nuevo.
+			if ( isset( $stored['ai']['generate_title'] ) && ! isset( $stored['ai']['generate_caption'] ) ) {
+				$stored['ai']['generate_caption'] = $stored['ai']['generate_title'];
+				$stored['ai']['generate_title']   = true;
+			}
 			$this->cache = self::deep_merge( self::defaults(), $stored );
 		}
 		return $this->cache;
@@ -181,14 +191,15 @@ final class Settings {
 	public function update( array $input ): array {
 		$current = $this->all();
 
-		// Nunca permitimos que una API key vacía sobrescriba una existente
-		// salvo que se solicite explícitamente borrarla.
+		// Una clave vacía conserva la guardada; null la borra.
 		if ( isset( $input['ai']['api_key'] ) ) {
 			$incoming = (string) $input['ai']['api_key'];
 			if ( '' === $incoming ) {
 				unset( $input['ai']['api_key'] );
 			} else {
 				$input['ai']['api_key'] = self::encrypt( $incoming );
+				// Quien pone una clave quiere usarla.
+				$input['ai']['enabled'] = $input['ai']['enabled'] ?? true;
 			}
 		}
 
@@ -230,6 +241,7 @@ final class Settings {
 		// Nunca exponemos la clave; solo si existe.
 		$all['ai']['api_key']     = '';
 		$all['ai']['has_api_key'] = $this->has_api_key();
+		$all['ai']['included']    = AIManager::is_included();
 		return $all;
 	}
 
@@ -278,6 +290,7 @@ final class Settings {
 		$a['temperature']    = max( 0.0, min( 2.0, (float) $a['temperature'] ) );
 		$a['generate_alt']   = (bool) $a['generate_alt'];
 		$a['generate_title'] = (bool) $a['generate_title'];
+		$a['generate_caption'] = (bool) $a['generate_caption'];
 		$a['generate_description'] = (bool) $a['generate_description'];
 		$a['hyphenate_title'] = (bool) $a['hyphenate_title'];
 		$a['semantic_rename'] = (bool) $a['semantic_rename'];

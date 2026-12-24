@@ -41,7 +41,9 @@
 			return fetch( url, opts ).then( function ( res ) {
 				return res.json().then( function ( json ) {
 					if ( ! res.ok || ( json && json.ok === false ) ) {
-						throw new Error( ( json && json.message ) || ( 'HTTP ' + res.status ) );
+						var error = new Error( ( json && json.message ) || ( 'HTTP ' + res.status ) );
+						error.retryAfter = ( json && json.retry_after ) || 0;
+						throw error;
 					}
 					return json;
 				} );
@@ -57,7 +59,7 @@
 	 * Estado global
 	 * ============================================================ */
 	var State = {
-		route: 'dashboard',
+		route: 'panel' === localStorage.getItem( 'fasterfy_home' ) ? 'dashboard' : 'easy',
 		theme: localStorage.getItem( 'fasterfy_theme' ) || 'dark',
 		settings: DATA.settings || {},
 		caps: DATA.capabilities || {},
@@ -96,7 +98,11 @@
 	function pct( a, b ) { return b > 0 ? Math.round( ( a / b ) * 100 ) : 0; }
 	/** Interfaz avanzada. El valor guardado sigue siendo 'pro' por compatibilidad. */
 	function isAdvanced() { return State.settings.mode === 'pro'; }
-	function aiOn() { return !! ( State.settings.ai && State.settings.ai.enabled ); }
+	/** ¿Se pueden generar textos? La clave propia manda sobre la IA incluida en la licencia. */
+	function aiOn() {
+		var ai = State.settings.ai || {};
+		return !! ( ai.has_api_key ? ai.enabled : ai.included );
+	}
 
 	var LICENSE = DATA.license || {};
 	/** Nombre de la edición instalada. */
@@ -194,6 +200,7 @@
 	 * Iconos (SVG inline)
 	 * ============================================================ */
 	var ICONS = {
+		easy: '<svg class="ff-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
 		dashboard: '<svg class="ff-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
 		media: '<svg class="ff-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></svg>',
 		settings: '<svg class="ff-nav__ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7 19.4a1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 2.6 14H2.5a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V2.5a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 17 4.6a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H22a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
@@ -207,6 +214,7 @@
 	 * Layout
 	 * ============================================================ */
 	var NAV = [
+		{ id: 'easy', label: __( 'Easy mode', 'fasterfy' ), icon: 'easy', simple: true },
 		{ id: 'dashboard', label: __( 'Overview', 'fasterfy' ), icon: 'dashboard', simple: true },
 		{ id: 'media', label: __( 'Library', 'fasterfy' ), icon: 'media', simple: true },
 		{ id: 'performance', label: __( 'Performance', 'fasterfy' ), icon: 'perf', simple: true },
@@ -230,6 +238,20 @@
 		var app = document.getElementById( 'fasterfy-app' );
 		app.removeAttribute( 'data-loading' );
 		app.setAttribute( 'data-theme', State.theme );
+
+		if ( 'easy' === State.route ) {
+			app.innerHTML = '<div>' +
+				'<header class="ff-easybar">' +
+					'<div class="ff-brand">' + brandMark( 30 ) + '<span class="ff-brand__name">Faster<i>Fy</i></span></div>' +
+					'<div class="ff-row">' + themeButton() +
+						'<button class="ff-btn ff-btn--sm" data-route="dashboard">' + __( 'Full panel', 'fasterfy' ) + '</button>' +
+					'</div>' +
+				'</header>' +
+				'<main id="ff-view"></main>' +
+			'</div>';
+			renderRoute();
+			return;
+		}
 
 		// La interfaz simple oculta secciones técnicas.
 		var navItems = NAV.filter( function ( n ) { return isAdvanced() || n.simple !== false; } );
@@ -287,12 +309,16 @@
 				'<button class="ff-iconbtn" data-action="notif-toggle" title="' + attr( __( 'Notifications', 'fasterfy' ) ) + '" aria-label="' + attr( __( 'Notifications', 'fasterfy' ) ) + '">🔔' +
 					( State.notifUnread > 0 ? '<span class="ff-iconbtn__badge">' + ( State.notifUnread > 9 ? '9+' : State.notifUnread ) + '</span>' : '' ) +
 				'</button>' +
-				'<button class="ff-iconbtn" data-action="theme" title="' + attr( __( 'Switch theme', 'fasterfy' ) ) + '" aria-label="' + attr( __( 'Switch theme', 'fasterfy' ) ) + '">' + ( 'dark' === State.theme ? '☀' : '🌙' ) + '</button>' +
+				themeButton() +
 				accountChip() +
 				'<div class="ff-menu ff-notifpanel" id="ff-notifpanel"></div>' +
 				'<div class="ff-menu" id="ff-accountmenu"></div>' +
 			'</div>' +
 		'</header>';
+	}
+
+	function themeButton() {
+		return '<button class="ff-iconbtn" data-action="theme" title="' + attr( __( 'Switch theme', 'fasterfy' ) ) + '" aria-label="' + attr( __( 'Switch theme', 'fasterfy' ) ) + '">' + ( 'dark' === State.theme ? '☀' : '🌙' ) + '</button>';
 	}
 
 	/** Chip de cuenta del appbar (equivalente al avatar de un dashboard SaaS). */
@@ -338,6 +364,7 @@
 		var view = document.getElementById( 'ff-view' );
 		if ( ! view ) { return; }
 		switch ( State.route ) {
+			case 'easy': return viewEasy( view );
 			case 'dashboard': return viewDashboard( view );
 			case 'media': return viewMedia( view );
 			case 'performance': return viewPerformance( view );
@@ -393,6 +420,321 @@
 	function queuePill( status ) {
 		var labels = { idle: __( 'Idle', 'fasterfy' ), running: __( 'Running', 'fasterfy' ), paused: __( 'Paused', 'fasterfy' ), completed: __( 'Completed', 'fasterfy' ) };
 		return '<span class="ff-pill ff-pill--' + status + '"><span class="ff-pill__dot"></span>' + ( labels[ status ] || status ) + '</span>';
+	}
+
+	/* ============================================================
+	 * Modo fácil: la primera pantalla. Dos pasos (optimizar y escribir los
+	 * textos) sin menús ni ajustes. El panel completo queda a un clic.
+	 * ============================================================ */
+	var Easy = {
+		connecting: false, // Formulario de la clave a la vista.
+		next: false,       // Escribir los textos cuando termine la optimización.
+		items: [],         // Versión gratuita: imágenes para elegir una a una.
+		working: {},       // Imágenes elegidas que están en marcha.
+		error: ''
+	};
+
+	/** Trabajo que escribe los textos de toda la biblioteca, si la edición lo tiene. */
+	function textsMode() { return extend( 'textsMode', '' ); }
+
+	function viewEasy( view ) {
+		view.innerHTML = '<div class="ff-easy">' +
+			'<div id="ff-easy-head"></div>' +
+			'<div id="ff-easy-optimize"></div>' +
+			'<div id="ff-easy-texts"></div>' +
+			'<div id="ff-easy-next"></div>' +
+			'<div id="ff-easy-results"></div>' +
+			'<div id="ff-easy-foot"></div>' +
+		'</div>';
+		renderEasy();
+		loadSummary().then( refreshEasy );
+	}
+
+	/** Pinta un bloque solo si cambió: así no se pierde lo que el usuario escribe. */
+	function paint( id, html ) {
+		var el = document.getElementById( id );
+		if ( el && el.ffHtml !== html ) {
+			el.ffHtml = html;
+			el.innerHTML = html;
+		}
+	}
+
+	function renderEasy() {
+		if ( ! document.getElementById( 'ff-easy-head' ) ) { return; }
+		var lib = State.summary && State.summary.library;
+		if ( ! lib ) {
+			paint( 'ff-easy-head', easyHead( __( 'Looking at your images…', 'fasterfy' ), '<span class="ff-spinner"></span>' ) );
+			return;
+		}
+		if ( ! lib.total ) {
+			paint( 'ff-easy-head', easyHead( __( 'You have no images yet', 'fasterfy' ), h( __( 'Upload your first images to WordPress and come back here to optimize them.', 'fasterfy' ) ) ) +
+				'<p class="ff-easy__center"><a class="ff-btn ff-btn--primary ff-btn--lg" href="' + attr( DATA.adminUrl + 'media-new.php' ) + '">' + __( 'Upload images', 'fasterfy' ) + '</a></p>' );
+			return;
+		}
+
+		var finished = ! lib.pending && ! lib.ai_pending && ! easyJob();
+		paint( 'ff-easy-head', easyHead(
+			finished
+				? __( 'All done! Your images are ready', 'fasterfy' ) + ' 🎉'
+				: sprintf( /* translators: %s: number of images */ _n( 'We found %s image in your WordPress', 'We found %s images in your WordPress', lib.total, 'fasterfy' ), number( lib.total ) ),
+			h( finished
+				? __( 'Your site is lighter, and Google and people who use screen readers can understand your images.', 'fasterfy' )
+				: __( 'Get them ready in two steps. We keep a copy of every original, so you can always go back.', 'fasterfy' ) )
+		) );
+		paint( 'ff-easy-optimize', easyOptimize( lib ) );
+		paint( 'ff-easy-texts', easyTexts( lib ) );
+		paint( 'ff-easy-next', easyNext( lib, finished ) );
+		paint( 'ff-easy-foot', easyFoot( lib ) );
+	}
+
+	/** Vuelve a pedir lo que se muestra: imágenes para elegir y textos escritos. */
+	function refreshEasy() {
+		renderEasy();
+		if ( 'easy' !== State.route || ! State.summary ) { return; }
+		if ( ! textsMode() && aiOn() ) {
+			Api.get( '/media?status=undescribed&per_page=12' ).then( function ( res ) {
+				Easy.items = res.items;
+				renderEasy();
+			} ).catch( function () {} );
+		}
+		Api.get( '/media?status=described&per_page=12' ).then( function ( res ) {
+			if ( 'easy' !== State.route ) { return; }
+			State.media.items = res.items; // La ficha navega por esta lista.
+			paint( 'ff-easy-results', res.items.length
+				? '<h2 class="ff-h2">' + __( 'Latest texts', 'fasterfy' ) + '</h2><p class="ff-easy__hint">' + __( 'Tap an image to read all its texts or write them again.', 'fasterfy' ) + '</p>' +
+					'<div class="ff-easy__grid">' + res.items.map( function ( it ) {
+						return '<button class="ff-easy__item" data-action="detail" data-id="' + it.id + '">' +
+							'<img src="' + attr( it.thumb || '' ) + '" alt="" loading="lazy"><span>' + h( it.alt || it.title ) + '</span></button>';
+					} ).join( '' ) + '</div>'
+				: '' );
+		} ).catch( function () {} );
+	}
+
+	/** Trabajo en marcha o en pausa, o null. */
+	function easyJob() {
+		var q = State.queue;
+		return q && ( 'running' === q.status || 'paused' === q.status ) ? q : null;
+	}
+
+	function number( n ) { return Number( n || 0 ).toLocaleString( document.documentElement.lang || undefined ); }
+
+	function easyHead( title, text ) {
+		return '<header class="ff-easy__head"><h1>' + h( title ) + '</h1><p>' + text + '</p></header>';
+	}
+
+	/** Tarjeta de un paso. `state`: '', 'done' o 'active'. */
+	function easyStep( num, state, title, text, body ) {
+		return '<section class="ff-card ff-easy__step' + ( state ? ' is-' + state : '' ) + '">' +
+			'<span class="ff-easy__num" aria-hidden="true">' + ( 'done' === state ? '✓' : num ) + '</span>' +
+			'<div class="ff-easy__body"><h2>' + h( title ) + '</h2><p>' + h( text ) + '</p>' + ( body || '' ) + '</div>' +
+		'</section>';
+	}
+
+	function easyButton( action, label, extra ) {
+		return '<button class="ff-btn ff-btn--primary ff-btn--lg ff-easy__cta" data-action="' + action + '"' + ( extra || '' ) + '>' + h( label ) + '</button>';
+	}
+
+	/** Progreso del trabajo actual, o el motivo de la pausa. */
+	function easyProgress( q ) {
+		var p = pct( q.processed, q.total );
+		var paused = 'paused' === q.status;
+		var note = paused
+			? h( q.notice || __( 'Paused.', 'fasterfy' ) )
+			: ( q.retry_after > 0
+				? h( __( 'The AI service is busy. We keep trying, you do not have to do anything.', 'fasterfy' ) )
+				: h( Easy.next ? __( 'Keep this page open: the texts start as soon as this ends.', 'fasterfy' ) : __( 'You can close this page: it continues on its own.', 'fasterfy' ) ) );
+		return '<div class="ff-progress' + ( paused ? '' : ' is-active' ) + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><span style="width:' + p + '%"></span></div>' +
+			'<div class="ff-easy__count"><b>' + sprintf( /* translators: 1: processed images, 2: total images */ __( '%1$s of %2$s', 'fasterfy' ), number( q.processed ), number( q.total ) ) + '</b>' +
+				'<button class="ff-easy__link" data-action="cancel-queue">' + __( 'Stop', 'fasterfy' ) + '</button></div>' +
+			'<p class="ff-easy__hint' + ( paused ? ' is-warning' : '' ) + '" role="status">' + note + '</p>' +
+			( paused ? easyButton( 'resume-queue', __( 'Continue', 'fasterfy' ) ) : '' );
+	}
+
+	function easyOptimize( lib ) {
+		var q = easyJob();
+		var title = __( 'Optimize the images', 'fasterfy' );
+		if ( q && 'rollback' === q.mode ) {
+			return easyStep( 1, 'active', __( 'Going back to the originals', 'fasterfy' ), __( 'We are putting your original images and texts back.', 'fasterfy' ), easyProgress( q ) );
+		}
+		if ( q && 'ai' !== q.mode ) {
+			return easyStep( 1, 'active', title, __( 'Making your images lighter…', 'fasterfy' ), easyProgress( q ) );
+		}
+		if ( ! lib.pending ) {
+			return easyStep( 1, 'done', __( 'Images optimized', 'fasterfy' ), lib.total_saved
+				? sprintf( /* translators: %s: size, e.g. "12 MB" */ __( 'Your images now weigh %s less.', 'fasterfy' ), bytes( lib.total_saved ) )
+				: __( 'All your images were already light.', 'fasterfy' ) );
+		}
+		var last = State.queue || {};
+		if ( 'completed' === last.status && 'optimize' === last.mode && last.failed ) {
+			return easyStep( 1, '', title,
+				sprintf( /* translators: %s: number of images */ _n( '%s image could not be optimized. The original has not been touched.', '%s images could not be optimized. The originals have not been touched.', lib.pending, 'fasterfy' ), number( lib.pending ) ),
+				easyButton( 'easy-optimize', __( 'Try again', 'fasterfy' ) ) );
+		}
+		return easyStep( 1, '', title, __( 'Makes them much lighter, with no visible change, so your site loads faster.', 'fasterfy' ) +
+			( lib.optimized ? ' ' + sprintf( /* translators: 1: optimized images, 2: total images */ __( '%1$s of %2$s are already done.', 'fasterfy' ), number( lib.optimized ), number( lib.total ) ) : '' ),
+			easyButton( 'easy-optimize', sprintf( /* translators: %s: number of images */ _n( 'Optimize %s image', 'Optimize %s images', lib.pending, 'fasterfy' ), number( lib.pending ) ), q && 'running' === q.status ? ' disabled' : '' ) );
+	}
+
+	function easyTexts( lib ) {
+		var q = easyJob();
+		var mode = textsMode();
+		var title = __( 'Write the texts', 'fasterfy' );
+		var about = __( 'The AI looks at each image and writes its alternative text, title and description. It does not change the ones you wrote.', 'fasterfy' );
+		var error = Easy.error ? '<p class="ff-easy__hint is-warning" role="alert">' + h( Easy.error ) + '</p>' : '';
+
+		if ( q && 'ai' === q.mode ) {
+			return easyStep( 2, 'active', title, 'paused' === q.status ? about : __( 'The AI is looking at your images…', 'fasterfy' ), easyProgress( q ) + easyKeyLink() );
+		}
+		if ( ! lib.ai_pending && ! lib.ai_error ) {
+			return easyStep( 2, 'done', __( 'Texts written', 'fasterfy' ), __( 'Your images have alternative text, title and description.', 'fasterfy' ) );
+		}
+		if ( Easy.next ) {
+			return easyStep( 2, 'active', title, __( 'Ready: it starts as soon as the images are optimized.', 'fasterfy' ) );
+		}
+		if ( Easy.connecting ) {
+			return easyStep( 2, 'active', title, about, easyKeyForm() );
+		}
+		if ( ! aiOn() ) {
+			return easyStep( 2, '', title, about, easyButton( 'easy-connect', mode
+				? sprintf( /* translators: %s: number of images */ _n( 'Write the texts of %s image', 'Write the texts of %s images', lib.ai_pending, 'fasterfy' ), number( lib.ai_pending ) )
+				: __( 'Write texts', 'fasterfy' ) ) );
+		}
+		if ( ! mode ) {
+			return easyStep( 2, 'active', title, __( 'Tap an image and the AI writes its alternative text, title and description.', 'fasterfy' ), error + easyPicker() + easyKeyLink() );
+		}
+		if ( ! lib.ai_pending ) {
+			return easyStep( 2, '', title,
+				sprintf( /* translators: %s: number of images */ _n( 'The AI could not write the texts of %s image.', 'The AI could not write the texts of %s images.', lib.ai_error, 'fasterfy' ), number( lib.ai_error ) ),
+				easyButton( 'easy-retry', __( 'Try again', 'fasterfy' ) ) );
+		}
+		return easyStep( 2, '', title, about, error + easyButton( 'easy-texts',
+			sprintf( /* translators: %s: number of images */ _n( 'Write the texts of %s image', 'Write the texts of %s images', lib.ai_pending, 'fasterfy' ), number( lib.ai_pending ) ),
+			q && 'rollback' === q.mode ? ' disabled' : '' ) + easyUsage( lib ) + easyKeyLink() );
+	}
+
+	/** Cupo de la IA incluida en la licencia. */
+	function easyUsage( lib ) {
+		var usage = State.summary.ai_usage;
+		if ( ! usage ) { return ''; }
+		var left = Math.max( 0, usage.limit - usage.used );
+		return '<p class="ff-easy__hint">' + h( left < lib.ai_pending
+			? sprintf( /* translators: %s: number of images */ _n( 'Your plan covers %s more image this year.', 'Your plan covers %s more images this year.', left, 'fasterfy' ), number( left ) )
+			: sprintf( /* translators: 1: images used, 2: images in the plan */ __( 'The AI is included in your plan: you have used %1$s of %2$s images this year.', 'fasterfy' ), number( usage.used ), number( usage.limit ) ) ) + '</p>';
+	}
+
+	function easyKeyLink() {
+		return State.settings.ai && State.settings.ai.has_api_key
+			? '<p class="ff-easy__hint"><button class="ff-easy__link" data-action="easy-connect">' + __( 'Change the AI key', 'fasterfy' ) + '</button></p>'
+			: '';
+	}
+
+	/** Imágenes para elegir una a una (sin trabajos masivos). */
+	function easyPicker() {
+		if ( ! Easy.items.length ) { return ''; }
+		return '<div class="ff-easy__grid">' + Easy.items.map( function ( it ) {
+			var working = Easy.working[ it.id ];
+			return '<button class="ff-easy__item" data-action="easy-pick" data-id="' + it.id + '"' + ( working ? ' disabled' : '' ) + '>' +
+				'<img src="' + attr( it.thumb || '' ) + '" alt="" loading="lazy"><span>' + ( working ? '<i class="ff-spinner"></i> ' + __( 'Writing…', 'fasterfy' ) : '✍️ ' + __( 'Write text', 'fasterfy' ) ) + '</span></button>';
+		} ).join( '' ) + '</div>' +
+			( LICENSE.upgrade_url ? '<p class="ff-easy__hint">' + __( 'Do you have many images?', 'fasterfy' ) + ' <a href="' + attr( LICENSE.upgrade_url ) + '">' + __( 'FasterFy Pro writes all the texts at once', 'fasterfy' ) + '</a></p>' : '' );
+	}
+
+	/** Conectar la IA: un enlace para obtener la clave y un campo para pegarla. */
+	function easyKeyForm() {
+		return '<ol class="ff-easy__key">' +
+				'<li><a class="ff-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">' + __( 'Get a free Google key', 'fasterfy' ) + ' ↗</a>' +
+					'<span class="ff-easy__hint">' + __( 'Sign in with your Gmail, create the key and copy it.', 'fasterfy' ) + '</span></li>' +
+				'<li><label for="ff-easy-key">' + ( State.settings.ai.has_api_key ? __( 'Paste the new key (the current one stays saved until then)', 'fasterfy' ) : __( 'Paste it here', 'fasterfy' ) ) + '</label>' +
+					'<div class="ff-easy__paste"><input type="password" class="ff-input" id="ff-easy-key" autocomplete="off" spellcheck="false" placeholder="AIza…">' +
+					'<button class="ff-btn ff-btn--primary" data-action="easy-key">' + __( 'Start writing', 'fasterfy' ) + '</button></div></li>' +
+			'</ol>' +
+			'<p class="ff-easy__hint is-warning" id="ff-easy-keyerror" role="alert"></p>' +
+			'<p class="ff-easy__hint">' + __( 'A small copy of each image is sent to Google to write its texts. With a free key, Google may use it to improve its products. OpenAI keys also work.', 'fasterfy' ) + '</p>' +
+			'<button class="ff-easy__link" data-action="easy-connect">' + __( 'Not now', 'fasterfy' ) + '</button>';
+	}
+
+	/**
+	 * Siguiente parada al terminar los pasos: el panel completo. Sin textos en
+	 * bloque basta con haber escrito alguno, porque se generan uno a uno.
+	 */
+	function easyNext( lib, finished ) {
+		if ( ! finished && ( textsMode() || lib.pending || ! lib.ai_done || easyJob() ) ) { return ''; }
+		return '<button class="ff-btn ff-btn--lg' + ( finished ? ' ff-btn--primary' : '' ) + '" data-route="dashboard">' + __( 'Go to the full panel', 'fasterfy' ) + '</button>' +
+			'<p class="ff-easy__hint">' + __( 'See how much you saved, each image and all the settings.', 'fasterfy' ) + '</p>';
+	}
+
+	function easyFoot( lib ) {
+		var auto = State.settings.automation || {};
+		return extend( 'easyExtras', '' ) +
+			'<p class="ff-easy__hint">' +
+				( auto.optimize_on_upload ? h( __( 'New images you upload are optimized on their own.', 'fasterfy' ) ) + ' ' : '' ) +
+				( ! easyJob() && ( lib.optimized || lib.ai_done ) ? '<button class="ff-easy__link" data-action="start-queue" data-mode="rollback">' + __( 'Undo everything', 'fasterfy' ) + '</button>' : '' ) +
+			'</p>';
+	}
+
+	/**
+	 * Lanza un trabajo y lo muestra en marcha al instante: un segundo clic, en el
+	 * mismo botón o en el del otro paso, ya no encuentra nada libre que lanzar.
+	 */
+	function easyStart( mode, total ) {
+		State.queue = { status: 'running', mode: mode, processed: 0, total: total, retry_after: 0 };
+		renderEasy();
+		startQueue( mode );
+	}
+
+	function easyWriteAll() {
+		Easy.error = '';
+		var q = easyJob();
+		if ( q ) {
+			Easy.next = 'ai' !== q.mode;
+			renderEasy();
+			return;
+		}
+		easyStart( textsMode(), State.summary.library.ai_pending );
+	}
+
+	/** Escribe los textos de una imagen elegida en la versión gratuita. */
+	function easyPick( id ) {
+		Easy.working[ id ] = true;
+		Easy.error = '';
+		renderEasy();
+		writeTexts( id ).catch( function ( e ) { Easy.error = e.message; } ).then( function () {
+			delete Easy.working[ id ];
+			return loadSummary();
+		} ).then( refreshEasy );
+	}
+
+	function easyConnect( btn ) {
+		var input = document.getElementById( 'ff-easy-key' );
+		var error = document.getElementById( 'ff-easy-keyerror' );
+		if ( ! input.value.trim() ) { input.focus(); return; }
+		btn.disabled = true;
+		btn.innerHTML = '<span class="ff-spinner"></span> ' + __( 'Checking, one moment…', 'fasterfy' );
+		error.textContent = '';
+		Api.post( '/ai/connect', { key: input.value.trim() } ).then( function ( res ) {
+			State.settings = res.settings;
+			Easy.connecting = false;
+			return loadSummary();
+		} ).then( function () {
+			refreshEasy();
+			if ( textsMode() ) { easyWriteAll(); }
+		} ).catch( function ( e ) {
+			btn.disabled = false;
+			btn.textContent = __( 'Start writing', 'fasterfy' );
+			error.textContent = e.message;
+		} );
+	}
+
+	/** Acciones propias del modo fácil. */
+	function easyAction( action, el ) {
+		switch ( action ) {
+			case 'easy-optimize': easyStart( 'optimize', State.summary.library.pending ); break;
+			case 'easy-texts': easyWriteAll(); break;
+			case 'easy-retry': Api.post( '/ai/reset-failed' ).then( loadSummary ).then( easyWriteAll ).catch( function ( e ) { toast( e.message, 'error' ); } ); break;
+			case 'easy-connect': Easy.connecting = ! Easy.connecting; renderEasy(); break;
+			case 'easy-key': easyConnect( el ); break;
+			case 'easy-pick': easyPick( +el.getAttribute( 'data-id' ) ); break;
+		}
 	}
 
 	/* ============================================================
@@ -701,6 +1043,7 @@
 	function updateQueueViews() {
 		if ( document.getElementById( 'ff-dash-body' ) ) { renderDashboardBody(); }
 		if ( document.getElementById( 'ff-media-queue' ) ) { renderMediaQueueBar(); }
+		renderEasy();
 		updateProcessingModal();
 	}
 
@@ -1125,12 +1468,15 @@
 			cardHead( __( 'Vision model', 'fasterfy' ), {
 				ico: '🧠',
 				sub: __( 'The service that "sees" your images and writes the texts.', 'fasterfy' ),
-				aside: '<span class="ff-pill ff-pill--' + ( ai.enabled ? 'running' : 'idle' ) + '"><span class="ff-pill__dot"></span>' + ( ai.enabled ? __( 'On', 'fasterfy' ) : __( 'Off', 'fasterfy' ) ) + '</span>'
+				aside: '<span class="ff-pill ff-pill--' + ( aiOn() ? 'running' : 'idle' ) + '"><span class="ff-pill__dot"></span>' + ( aiOn() ? __( 'On', 'fasterfy' ) : __( 'Off', 'fasterfy' ) ) + '</span>'
 			} ) +
 			'<div class="ff-cardbody">' +
-				'<div class="ff-fields ff-fields--1">' +
+				( ai.included ? '<p class="ff-hint">' + ( ai.has_api_key
+					? __( 'You are using your own key. Your plan includes the AI, so you do not need it.', 'fasterfy' ) + ' <button class="ff-easy__link" data-action="ai-clear-key">' + __( 'Remove my key and use the included AI', 'fasterfy' ) + '</button>'
+					: __( 'The AI is included in your plan: you do not need to set up anything here. Add your own key only if you want to use another service.', 'fasterfy' ) ) + '</p>' : '' ) +
+				( ai.included && ! ai.has_api_key ? '' : '<div class="ff-fields ff-fields--1">' +
 					toggleField( 'ai.enabled', __( 'Turn on text generation', 'fasterfy' ), ai.enabled, __( 'Analyzes the image and writes alt text, titles and descriptions automatically.', 'fasterfy' ) ) +
-				'</div>' +
+				'</div>' ) +
 				'<div class="ff-fields ff-mt-lg">' +
 					field( 'ai.api_base', __( 'AI service address', 'fasterfy' ), textInput( 'ai.api_base', ai.api_base ), __( 'Address of the AI service that writes the texts. OpenAI: https://api.openai.com/v1. Google Gemini: https://generativelanguage.googleapis.com/v1beta/openai. It also works with OpenRouter, Groq and other OpenAI-compatible services.', 'fasterfy' ) ) +
 					field( 'ai.api_key', ai.has_api_key ? __( 'API key (saved ✓)', 'fasterfy' ) : __( 'API key', 'fasterfy' ), passwordInput( 'ai.api_key', '', ai.has_api_key ? '•••••••• ' + __( '(leave empty to keep it)', 'fasterfy' ) : 'sk-…' ), __( 'Your private key from the provider. It is stored encrypted and never shown. Leave it empty to keep the current one.', 'fasterfy' ) ) +
@@ -1149,7 +1495,8 @@
 			} ) +
 			'<div class="ff-cardbody"><div class="ff-fields ff-fields--1">' +
 				toggleField( 'ai.generate_alt', __( 'Write alt text', 'fasterfy' ), ai.generate_alt, __( 'Adds the alt text to the image in WordPress.', 'fasterfy' ) ) +
-				toggleField( 'ai.generate_title', __( 'Write title and caption', 'fasterfy' ), ai.generate_title, __( 'Fills in the title and caption based on what the image shows.', 'fasterfy' ) ) +
+				toggleField( 'ai.generate_title', __( 'Write title', 'fasterfy' ), ai.generate_title, __( 'Fills in the title based on what the image shows.', 'fasterfy' ) ) +
+				toggleField( 'ai.generate_caption', __( 'Write caption', 'fasterfy' ), ai.generate_caption, __( 'Some themes and galleries show the caption to your visitors, below the image.', 'fasterfy' ) ) +
 				toggleField( 'ai.hyphenate_title', __( 'Title with hyphens (SEO)', 'fasterfy' ), ai.hyphenate_title, __( 'Joins the words of the title with hyphens. E.g. Portrait-of-a-young-man.', 'fasterfy' ) ) +
 				toggleField( 'ai.generate_description', __( 'Write description', 'fasterfy' ), ai.generate_description, __( 'Fills in the Description field of the image.', 'fasterfy' ) ) +
 				extend( 'textFields', '' ) +
@@ -1374,7 +1721,7 @@
 			'<p>' + __( 'For one image: open it in <b>Library</b> and click <b>Restore</b>. For all of them: use <b>Restore all</b> in the bulk actions.', 'fasterfy' ) + '</p>' +
 			'<p>' + __( 'FasterFy always saves the original before changing an image.', 'fasterfy' ) + '</p>' ],
 		[ __( 'Do I need an API key for the SEO texts?', 'fasterfy' ),
-			'<p>' + __( 'Yes. Texts are written by an AI provider with vision (OpenAI, Google Gemini, OpenRouter, Groq or another compatible one). Paste your key in <b>SEO &amp; Texts</b> and click <b>Test connection</b>.', 'fasterfy' ) + '</p>' +
+			'<p>' + __( 'If your plan includes the AI, no: it works from the first moment. Otherwise, yes. Texts are written by an AI provider with vision (OpenAI, Google Gemini, OpenRouter, Groq or another compatible one). Paste your key in <b>SEO &amp; Texts</b> and click <b>Test connection</b>.', 'fasterfy' ) + '</p>' +
 			'<p>' + __( 'The key is stored <b>encrypted</b> in your database. It is never shown again and is not included when you export the settings.', 'fasterfy' ) + '</p>' ],
 		[ __( 'Why does it pause or say it has "slowed down"?', 'fasterfy' ),
 			'<p>' + __( 'Your AI provider is limiting requests (common on free plans). FasterFy detects it, waits as long as the provider asks and continues on its own.', 'fasterfy' ) + '</p>' +
@@ -1730,7 +2077,7 @@
 				var retry = parseInt( res.queue.retry_after, 10 ) || 0;
 				if ( retry > 0 ) {
 					var wait = Math.min( 60, retry );
-					if ( ! State.throttleNotified ) {
+					if ( ! State.throttleNotified && 'easy' !== State.route ) {
 						State.throttleNotified = true;
 						toast( __( 'Slowed down to your AI provider\'s limit. It continues on its own…', 'fasterfy' ), 'info' );
 					}
@@ -1743,6 +2090,13 @@
 				}
 			} else {
 				stopDriving();
+				if ( 'easy' === State.route ) {
+					// El resultado se ve en la propia pantalla.
+					var follow = Easy.next && 'completed' === res.queue.status;
+					Easy.next = false;
+					loadSummary().then( refreshEasy ).then( function () { if ( follow ) { easyWriteAll(); } } );
+					return;
+				}
 				if ( 'completed' === res.queue.status ) { closeProcessingModal(); toast( __( 'Processing completed', 'fasterfy' ) + ' 🎉', 'success' ); }
 				if ( 'paused' === res.queue.status && res.queue.notice ) { closeProcessingModal(); toast( res.queue.notice, 'error' ); }
 				if ( 'media' === State.route ) { loadMedia(); }
@@ -1834,9 +2188,11 @@
 		var nav = e.target.closest( '[data-route]' );
 		if ( nav ) {
 			State.route = nav.getAttribute( 'data-route' );
+			localStorage.setItem( 'fasterfy_home', 'easy' === State.route ? 'easy' : 'panel' );
 			State.notifOpen = false;
 			State.accountOpen = false;
 			renderShell();
+			window.scrollTo( 0, 0 );
 			return;
 		}
 
@@ -1909,10 +2265,16 @@
 				Api.post( '/queue/pause' ).then( function ( res ) { State.queue = res.queue; stopDriving(); updateQueueViews(); toast( __( 'Queue paused.', 'fasterfy' ), 'info' ); } );
 				break;
 			case 'resume-queue':
-				Api.post( '/queue/resume' ).then( function ( res ) { State.queue = res.queue; startDriving(); updateQueueViews(); toast( __( 'Queue resumed.', 'fasterfy' ), 'success' ); } );
+				Api.post( '/queue/resume' ).then( function ( res ) { State.queue = res.queue; startDriving(); updateQueueViews(); if ( 'easy' !== State.route ) { toast( __( 'Queue resumed.', 'fasterfy' ), 'success' ); } } );
 				break;
 			case 'cancel-queue':
-				Api.post( '/queue/cancel' ).then( function ( res ) { State.queue = res.queue; stopDriving(); updateQueueViews(); toast( __( 'Queue stopped.', 'fasterfy' ), 'info' ); } );
+				Api.post( '/queue/cancel' ).then( function ( res ) { 
+					State.queue = res.queue;
+					Easy.next = false;
+					stopDriving();
+					updateQueueViews();
+					if ( 'easy' === State.route ) { loadSummary().then( refreshEasy ); } else { toast( __( 'Queue stopped.', 'fasterfy' ), 'info' ); }
+				} );
 				break;
 			case 'media-tab':
 				var statusBtn = e.target.closest( '[data-status]' );
@@ -1933,13 +2295,13 @@
 				State.logs.page = parseInt( actionEl.getAttribute( 'data-page' ), 10 ); loadLogs();
 				break;
 			case 'optimize-one':
-				itemAction( actionEl, '/optimize', { id: +actionEl.getAttribute( 'data-id' ), mode: 'optimize' }, __( 'Image optimized', 'fasterfy' ) );
+				itemAction( actionEl, function ( id ) { return Api.post( '/optimize', { id: id, mode: 'optimize' } ); }, __( 'Image optimized', 'fasterfy' ) );
 				break;
 			case 'ai-one':
-				itemAction( actionEl, '/ai/item', { id: +actionEl.getAttribute( 'data-id' ) }, __( 'SEO text written', 'fasterfy' ) );
+				itemAction( actionEl, writeTexts, __( 'SEO text written', 'fasterfy' ) );
 				break;
 			case 'rollback-one':
-				itemAction( actionEl, '/rollback', { id: +actionEl.getAttribute( 'data-id' ) }, __( 'Original restored', 'fasterfy' ) );
+				itemAction( actionEl, function ( id ) { return Api.post( '/rollback', { id: id } ); }, __( 'Original restored', 'fasterfy' ) );
 				break;
 			case 'card-select':
 				var pickId = +actionEl.getAttribute( 'data-id' );
@@ -1998,7 +2360,7 @@
 				break;
 			case 'sel-ai':
 				// Pausa de 1.2 s entre imágenes para respetar rate limits de IA.
-				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/ai/item', { id: id } ); }, __( 'Texts written', 'fasterfy' ), 1200 );
+				runSequential( State.media.selected.slice(), writeTexts, __( 'Texts written', 'fasterfy' ), 1200 );
 				break;
 			case 'sel-rollback':
 				runSequential( State.media.selected.slice(), function ( id ) { return Api.post( '/rollback', { id: id } ); }, __( 'Images restored', 'fasterfy' ) );
@@ -2012,12 +2374,23 @@
 			case 'clear-logs':
 				Api.del( '/logs' ).then( function () { State.logs.page = 1; loadLogs(); toast( __( 'Logs cleared.', 'fasterfy' ), 'success' ); } );
 				break;
+			case 'ai-clear-key':
+				Api.post( '/settings', { settings: { ai: { api_key: null } } } ).then( function ( r ) { State.settings = r.settings; renderRoute(); } ).catch( function ( er ) { toast( er.message, 'error' ); } );
+				break;
 			case 'ai-test':
 				actionEl.innerHTML = '<span class="ff-spinner"></span> ' + __( 'Testing…', 'fasterfy' );
 				Api.post( '/ai/test' ).then( function ( res ) {
 					actionEl.innerHTML = '🔌 ' + __( 'Test connection', 'fasterfy' );
 					toast( res.health.message, res.health.ok ? 'success' : 'error' );
 				} ).catch( function ( er ) { actionEl.innerHTML = '🔌 ' + __( 'Test connection', 'fasterfy' ); toast( er.message, 'error' ); } );
+				break;
+			case 'easy-optimize':
+			case 'easy-texts':
+			case 'easy-retry':
+			case 'easy-connect':
+			case 'easy-key':
+			case 'easy-pick':
+				easyAction( action, actionEl );
 				break;
 			default:
 				// Acciones añadidas por otros scripts.
@@ -2030,24 +2403,44 @@
 		return Api.post( '/queue/start', { mode: mode } ).then( function ( res ) {
 			State.queue = res.queue;
 			State.driveErrors = 0;
-			if ( 'rollback' !== mode ) { showProcessingModal( mode ); }
+			if ( 'rollback' !== mode && 'easy' !== State.route ) { showProcessingModal( mode ); }
 			updateQueueViews();
 			startDriving();
-		} ).catch( function ( e ) { toast( e.message, 'error' ); } );
+		} ).catch( function ( e ) {
+			toast( e.message, 'error' );
+			if ( 'easy' === State.route ) { loadSummary().then( refreshEasy ); }
+		} );
 	}
 
-	function itemAction( btn, path, body, okMsg ) {
+	/**
+	 * Escribe los textos de una imagen. Si el servicio de IA está saturado, espera
+	 * lo que pide y lo intenta hasta tres veces.
+	 */
+	function writeTexts( id, attempt ) {
+		return Api.post( '/ai/item', { id: id } ).catch( function ( e ) {
+			attempt = attempt || 1;
+			if ( ! e.retryAfter || attempt >= 3 ) { throw e; }
+			if ( 1 === attempt ) { toast( __( 'The AI service is busy. Trying again…', 'fasterfy' ), 'info' ); }
+			return new Promise( function ( resolve ) {
+				setTimeout( resolve, Math.min( 20, Math.max( 5, e.retryAfter ) ) * 1000 );
+			} ).then( function () { return writeTexts( id, attempt + 1 ); } );
+		} );
+	}
+
+	/** Ejecuta una petición sobre la imagen del botón pulsado. */
+	function itemAction( btn, request, okMsg ) {
 		var original = btn.innerHTML;
 		btn.innerHTML = '<span class="ff-spinner"></span>';
 		btn.disabled = true;
-		var id = body && body.id;
+		var id = +btn.getAttribute( 'data-id' );
 		var detailOpen = !! document.getElementById( 'ff-detail' );
-		Api.post( path, body ).then( function () {
+		request( id ).then( function () {
 			toast( okMsg, 'success' );
+			if ( 'easy' === State.route ) { loadSummary().then( refreshEasy ); }
 			if ( 'media' === State.route ) { loadMedia(); }
 			// Si la ficha de detalle está abierta, la recargamos para mostrar los
 			// textos/estado nuevos y, de paso, liberar el botón (se re-renderiza).
-			if ( detailOpen && id ) {
+			if ( detailOpen ) {
 				openDetail( id );
 			} else {
 				btn.innerHTML = original;
@@ -2141,7 +2534,7 @@
 		// Si hay una cola en marcha al cargar, arranca el polling.
 		loadSummary().then( function ( res ) {
 			if ( res && res.queue && res.queue.status === 'running' ) { startDriving(); }
-			renderDashboardBody();
+			updateQueueViews();
 		} );
 	}
 

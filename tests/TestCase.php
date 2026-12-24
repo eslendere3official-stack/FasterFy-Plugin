@@ -49,8 +49,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 		$id = wp_insert_attachment(
 			[
 				'post_mime_type' => $mime,
-				'post_title'     => 'Título original',
-				'post_content'   => 'Descripción original',
+				'post_title'     => pathinfo( $file, PATHINFO_FILENAME ),
 				'post_status'    => 'inherit',
 			],
 			$file
@@ -94,9 +93,7 @@ abstract class TestCase extends \WP_UnitTestCase {
 				return count( $this->results ) > 1 ? array_shift( $this->results ) : $this->results[0];
 			}
 		};
-		$provider = new \ReflectionProperty( $this->ff->ai(), 'provider' );
-		$provider->setAccessible( true );
-		$provider->setValue( $this->ff->ai(), $fake );
+		add_filter( 'fasterfy_ai_provider', static fn() => $fake, 99 );
 	}
 
 	protected static function described(): VisionResult {
