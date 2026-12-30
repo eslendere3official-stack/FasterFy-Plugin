@@ -56,6 +56,20 @@ final class SafetyTest extends TestCase {
 		$this->assertSame( $md5, md5_file( get_attached_file( $id ) ) );
 	}
 
+	public function test_saved_space_is_not_counted_twice_after_a_rollback(): void {
+		$saved = fn(): int => $this->ff->scanner()->summary()['total_saved'];
+		$id    = $this->image( 'ahorro.jpg' );
+		$this->ff->queue()->process_item( $id, 'optimize' );
+		$once = $saved();
+		$this->assertGreaterThan( 0, $once );
+
+		$this->ff->queue()->process_item( $id, 'rollback' );
+		$this->assertSame( 0, $saved() );
+
+		$this->ff->queue()->process_item( $id, 'optimize' );
+		$this->assertSame( $once, $saved() );
+	}
+
 	public function test_rollback_does_not_overwrite_a_newer_file(): void {
 		$id   = $this->image( 'nombre.jpg' );
 		$file = get_attached_file( $id );

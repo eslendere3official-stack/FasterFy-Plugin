@@ -89,6 +89,15 @@ final class MediaScanner {
 			$by_type[ (string) $row['mime'] ] = (int) $row['n'];
 		}
 
+		// Se suma desde las imágenes: así, lo que se revierte deja de contar.
+		$saved = (int) $wpdb->get_var(
+			"SELECT SUM(s.meta_value)
+			 FROM {$wpdb->posts} p
+			 INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_fasterfy_status' AND m.meta_value = 'optimized'
+			 INNER JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_fasterfy_saved_bytes'
+			 WHERE p.post_type = 'attachment' AND p.post_mime_type IN ({$display_in})"
+		); // phpcs:ignore
+
 		$stats = get_option( 'fasterfy_stats', [] );
 		$stats = is_array( $stats ) ? $stats : [];
 
@@ -100,7 +109,7 @@ final class MediaScanner {
 			'ai_done'         => $this->count_ai_status( 'done' ),
 			'ai_error'        => $this->count_ai_status( 'error' ),
 			'by_type'         => $by_type,
-			'total_saved'     => (int) ( $stats['total_saved'] ?? 0 ),
+			'total_saved'     => $saved,
 			'total_optimized' => (int) ( $stats['total_optimized'] ?? 0 ),
 			'last_run'        => $stats['last_run'] ?? null,
 		];
