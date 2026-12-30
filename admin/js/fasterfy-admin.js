@@ -815,7 +815,7 @@
 				statCard( __( 'Not optimized', 'fasterfy' ), lib.pending, __( 'Ready to process', 'fasterfy' ), '⏳' ) +
 				( aiOn()
 					? statCard( __( 'Without SEO text', 'fasterfy' ), ( null != lib.ai_pending ? lib.ai_pending : 0 ), __( 'Waiting for text', 'fasterfy' ), '🏷️' )
-					: statCard( __( 'Space saved', 'fasterfy' ), bytes( saved ), __( 'All-time total', 'fasterfy' ), '💾' ) ) +
+					: statCard( __( 'Space saved', 'fasterfy' ), bytes( saved ), __( 'Running total', 'fasterfy' ), '💾' ) ) +
 			'</div>' +
 			'<div class="ff-card ff-card--pad-lg ff-mt-lg">' +
 				cardHead( __( 'Processing status', 'fasterfy' ), {

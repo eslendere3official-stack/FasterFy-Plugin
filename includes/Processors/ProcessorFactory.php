@@ -254,7 +254,6 @@ final class ProcessorFactory {
 		$stats = is_array( $stats ) ? $stats : [];
 
 		$stats['total_optimized'] = (int) ( $stats['total_optimized'] ?? 0 ) + 1;
-		$stats['total_saved']     = (int) ( $stats['total_saved'] ?? 0 ) + $result->bytes_saved();
 		$stats['last_run']        = current_time( 'mysql', true );
 
 		update_option( 'fasterfy_stats', $stats, false );
